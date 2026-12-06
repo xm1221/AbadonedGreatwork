@@ -61,6 +61,9 @@ object Abadoned_greatworkCreativeTabs : Abadoned_greatworkRegistrar<CreativeMode
         output.accept(Abadoned_greatworkBlocks.MEDIA_POOL.value)
         output.accept(Abadoned_greatworkBlocks.AMBIT_SWITCH.value)
         output.accept(Abadoned_greatworkBlocks.AMBIT_ANCHOR.value)
+        for (blockEntry in Abadoned_greatworkBlocks.SLATE_DECO_BLOCKS) {
+            output.accept(blockEntry.value)
+        }
         output.accept(Abadoned_greatworkItems.TRUTH_CRYSTAL_0.value)
         output.accept(Abadoned_greatworkItems.TRUTH_CRYSTAL_1.value)
         output.accept(Abadoned_greatworkItems.TRUTH_CRYSTAL_2.value)

@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack
 /**
  * 内置「2D 物品交互 / 合成流程（interaction_2d）」舞台渲染器。
  *
- * 适合展示：手持道具右键方块/物品、合成/注魔转换、多步骤流程卡片，并可随时在下一幕无缝切换到 `hex_grid` 或 `world_3d`。
+ * 适合展示：手持道具右键方块/物品、合成/注魔转换、多步骤流程卡片，并可随时在下一幕无缝切换到 `hex_grid` 或 `world_2d`。
  */
 class Interaction2DStageRenderer : TianwenStageRenderer {
 

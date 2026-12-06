@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "hexcasting:slate_amethyst_bricks_small"
+  },
+  "result": "abadoned_greatwork:small_slate_amethyst_brick_stairs"
+}

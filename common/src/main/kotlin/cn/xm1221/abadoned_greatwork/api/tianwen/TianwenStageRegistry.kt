@@ -5,7 +5,7 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * 问天舞台类型注册中心（客户端）。
  *
- * 内置提供 `hex_grid`、`world_3d`、`interaction_2d`；外部模组可通过 [TianwenApi.registerStageType] 扩展。
+ * 内置提供 `hex_grid`、`world_2d`、`interaction_2d`；外部模组可通过 [TianwenApi.registerStageType] 扩展。
  */
 object TianwenStageRegistry {
 

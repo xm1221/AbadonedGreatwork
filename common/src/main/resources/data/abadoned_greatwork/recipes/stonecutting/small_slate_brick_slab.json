@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 2,
+  "ingredient": {
+    "tag": "hexcasting:slate_blocks"
+  },
+  "result": "abadoned_greatwork:small_slate_brick_slab"
+}

@@ -59,9 +59,11 @@ object PonderPreSimulator {
             val prevStackSize = vm.image.stack.size
             env.capturedMessages.clear()
 
-            val isHexGrid = step.stage == "hex_grid"
-            val displayPat = if (isHexGrid) resolveDisplayPattern(step) else null
-            val execPat = if (isHexGrid) resolveExecPattern(step) else null
+            val simulateHex = step.stage != "interaction_2d" &&
+                (step.stage == "hex_grid" || step.action.isNotBlank() || step.pattern.isNotBlank() ||
+                    step.pushRaw != null || step.type in setOf("push", "push_in", "peek"))
+            val displayPat = if (simulateHex) resolveDisplayPattern(step) else null
+            val execPat = if (simulateHex) resolveExecPattern(step) else null
             var resolutionType = when (step.type) {
                 "push" -> "PUSH"
                 "peek" -> "PEEK"
@@ -70,7 +72,7 @@ object PonderPreSimulator {
                 else -> "EVALUATED"
             }
 
-            if (isHexGrid) {
+            if (simulateHex) {
                 when (step.type) {
                     "push" -> {
                         val pushTag = PonderIotaCodec.resolveElement(step.pushRaw, presets)
@@ -178,7 +180,7 @@ object PonderPreSimulator {
                     clearCanvasBefore = clearBefore,
                     patternColor = resolvedColor,
                     cursorItemId = cursorId,
-                    strokeTicks = if (displayPat != null || !isHexGrid) step.strokeTicks else 1,
+                    strokeTicks = if (displayPat != null || step.stage != "hex_grid") step.strokeTicks else 1,
                     holdTicks = step.holdTicks,
                     stackTags = stackTags,
                     poppedCount = poppedCount,

@@ -1,0 +1,271 @@
+{
+  "id": "abadoned_greatwork:raycast_sideview",
+  "title": "hexponder.scene.raycast_sideview.title",
+  "subtitle": "hexponder.scene.raycast_sideview.subtitle",
+  "category": "basics",
+  "sort_order": 2,
+  "icon": "minecraft:spyglass",
+  "cursor_item": "hexcasting:staff/oak",
+  "requires_mod": "",
+  "hex_size": 22,
+  "interval": 52,
+  "stroke_ticks": 16,
+  "clear_before": false,
+  "start_dir": "NORTH_EAST",
+  "default_stage": "world_2d",
+  "triggers": {
+    "items": ["minecraft:spyglass", "hexcasting:staff/oak"],
+    "actions": [
+      "hexcasting:raycast",
+      "hexcasting:raycast/axis",
+      "hexcasting:conjure_light"
+    ]
+  },
+  "knowledge_cards": [
+    {
+      "title": "hexponder.scene.raycast_sideview.k0.title",
+      "body": "hexponder.scene.raycast_sideview.k0.body",
+      "inline_iotas": [
+        "pattern:hexcasting:raycast",
+        "pattern:hexcasting:raycast/axis",
+        "pattern:hexcasting:add",
+        "pattern:hexcasting:conjure_light"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "type": "note",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.raycast_sideview.ch0",
+      "title": "hexponder.scene.raycast_sideview.s0.title",
+      "hold_ticks": 54,
+      "world": {
+        "show_stack": true,
+        "blocks": [
+          { "pos": [-1, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [0, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [1, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [2, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [3, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [4, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [5, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [6, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [7, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [3, 1], "layer": -1, "block": "minecraft:deepslate_bricks" },
+          { "pos": [4, 1], "layer": -1, "block": "minecraft:amethyst_block" },
+          { "pos": [6, 1], "layer": 0, "block": "minecraft:stone_bricks", "animate": "drop" },
+          { "pos": [6, 2], "layer": 0, "block": "minecraft:stone_bricks", "animate": "drop" }
+        ],
+        "entities": [
+          {
+            "id": "caster",
+            "kind": "player",
+            "pos": [1.5, 1.0],
+            "facing": "right",
+            "hand_item": "hexcasting:staff/oak",
+            "pose": "idle",
+            "label": "hexponder.scene.raycast_sideview.ent_caster"
+          },
+          {
+            "id": "ally",
+            "kind": "allay",
+            "pos": [4.5, 2.2],
+            "facing": "left",
+            "hand_item": "minecraft:amethyst_shard"
+          }
+        ]
+      },
+      "callout": {
+        "anchor": "entity:caster",
+        "color": "#64C8FF",
+        "text": "hexponder.scene.raycast_sideview.s0.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.raycast_sideview.ch0",
+      "action": "hexcasting:get_caster",
+      "world": {
+        "entities": [
+          { "id": "caster", "highlight": "#64C8FF", "pose": "idle" }
+        ]
+      },
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.raycast_sideview.s1.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.raycast_sideview.ch0",
+      "action": "hexcasting:entity_pos/eye",
+      "world": {
+        "entities": [
+          { "id": "caster", "highlight": "" }
+        ],
+        "effects": [
+          { "kind": "light", "pos": [1.65, 2.35], "color": "#7385DE" }
+        ]
+      },
+      "callout": {
+        "anchor": "entity:caster",
+        "color": "#7385DE",
+        "text": "hexponder.scene.raycast_sideview.s2.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.raycast_sideview.ch0",
+      "action": "hexcasting:get_caster",
+      "world": {
+        "entities": [
+          { "id": "caster", "pose": "cast", "aim": [0.99, 0.04] }
+        ]
+      },
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.raycast_sideview.s3.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.raycast_sideview.ch0",
+      "action": "hexcasting:get_entity_look",
+      "world": {
+        "rays": [
+          { "from": [1.65, 2.35], "to": [2.85, 2.42], "color": "#64C8FF", "style": "arrow", "animate": true }
+        ]
+      },
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#7385DE",
+        "text": "hexponder.scene.raycast_sideview.s4.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "peek",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.raycast_sideview.ch1",
+      "action": "hexcasting:raycast",
+      "indices": [0, 1],
+      "world": {
+        "rays": [
+          { "from": [1.65, 2.35], "to": [6.0, 2.5], "color": "#FECBE6", "style": "dashed", "animate": true }
+        ],
+        "highlights": [
+          { "pos": [6, 2], "color": "#FECBE6" }
+        ]
+      },
+      "callout": {
+        "anchor": "block",
+        "anchor_q": 6,
+        "anchor_r": 2,
+        "color": "#FECBE6",
+        "text": "hexponder.scene.raycast_sideview.s5.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.raycast_sideview.ch1",
+      "title": "hexponder.scene.raycast_sideview.s6.title",
+      "push": "vec:{6, 2, 0}",
+      "world": {
+        "highlights": [
+          { "pos": [6, 2], "color": "#FECBE6" }
+        ]
+      },
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.raycast_sideview.s6.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.raycast_sideview.ch1",
+      "action": "hexcasting:raycast/axis",
+      "push": "vec:{-1, 0, 0}",
+      "world": {
+        "rays": [
+          {
+            "from": [1.65, 2.35],
+            "to": [6.0, 2.5],
+            "color": "#FECBE6",
+            "style": "dashed",
+            "animate": false,
+            "hit_normal": [-1, 0]
+          }
+        ],
+        "highlights": [
+          { "pos": [6, 2], "color": "#FECBE6" }
+        ]
+      },
+      "callout": {
+        "anchor": "block",
+        "anchor_q": 5,
+        "anchor_r": 2,
+        "color": "#FFD93D",
+        "text": "hexponder.scene.raycast_sideview.s7.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.raycast_sideview.ch1",
+      "action": "hexcasting:add",
+      "world": {
+        "highlights": [
+          { "pos": [5, 2], "color": "#FFD93D" }
+        ]
+      },
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FFD93D",
+        "text": "hexponder.scene.raycast_sideview.s8.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "peek",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.raycast_sideview.ch1",
+      "action": "hexcasting:conjure_light",
+      "index": 0,
+      "world": {
+        "effects": [
+          { "kind": "light", "pos": [5.5, 2.5], "color": "#FFF5B0" }
+        ]
+      },
+      "callout": {
+        "anchor": "block",
+        "anchor_q": 5,
+        "anchor_r": 2,
+        "color": "#FFD93D",
+        "text": "hexponder.scene.raycast_sideview.s9.tip",
+        "pause": false
+      }
+    }
+  ]
+}

@@ -19,7 +19,7 @@ import net.minecraft.server.level.ServerPlayer
 object TianwenApi {
 
     const val STAGE_HEX_GRID = "hex_grid"
-    const val STAGE_WORLD_3D = "world_3d"
+    const val STAGE_WORLD_2D = "world_2d"
     const val STAGE_INTERACTION_2D = "interaction_2d"
 
     /**

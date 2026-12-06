@@ -77,6 +77,9 @@ object Abadoned_greatworkItems : Abadoned_greatworkRegistrar<Item>(
     /** 域形锚点的 BlockItem */
     val AMBIT_ANCHOR = registerBlockItem(Abadoned_greatworkBlocks.AMBIT_ANCHOR)
 
+    /** 板岩装饰与红石衍生方块的 BlockItem */
+    val SLATE_DECO_BLOCKS = registerBlockItems(*Abadoned_greatworkBlocks.SLATE_DECO_BLOCKS.toTypedArray())
+
     /** 真理水晶（变体 0） */
     val TRUTH_CRYSTAL_0 = registerItem("item_truth_crystal_0", ItemTruthCrystal::create0)
 

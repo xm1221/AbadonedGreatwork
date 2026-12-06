@@ -10,8 +10,8 @@ import at.petrak.hexcasting.common.lib.HexSounds
 import cn.xm1221.abadoned_greatwork.client.gui.skin.BaseSkinModal
 import cn.xm1221.abadoned_greatwork.client.gui.skin.SkinButton
 import cn.xm1221.abadoned_greatwork.client.gui.skin.SkinRenderer
+import cn.xm1221.MieLib.client.mielib
 import cn.xm1221.abadoned_greatwork.client.notes.screen.NoteVisualHelpers
-import cn.xm1221.abadoned_greatwork.client.ponder.PonderSpellcastingAccess
 import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
@@ -55,21 +55,22 @@ class PatternDrawModal(
         sc.init(mc, mc.window.guiScaledWidth, mc.window.guiScaledHeight)
         mc.soundManager.stop(HexSounds.CASTING_AMBIANCE.location, null)
 
-        val access = sc as? PonderSpellcastingAccess
-        access?.`setSandboxMode$abw`(true)
-        access?.`setHexSizeOverride$abw`(hexSize)
-        access?.`setCoordsOffsetOverride$abw`(Vec2(padX + padW / 2f, padY + padH / 2f))
-        access?.`setOnDrawPattern$abw` { pattern ->
+        val access = sc.mielib()
+        access.setTickEnabled(false)
+        access.setSendPatternPackets(false)
+        access.setHexSizeOverride(hexSize)
+        access.setCoordsOffsetOverride(Vec2(padX + padW / 2f, padY + padH / 2f))
+        access.setOnDrawPattern { pattern ->
             capturedPattern = pattern
             confirmBtn?.active = true
-            access.`setLastPatternType$abw`(ResolvedPatternType.EVALUATED)
+            access.setLastPatternType(ResolvedPatternType.EVALUATED)
         }
         spellcasting = sc
         startedStrokeInPad = false
 
         addWidget(
             SkinButton({ skin }, winX + 10, winY + winH - 23, 56, 16, Component.translatable("abadoned_greatwork.notes.draw.clear"), "button") {
-                (spellcasting as? PonderSpellcastingAccess)?.`clearPatterns$abw`()
+                spellcasting?.mielib()?.clearPatterns()
                 capturedPattern = null
                 confirmBtn?.active = false
                 startedStrokeInPad = false
@@ -105,9 +106,8 @@ class PatternDrawModal(
         renderLatticeDots(graphics)
 
         val sc = spellcasting
-        val access = sc as? PonderSpellcastingAccess
         val pat = capturedPattern
-        if (pat != null && (access?.`patternCount$abw`() ?: 0) == 0) {
+        if (pat != null && (sc?.mielib()?.patterns?.size ?: 0) == 0) {
             NoteVisualHelpers.renderHexPattern(
                 graphics = graphics,
                 pattern = pat,

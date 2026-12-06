@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "S": {
+      "item": "hexcasting:slate"
+    }
+  },
+  "pattern": [
+    "SS"
+  ],
+  "result": {
+    "item": "abadoned_greatwork:slate_pressure_plate"
+  },
+  "show_notification": true
+}

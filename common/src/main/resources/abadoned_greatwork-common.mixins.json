@@ -3,12 +3,12 @@
   "package": "cn.xm1221.abadoned_greatwork.mixin",
   "compatibilityLevel": "JAVA_17",
   "minVersion": "0.8",
+  "refmap": "abadoned_greatwork-common.refmap.json",
   "client": [
     "BookContentsBuilderAccessor",
     "BookContentsBuilderMixin",
     "BookEntryMixin",
-    "BrainsweepProcessorMixin",
-    "MixinGuiSpellcasting"
+    "BrainsweepProcessorMixin"
   ],
   "mixins": [
     "BrainsweepRecipeMixin",

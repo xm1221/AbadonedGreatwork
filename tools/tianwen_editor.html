@@ -405,7 +405,7 @@
               <select id="fStage" onchange="updateStepStage(this.value)">
                 <option value="">(继承上步/默认)</option>
                 <option value="hex_grid">hex_grid (咒术网格)</option>
-                <option value="world_3d">world_3d (3D 方块微缩)</option>
+                <option value="world_2d">world_2d (2D 侧视图与小纸人)</option>
                 <option value="interaction_2d">interaction_2d (2D 物品交互)</option>
               </select>
             </div>
@@ -461,10 +461,62 @@
 
           <div id="stageWorldBox" class="form-group recessed" style="display:none;">
             <div class="section-head">
-              <span>3D 方块微缩舞台 (world)</span>
-              <button class="mini primary" onclick="openIconPicker(id => appendWorldBlock(id))">+ 添加方块</button>
+              <span>2D 侧视图与小纸人 (world_2d)</span>
+              <div style="display:flex;gap:4px;align-items:center;">
+                <label style="font-size:11px;display:flex;align-items:center;gap:3px;cursor:pointer;"><input type="checkbox" id="w2dShowStack" checked onchange="toggleW2dShowStack(this.checked)" /> 显示左栈</label>
+                <button class="mini primary" onclick="openIconPicker(id => { document.getElementById('w2dBlockId').value = id; appendWorldBlock(id); })">+ 方块</button>
+              </div>
             </div>
-            <textarea id="fWorldJson" class="code" style="min-height:120px;" placeholder='{"blocks":[{"pos":[0,0,0],"block":"minecraft:deepslate_tiles"}]}' oninput="updateStepJsonObj('world', this.value)"></textarea>
+            <div class="grid-2" style="margin-bottom:4px;">
+              <div class="form-row" style="grid-template-columns:40px 1fr;"><label>画笔</label>
+                <select id="w2dTool" onchange="updateW2dToolUI()">
+                  <option value="block">放置方块</option>
+                  <option value="erase">擦除格/实体</option>
+                  <option value="entity">放置小纸人</option>
+                  <option value="ray">添加射线</option>
+                  <option value="highlight">方块高亮</option>
+                </select>
+              </div>
+              <div class="form-row" style="grid-template-columns:40px 1fr;"><label>层级</label>
+                <select id="w2dLayer">
+                  <option value="0">0 主层</option>
+                  <option value="-1">-1 背景暗层</option>
+                  <option value="1">1 前景层</option>
+                </select>
+              </div>
+            </div>
+            <div id="w2dBlockRow" class="form-row" style="margin-bottom:4px;">
+              <label>方块ID</label>
+              <div class="icon-input-row">
+                <input id="w2dBlockId" value="minecraft:deepslate_tiles" />
+                <button class="mini" onclick="openIconPicker(id => { document.getElementById('w2dBlockId').value = id; })">选</button>
+              </div>
+            </div>
+            <div id="w2dEntityRow" class="grid-2" style="display:none;margin-bottom:4px;">
+              <div class="form-row" style="grid-template-columns:40px 1fr;"><label>纸人</label>
+                <select id="w2dEntityKind">
+                  <option value="player">player 玩家</option>
+                  <option value="allay">allay 悦灵</option>
+                  <option value="arrow">arrow 箭矢</option>
+                  <option value="villager">villager 村民</option>
+                  <option value="zombie">zombie 僵尸</option>
+                  <option value="skeleton">skeleton 骷髅</option>
+                  <option value="slime">slime 史莱姆</option>
+                  <option value="sentinel">sentinel 哨卫</option>
+                  <option value="wisp">wisp 灵体</option>
+                  <option value="item">item 掉落物</option>
+                  <option value="tnt">tnt TNT</option>
+                </select>
+              </div>
+              <div class="form-row" style="grid-template-columns:40px 1fr;"><label>朝向</label>
+                <select id="w2dEntityFacing">
+                  <option value="right">向右</option>
+                  <option value="left">向左</option>
+                </select>
+              </div>
+            </div>
+            <canvas id="w2dGridCanvas" width="260" height="130" style="width:100%;height:130px;background:#0e0b16;border:1px solid #342a4a;cursor:crosshair;image-rendering:pixelated;"></canvas>
+            <textarea id="fWorldJson" class="code" style="min-height:110px;margin-top:4px;" placeholder='{"blocks":[{"pos":[0,0],"layer":0,"block":"minecraft:deepslate_tiles"}],"entities":[{"id":"caster","kind":"player","pos":[1.5,1],"hand_item":"hexcasting:staff/oak"}]}' oninput="updateStepJsonObj('world', this.value); drawW2dEditorGrid();"></textarea>
           </div>
 
           <div id="stageInterBox" class="form-group recessed" style="display:none;">
@@ -583,7 +635,7 @@
             <div class="form-row" style="grid-template-columns:46px 1fr;"><label>默认舞台</label>
               <select id="sDefaultStage" onchange="updateScene('default_stage', this.value); syncAfterEdit();">
                 <option value="hex_grid">hex_grid</option>
-                <option value="world_3d">world_3d</option>
+                <option value="world_2d">world_2d</option>
                 <option value="interaction_2d">interaction_2d</option>
               </select>
             </div>
@@ -2143,8 +2195,8 @@ function renderCanvas() {
 
   const curMeta = scene.steps[selectedStepIdx] ? getEffectiveStepMeta(selectedStepIdx) : null;
   const effStage = curMeta ? curMeta.stage : (scene.default_stage || "hex_grid");
-  if (stageMode !== "draw" && effStage === "world_3d") {
-    renderWorld3DPreview(w, h, curMeta);
+  if (stageMode !== "draw" && effStage === "world_2d") {
+    renderWorld2DPreview(w, h, curMeta);
     const curStep = scene.steps[selectedStepIdx];
     const calloutTxt = curMeta ? curMeta.calloutText : "";
     if (curStep && curStep.callout && calloutTxt && document.getElementById("chkShowCallout").checked) {
@@ -2239,72 +2291,175 @@ function renderCanvas() {
   }
 }
 
-function renderWorld3DPreview(w, h, curMeta) {
+function accumulateWorld2DUpTo(targetIdx) {
   const blocks = new Map();
-  let startIdx = selectedStepIdx;
+  const entities = new Map();
+  let startIdx = Math.max(0, Math.min(scene.steps.length - 1, targetIdx));
   while (startIdx > 0) {
     const m = getEffectiveStepMeta(startIdx);
-    if (m.stage !== "world_3d" || m.clearBefore || scene.steps[startIdx].type === "clear") break;
+    if (m.stage !== "world_2d" || m.clearBefore || scene.steps[startIdx].type === "clear") break;
     startIdx--;
   }
-  for (let i = startIdx; i <= selectedStepIdx; i++) {
+  let showStack = true;
+  for (let i = startIdx; i <= targetIdx && i < scene.steps.length; i++) {
     const st = scene.steps[i];
-    if (getEffectiveStepStage(i) !== "world_3d") continue;
+    if (getEffectiveStepStage(i) !== "world_2d") continue;
     const wd = st.world || st.stage_data || {};
+    if (wd.show_stack !== undefined) showStack = !!wd.show_stack;
     for (const b of (wd.blocks || [])) {
-      const k = (b.pos || [0,0,0]).join(",");
+      const p = b.pos || [0, 0];
+      const layer = b.layer !== undefined ? b.layer : (p.length >= 3 ? p[2] : 0);
+      const k = `${p[0]},${p[1]},${layer}`;
       if (b.block === "minecraft:air") blocks.delete(k);
-      else blocks.set(k, b);
+      else blocks.set(k, { x: p[0], y: p[1], layer, block: b.block });
+    }
+    for (const [idx, e] of (wd.entities || []).entries()) {
+      const eid = e.id || `entity_${idx}`;
+      if (e.remove) { entities.delete(eid); continue; }
+      const prev = entities.get(eid) || {};
+      entities.set(eid, { ...prev, ...e, id: eid });
     }
   }
-  const curWd = (scene.steps[selectedStepIdx]?.world || scene.steps[selectedStepIdx]?.stage_data || {});
-  const list = [...blocks.values()];
-  const proj = (x, y, z) => ({
-    px: w * 0.5 + (x - z) * 28,
-    py: h * 0.56 + (x + z) * 14 - y * 28
-  });
+  const curWd = (scene.steps[targetIdx]?.world || scene.steps[targetIdx]?.stage_data || {});
+  return { blocks, entities, curWd, showStack };
+}
 
-  // Painter's sort back-to-front
-  list.sort((a, b) => {
-    const pa = a.pos || [0,0,0], pb = b.pos || [0,0,0];
-    return (pa[0] + pa[2] + pa[1] * 0.1) - (pb[0] + pb[2] + pb[1] * 0.1);
-  });
+function renderWorld2DPreview(w, h, curMeta) {
+  const { blocks, entities, curWd } = accumulateWorld2DUpTo(selectedStepIdx);
+  const blockList = [...blocks.values()];
+  const entList = [...entities.values()];
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  const expand = (x, y) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); };
+  blockList.forEach(b => { expand(b.x, b.y); expand(b.x + 1, b.y + 1); });
+  entList.forEach(e => { const p = e.pos || [0, 0]; expand(p[0] - 0.6, p[1]); expand(p[0] + 0.6, p[1] + 1.8); });
+  (curWd.rays || []).forEach(r => { if (r.from) expand(r.from[0], r.from[1]); if (r.to) expand(r.to[0], r.to[1]); });
+  if (!Number.isFinite(minX)) { minX = -1; maxX = 7; minY = 0; maxY = 4; }
 
-  for (const b of list) {
-    const [x, y, z] = b.pos || [0,0,0];
-    const c = proj(x, y, z);
-    const shortName = String(b.block || "").split(":").pop();
-    const isMod = String(b.block || "").startsWith("abadoned_greatwork:");
-    ctx.fillStyle = isMod ? "#523a88" : "#3a3548";
-    ctx.strokeStyle = "#08060d";
+  const spanX = Math.max(3, maxX - minX);
+  const spanY = Math.max(3, maxY - minY);
+  const tile = Math.max(16, Math.min(44, Math.min((w - 60) / spanX, (h - 70) / spanY)));
+  const cx = curWd.camera?.cx ?? (minX + maxX) * 0.5;
+  const cy = curWd.camera?.cy ?? (minY + maxY) * 0.5;
+  const toSx = wx => w * 0.5 + (wx - cx) * tile;
+  const toSy = wy => h * 0.54 - (wy - cy) * tile;
+
+  // Grid lines
+  ctx.strokeStyle = "rgba(157,142,196,0.1)";
+  ctx.lineWidth = 1;
+  for (let gx = Math.floor(minX) - 2; gx <= Math.ceil(maxX) + 2; gx++) {
+    const sx = Math.round(toSx(gx));
+    ctx.beginPath(); ctx.moveTo(sx, 8); ctx.lineTo(sx, h - 8); ctx.stroke();
+  }
+  for (let gy = Math.floor(minY) - 1; gy <= Math.ceil(maxY) + 2; gy++) {
+    const sy = Math.round(toSy(gy));
+    ctx.strokeStyle = gy === 0 ? "rgba(100,200,255,0.22)" : "rgba(157,142,196,0.1)";
+    ctx.beginPath(); ctx.moveTo(8, sy); ctx.lineTo(w - 8, sy); ctx.stroke();
+  }
+
+  // Blocks sorted by layer
+  blockList.sort((a, b) => a.layer - b.layer);
+  for (const b of blockList) {
+    const bx = Math.round(toSx(b.x)), by = Math.round(toSy(b.y + 1)), sz = Math.round(tile);
+    const dim = b.layer < 0;
+    const sprite = getCanvasCursorImg(b.block);
+    ctx.save();
+    if (dim) ctx.globalAlpha = 0.5;
+    if (sprite) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sprite, bx, by, sz, sz);
+    } else {
+      ctx.fillStyle = String(b.block).includes("amethyst") ? "#6d41b8" : "#3a324d";
+      ctx.fillRect(bx, by, sz, sz);
+    }
+    ctx.restore();
+    ctx.strokeStyle = dim ? "rgba(19,15,27,0.7)" : "#08060d";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx + 0.5, by + 0.5, sz - 1, sz - 1);
+  }
+
+  // Areas
+  for (const ar of (curWd.areas || [])) {
+    ctx.strokeStyle = ar.color || "#B886FF";
     ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(c.px, c.py - 18); ctx.lineTo(c.px + 24, c.py - 6); ctx.lineTo(c.px, c.py + 6); ctx.lineTo(c.px - 24, c.py - 6); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = isMod ? "#3b2863" : "#282433";
-    ctx.beginPath();
-    ctx.moveTo(c.px - 24, c.py - 6); ctx.lineTo(c.px, c.py + 6); ctx.lineTo(c.px, c.py + 28); ctx.lineTo(c.px - 24, c.py + 16); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = isMod ? "#463075" : "#302b3d";
-    ctx.beginPath();
-    ctx.moveTo(c.px + 24, c.py - 6); ctx.lineTo(c.px, c.py + 6); ctx.lineTo(c.px, c.py + 28); ctx.lineTo(c.px + 24, c.py + 16); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = "#e8e0ff"; ctx.font = "10px Consolas, monospace"; ctx.textAlign = "center";
-    ctx.fillText(shortName.slice(0, 14), c.px, c.py - 2);
+    ctx.setLineDash([4, 3]);
+    if (ar.shape === "rect" && ar.min && ar.max) {
+      const x0 = toSx(ar.min[0]), y0 = toSy(ar.max[1]), x1 = toSx(ar.max[0]), y1 = toSy(ar.min[1]);
+      ctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    } else if (ar.center) {
+      ctx.beginPath();
+      ctx.arc(toSx(ar.center[0]), toSy(ar.center[1]), (ar.radius || 2) * tile, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
   }
-  ctx.textAlign = "left";
 
+  // Entities (paper-dolls)
+  for (const e of entList) {
+    const p = e.pos || [0, 0];
+    const sx = Math.round(toSx(p[0])), sy = Math.round(toSy(p[1]));
+    const u = Math.max(0.65, Math.min(1.6, tile / 26));
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.fillRect(sx - Math.round(8 * u), sy - 2, Math.round(16 * u), 3);
+    if (e.kind === "arrow") {
+      ctx.strokeStyle = "#d9e2ec"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(sx - 8 * u, sy - 6 * u); ctx.lineTo(sx + 8 * u, sy - 6 * u); ctx.stroke();
+    } else if (e.kind === "allay" || e.kind === "wisp" || e.kind === "sentinel") {
+      ctx.fillStyle = e.kind === "allay" ? "#48c9ff" : "#b886ff";
+      ctx.fillRect(sx - 6 * u, sy - 18 * u, 12 * u, 12 * u);
+      ctx.strokeStyle = "#08060d"; ctx.strokeRect(sx - 6 * u, sy - 18 * u, 12 * u, 12 * u);
+    } else {
+      ctx.fillStyle = e.kind === "zombie" ? "#287d7b" : (e.kind === "villager" ? "#6b4834" : "#5c3d99");
+      ctx.fillRect(sx - 5 * u, sy - 20 * u, 10 * u, 19 * u);
+      ctx.fillStyle = e.kind === "zombie" ? "#568d47" : "#f3c6a5";
+      ctx.fillRect(sx - 6 * u, sy - 32 * u, 12 * u, 12 * u);
+      ctx.strokeStyle = "#08060d"; ctx.strokeRect(sx - 6 * u, sy - 32 * u, 12 * u, 12 * u);
+    }
+    if (e.label) {
+      ctx.fillStyle = "#f2eefa"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(studioData?.zh_cn?.[e.label] || e.label, sx, sy - 36 * u);
+      ctx.textAlign = "left";
+    }
+  }
+
+  // Highlights, Links, Rays, Effects
   for (const hl of (curWd.highlights || [])) {
-    const [x, y, z] = hl.pos || [0,0,0];
-    const c = proj(x, y, z);
+    const p = hl.pos || [0, 0];
     ctx.strokeStyle = hl.color || "#64C8FF"; ctx.lineWidth = 2;
-    ctx.strokeRect(c.px - 25, c.py - 19, 50, 48);
+    ctx.strokeRect(toSx(p[0]), toSy(p[1] + 1), tile, tile);
   }
-  for (const lnk of (curWd.links || [])) {
-    const f = proj(...(lnk.from || [0,0,0])), t = proj(...(lnk.to || [0,0,0]));
-    ctx.strokeStyle = lnk.color || "#B886FF"; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(f.px, f.py); ctx.lineTo(t.px, t.py); ctx.stroke();
+  for (const r of (curWd.rays || [])) {
+    if (!r.from || !r.to) continue;
+    ctx.strokeStyle = r.color || "#FECBE6"; ctx.lineWidth = 2;
+    if (r.style !== "solid") ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(toSx(r.from[0]), toSy(r.from[1])); ctx.lineTo(toSx(r.to[0]), toSy(r.to[1])); ctx.stroke();
+    ctx.setLineDash([]);
+    if (r.hit_normal) {
+      ctx.strokeStyle = "#FFD93D"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(toSx(r.to[0]), toSy(r.to[1]));
+      ctx.lineTo(toSx(r.to[0] + r.hit_normal[0] * 0.7), toSy(r.to[1] + r.hit_normal[1] * 0.7)); ctx.stroke();
+    }
+  }
+  for (const fx of (curWd.effects || [])) {
+    if (!fx.pos) continue;
+    const fxX = toSx(fx.pos[0]), fxY = toSy(fx.pos[1]);
+    ctx.fillStyle = fx.kind === "explosion" ? "rgba(255,184,108,0.35)" : "rgba(255,245,176,0.85)";
+    ctx.beginPath(); ctx.arc(fxX, fxY, fx.kind === "explosion" ? (fx.radius || 1.5) * tile : 6, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Corner mini hex card if step has pattern
+  if (curMeta && curMeta.sig) {
+    const cw = 120, ch = 80, cx0 = 10, cy0 = 32;
+    ctx.fillStyle = "rgba(18,14,29,0.9)"; ctx.fillRect(cx0, cy0, cw, ch);
+    ctx.strokeStyle = "#4b3d69"; ctx.lineWidth = 1.5; ctx.strokeRect(cx0, cy0, cw, ch);
+    const coords = tracePatternCoords(curMeta.sig, curMeta.dir, 0, 0);
+    const rawPts = coords.map(c => coordToPx(c.q, c.r, 14, 0, 0));
+    let pMinX = Infinity, pMaxX = -Infinity, pMinY = Infinity, pMaxY = -Infinity;
+    rawPts.forEach(p => { pMinX = Math.min(pMinX, p.x); pMaxX = Math.max(pMaxX, p.x); pMinY = Math.min(pMinY, p.y); pMaxY = Math.max(pMaxY, p.y); });
+    const sc = Math.min(1, Math.min((cw - 20) / Math.max(1, pMaxX - pMinX), (ch - 20) / Math.max(1, pMaxY - pMinY)));
+    const ox = cx0 + cw * 0.5 - ((pMinX + pMaxX) * 0.5) * sc;
+    const oy = cy0 + ch * 0.5 - ((pMinY + pMaxY) * 0.5) * sc;
+    const pts = rawPts.map(p => ({ x: ox + p.x * sc, y: oy + p.y * sc }));
+    drawZappyPattern(pts, "#64c8ff", "#fecbe6", true);
   }
 }
 
@@ -2753,10 +2908,10 @@ function renderStageHudOverlays() {
   const meta = cur ? getEffectiveStepMeta(selectedStepIdx) : null;
   document.getElementById("stageTitleBadge").textContent = meta ? `[${meta.stage}] ${meta.title}` : (sceneTexts.title.zh || "-");
 
-  const isHex = !meta || meta.stage === "hex_grid";
+  const showStack = !meta || meta.stage === "hex_grid" || (meta.stage === "world_2d" && accumulateWorld2DUpTo(selectedStepIdx).showStack);
   const sBox = document.getElementById("stageStackMini");
   const pBox = document.getElementById("stageParensMini");
-  if (!isHex) {
+  if (!showStack) {
     sBox.style.display = "none";
     pBox.style.display = "none";
     return;
@@ -2791,10 +2946,14 @@ function syncInspectorOnly() {
 
   document.getElementById("fStage").value = st.stage || "";
   const effStage = getEffectiveStepStage(selectedStepIdx);
-  document.getElementById("stageWorldBox").style.display = effStage === "world_3d" ? "flex" : "none";
+  document.getElementById("stageWorldBox").style.display = effStage === "world_2d" ? "flex" : "none";
   document.getElementById("stageInterBox").style.display = effStage === "interaction_2d" ? "flex" : "none";
-  if (effStage === "world_3d") {
-    document.getElementById("fWorldJson").value = JSON.stringify(st.world || st.stage_data || { blocks: [] }, null, 2);
+  if (effStage === "world_2d") {
+    const wd = st.world || st.stage_data || { blocks: [] };
+    document.getElementById("w2dShowStack").checked = wd.show_stack !== false;
+    document.getElementById("fWorldJson").value = JSON.stringify(wd, null, 2);
+    updateW2dToolUI();
+    drawW2dEditorGrid();
   }
   if (effStage === "interaction_2d") {
     const inter = st.interaction || st.stage_data || { inputs: [], action_label: "", outputs: [], caption: "" };
@@ -2965,9 +3124,97 @@ function appendWorldBlock(blockId) {
   const st = scene.steps[selectedStepIdx]; if (!st) return;
   st.world = st.world || { blocks: [] };
   st.world.blocks = st.world.blocks || [];
-  st.world.blocks.push({ pos: [st.world.blocks.length, 0, 0], block: blockId, animate: "drop" });
+  st.world.blocks.push({ pos: [st.world.blocks.length, 0], layer: Number(document.getElementById("w2dLayer")?.value || 0), block: blockId, animate: "drop" });
   setDirty(true); syncInspectorOnly(); syncAfterEdit();
 }
+function toggleW2dShowStack(checked) {
+  const st = scene.steps[selectedStepIdx]; if (!st) return;
+  st.world = st.world || {};
+  st.world.show_stack = !!checked;
+  setDirty(true); syncInspectorOnly(); syncAfterEdit();
+}
+function updateW2dToolUI() {
+  const t = document.getElementById("w2dTool")?.value || "block";
+  const bRow = document.getElementById("w2dBlockRow");
+  const eRow = document.getElementById("w2dEntityRow");
+  if (bRow) bRow.style.display = t === "block" ? "grid" : "none";
+  if (eRow) eRow.style.display = t === "entity" ? "grid" : "none";
+}
+function drawW2dEditorGrid() {
+  const gc = document.getElementById("w2dGridCanvas");
+  if (!gc) return;
+  const gctx = gc.getContext("2d");
+  const gw = gc.width, gh = gc.height;
+  gctx.clearRect(0, 0, gw, gh);
+  const cols = 10, rows = 5; // x: -1..8, y: 0..4
+  const cw = gw / cols, ch = gh / rows;
+  const { blocks, entities, curWd } = accumulateWorld2DUpTo(selectedStepIdx);
+
+  for (let gx = -1; gx <= 8; gx++) {
+    for (let gy = 0; gy <= 4; gy++) {
+      const px = (gx + 1) * cw, py = (4 - gy) * ch;
+      gctx.strokeStyle = gy === 0 ? "rgba(100,200,255,0.3)" : "rgba(157,142,196,0.16)";
+      gctx.strokeRect(px, py, cw, ch);
+    }
+  }
+  for (const b of [...blocks.values()].sort((a, b) => a.layer - b.layer)) {
+    if (b.x < -1 || b.x > 8 || b.y < 0 || b.y > 4) continue;
+    const px = (b.x + 1) * cw, py = (4 - b.y) * ch;
+    gctx.fillStyle = b.layer < 0 ? "rgba(92,61,153,0.4)" : "rgba(140,120,180,0.75)";
+    gctx.fillRect(px + 2, py + 2, cw - 4, ch - 4);
+    gctx.strokeStyle = "#08060d"; gctx.strokeRect(px + 2, py + 2, cw - 4, ch - 4);
+  }
+  for (const e of entities.values()) {
+    const p = e.pos || [0, 0];
+    const px = (p[0] + 1) * cw, py = (5 - p[1]) * ch;
+    gctx.fillStyle = "#64c8ff";
+    gctx.fillRect(px - 4, py - 10, 8, 10);
+  }
+  for (const r of (curWd.rays || [])) {
+    if (!r.from || !r.to) continue;
+    gctx.strokeStyle = r.color || "#fecbe6"; gctx.lineWidth = 1.5;
+    gctx.beginPath();
+    gctx.moveTo((r.from[0] + 1) * cw, (5 - r.from[1]) * ch);
+    gctx.lineTo((r.to[0] + 1) * cw, (5 - r.to[1]) * ch);
+    gctx.stroke();
+  }
+}
+document.getElementById("w2dGridCanvas")?.addEventListener("mousedown", e => {
+  const st = scene.steps[selectedStepIdx]; if (!st) return;
+  const gc = e.currentTarget;
+  const rect = gc.getBoundingClientRect();
+  const gx = Math.floor(((e.clientX - rect.left) / rect.width) * 10) - 1;
+  const gy = 4 - Math.floor(((e.clientY - rect.top) / rect.height) * 5);
+  st.world = st.world || {};
+  const tool = document.getElementById("w2dTool").value;
+  const layer = Number(document.getElementById("w2dLayer").value || 0);
+  if (tool === "block") {
+    st.world.blocks = (st.world.blocks || []).filter(b => !(b.pos?.[0] === gx && b.pos?.[1] === gy && (b.layer ?? 0) === layer));
+    st.world.blocks.push({ pos: [gx, gy], layer, block: document.getElementById("w2dBlockId").value || "minecraft:stone", animate: "drop" });
+  } else if (tool === "erase") {
+    st.world.blocks = st.world.blocks || [];
+    st.world.blocks.push({ pos: [gx, gy], layer, block: "minecraft:air" });
+  } else if (tool === "entity") {
+    const kind = document.getElementById("w2dEntityKind").value;
+    const facing = document.getElementById("w2dEntityFacing").value;
+    st.world.entities = st.world.entities || [];
+    const eid = kind === "player" ? "caster" : `${kind}_${gx}_${gy}`;
+    const idx = st.world.entities.findIndex(x => x.id === eid);
+    const ent = { id: eid, kind, pos: [gx + 0.5, gy], facing, hand_item: kind === "player" ? "hexcasting:staff/oak" : "" };
+    if (idx >= 0) st.world.entities[idx] = ent; else st.world.entities.push(ent);
+  } else if (tool === "highlight") {
+    st.world.highlights = st.world.highlights || [];
+    st.world.highlights.push({ pos: [gx, gy], color: "#FFD93D" });
+  } else if (tool === "ray") {
+    const { entities } = accumulateWorld2DUpTo(selectedStepIdx);
+    const caster = entities.get("caster") || [...entities.values()][0];
+    const fx = caster ? caster.pos[0] : 1.5;
+    const fy = caster ? caster.pos[1] + 1.35 : 2.35;
+    st.world.rays = st.world.rays || [];
+    st.world.rays.push({ from: [fx, fy], to: [gx + 0.5, gy + 0.5], color: "#FECBE6", style: "dashed", animate: true });
+  }
+  setDirty(true); syncInspectorOnly(); syncAfterEdit();
+});
 function appendInterSlot(arrKey, itemId) {
   const st = scene.steps[selectedStepIdx]; if (!st) return;
   st.interaction = st.interaction || { inputs: [], outputs: [] };

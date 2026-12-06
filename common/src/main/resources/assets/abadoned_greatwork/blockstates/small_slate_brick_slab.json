@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "abadoned_greatwork:block/small_slate_brick_slab"
+    },
+    "type=double": {
+      "model": "hexcasting:block/deco/slate_bricks_small"
+    },
+    "type=top": {
+      "model": "abadoned_greatwork:block/small_slate_brick_slab_top"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "abadoned_greatwork:block/slate_pressure_plate"
+    },
+    "powered=true": {
+      "model": "abadoned_greatwork:block/slate_pressure_plate_down"
+    }
+  }
+}

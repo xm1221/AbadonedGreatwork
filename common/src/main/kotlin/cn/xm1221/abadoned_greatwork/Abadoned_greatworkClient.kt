@@ -19,7 +19,7 @@ import cn.xm1221.abadoned_greatwork.client.ponder.PonderDrawPatternWorker
 import cn.xm1221.abadoned_greatwork.client.ponder.PonderPatchouliCompat
 import cn.xm1221.abadoned_greatwork.client.ponder.PonderScryingTrigger
 import cn.xm1221.abadoned_greatwork.client.ponder.stage.Interaction2DStageRenderer
-import cn.xm1221.abadoned_greatwork.client.ponder.stage.World3DStageRenderer
+import cn.xm1221.abadoned_greatwork.client.ponder.stage.World2DStageRenderer
 import cn.xm1221.abadoned_greatwork.client.renderer.AmbitBoundaryRenderer
 import cn.xm1221.abadoned_greatwork.config.Abadoned_greatworkClientConfig
 import cn.xm1221.abadoned_greatwork.notes.ClientNoteLibrary
@@ -43,7 +43,7 @@ object Abadoned_greatworkClient {
 
         // 注册 MieLib 问天图案渲染钩子、探知透镜触发器与内置问天舞台类型
         DrawPatternHook.register(Abadoned_greatwork.id("ponder_pattern_color"), PonderDrawPatternWorker)
-        TianwenApi.registerStageType(TianwenApi.STAGE_WORLD_3D) { World3DStageRenderer() }
+        TianwenApi.registerStageType(TianwenApi.STAGE_WORLD_2D) { World2DStageRenderer() }
         TianwenApi.registerStageType(TianwenApi.STAGE_INTERACTION_2D) { Interaction2DStageRenderer() }
         PonderScryingTrigger.init()
 

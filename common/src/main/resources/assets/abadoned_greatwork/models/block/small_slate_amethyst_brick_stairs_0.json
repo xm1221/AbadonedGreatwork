@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "hexcasting:block/deco/slate_amethyst_bricks_small_0",
+    "top": "hexcasting:block/deco/slate_amethyst_bricks_small_0",
+    "side": "hexcasting:block/deco/slate_amethyst_bricks_small_0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "abadoned_greatwork:slate_stairs",
+    "abadoned_greatwork:slate_tile_stairs",
+    "abadoned_greatwork:slate_brick_stairs",
+    "abadoned_greatwork:small_slate_brick_stairs",
+    "abadoned_greatwork:slate_pillar_stairs",
+    "abadoned_greatwork:slate_amethyst_tile_stairs",
+    "abadoned_greatwork:slate_amethyst_brick_stairs",
+    "abadoned_greatwork:small_slate_amethyst_brick_stairs",
+    "abadoned_greatwork:slate_amethyst_pillar_stairs"
+  ]
+}

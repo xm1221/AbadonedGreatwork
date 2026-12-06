@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 2,
+  "ingredient": {
+    "item": "hexcasting:slate_amethyst_pillar"
+  },
+  "result": "abadoned_greatwork:slate_amethyst_pillar_slab"
+}

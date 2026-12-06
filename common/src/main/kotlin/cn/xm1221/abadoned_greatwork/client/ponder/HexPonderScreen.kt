@@ -14,6 +14,7 @@ import at.petrak.hexcasting.client.render.drawPatternFromPoints
 import at.petrak.hexcasting.client.render.drawSpot
 import at.petrak.hexcasting.client.render.findDupIndices
 import at.petrak.hexcasting.common.lib.HexSounds
+import cn.xm1221.MieLib.client.mielib
 import cn.xm1221.MieLib.registry.DrawPatternHook
 import cn.xm1221.abadoned_greatwork.api.tianwen.TianwenApi
 import cn.xm1221.abadoned_greatwork.api.tianwen.TianwenStageRegistry
@@ -179,7 +180,7 @@ class HexPonderScreen(
         if (sandboxMode) return true
         val sid = currentStageId()
         if (sid == TianwenApi.STAGE_HEX_GRID) return true
-        return activeStageRenderer()?.hasLeftPanel == true
+        return activeStageRenderer()?.shouldShowLeftPanel(bundle.snapshots, currentStepIndex) == true
     }
 
     private fun currentStageSupportsSandbox(): Boolean {
@@ -472,11 +473,12 @@ class HexPonderScreen(
         sc.init(mc, width, height)
         mc.soundManager.stop(HexSounds.CASTING_AMBIANCE.location, null)
 
-        val access = sc as PonderSpellcastingAccess
-        access.`setSandboxMode$abw`(true)
-        access.`setHexSizeOverride$abw`(bundle.hexSize.coerceIn(14f, 24f))
-        access.`setCoordsOffsetOverride$abw`(Vec2(innerX + innerW / 2f, innerY + innerH / 2f + 4f))
-        access.`setOnDrawPattern$abw` { pattern ->
+        val access = sc.mielib()
+        access.setTickEnabled(false)
+        access.setSendPatternPackets(false)
+        access.setHexSizeOverride(bundle.hexSize.coerceIn(14f, 24f))
+        access.setCoordsOffsetOverride(Vec2(innerX + innerW / 2f, innerY + innerH / 2f + 4f))
+        access.setOnDrawPattern { pattern ->
             sandboxSessionSeq++
             val seq = sandboxSessionSeq
             MsgPonderSandboxExecC2S(seq, pattern.anglesSignature(), pattern.startDir.name, sandboxImageNbt).sendToServer()
@@ -486,7 +488,7 @@ class HexPonderScreen(
 
     private fun clearSandboxPatterns() {
         val sc = sandboxSpellcasting ?: return
-        (sc as PonderSpellcastingAccess).`clearPatterns$abw`()
+        sc.mielib().clearPatterns()
         sandboxColorMap.clear()
         playUiSound(HexSounds.STAFF_RESET)
     }
@@ -514,10 +516,9 @@ class HexPonderScreen(
 
         val sc = sandboxSpellcasting
         if (sc != null) {
-            val access = sc as PonderSpellcastingAccess
             val type = runCatching { ResolvedPatternType.valueOf(msg.resolutionType) }
                 .getOrDefault(ResolvedPatternType.EVALUATED)
-            access.`setLastPatternType$abw`(type)
+            sc.mielib().setLastPatternType(type)
         }
         when (msg.resolutionType) {
             "ERRORED" -> playUiSound(HexSounds.CAST_FAILURE)
@@ -755,6 +756,13 @@ class HexPonderScreen(
         // 明确区分带有石板边框与紫晶角钉的施法演示区
         PonderGuiDraw.drawCastingStageFrame(g, stageX, stageY, stageW, stageH, sandboxMode)
 
+        val snap = currentSnapshot()
+        val labelTitle = if (!sandboxMode && snap != null) {
+            if (snap.title.isNotEmpty()) localize(snap.title) else snap.stepType
+        } else {
+            ""
+        }
+
         g.enableScissor(innerX, innerY, innerX + innerW, innerY + innerH)
         if (sandboxMode) {
             renderSandboxStage(g, mouseX, mouseY, partialTick)
@@ -778,6 +786,10 @@ class HexPonderScreen(
                     mouseX = mouseX,
                     mouseY = mouseY,
                 )
+                if (snap != null && snap.hasDisplayPattern) {
+                    renderCornerMiniHexCard(g, snap, partialTick, topOffset = if (labelTitle.isNotEmpty()) 24 else 6)
+                }
+                renderParenthesizedTray(g, mouseX, mouseY)
             } else {
                 renderPlaybackStage(g, partialTick)
                 renderParenthesizedTray(g, mouseX, mouseY)
@@ -786,12 +798,6 @@ class HexPonderScreen(
         g.disableScissor()
 
         // 舞台顶部动作/章节小标牌（仅演示时显示精简名称）
-        val snap = currentSnapshot()
-        val labelTitle = if (!sandboxMode && snap != null) {
-            if (snap.title.isNotEmpty()) localize(snap.title) else snap.stepType
-        } else {
-            ""
-        }
         if (labelTitle.isNotEmpty()) {
             val maxW = (innerW - 16).coerceAtLeast(30)
             val clipped = font.plainSubstrByWidth(labelTitle, maxW)
@@ -1007,6 +1013,140 @@ class HexPonderScreen(
             PonderGuiDraw.renderItemCursor(g, cursorStack, cursorPos.x, cursorPos.y, cursorColor)
         } else if (cursorPos != null) {
             PonderGuiDraw.renderItemCursor(g, net.minecraft.world.item.ItemStack.EMPTY, cursorPos.x, cursorPos.y, cursorColor)
+        }
+    }
+
+    /**
+     * 在非 `hex_grid` 舞台（如 `world_2d`）左上角浮出紧凑「咒法笔顺小画板」，
+     * 同步描红当前步骤图案并与左侧施法栈联动。
+     */
+    private fun renderCornerMiniHexCard(g: GuiGraphics, snap: StepSnapshot, partialTick: Float, topOffset: Int) {
+        val pat = parsePattern(snap.displaySig, snap.displayStartDir) ?: return
+        val cardW = (innerW * 0.30f).roundToInt().coerceIn(88, 134)
+        val cardH = (innerH * 0.34f).roundToInt().coerceIn(64, 92)
+        if (innerW < cardW + 24 || innerH < cardH + topOffset + 16) return
+
+        val cardX = innerX + 6
+        val cardY = innerY + topOffset
+
+        g.flush()
+        val pose = g.pose()
+        pose.pushPose()
+        pose.translate(0f, 0f, 40f)
+        try {
+            PonderGuiDraw.drawBeveledPanel(g, cardX, cardY, cardW, cardH, 0xEA120E1D.toInt())
+            PonderGuiDraw.drawRecessedBox(g, cardX + 3, cardY + 3, cardW - 6, cardH - 6, 0xCC0D0A16.toInt())
+
+            // 适配单个图案到小画板中心
+            val basePts = pat.toLines(16f, Vec2.ZERO)
+            var minX = Float.POSITIVE_INFINITY
+            var maxX = Float.NEGATIVE_INFINITY
+            var minY = Float.POSITIVE_INFINITY
+            var maxY = Float.NEGATIVE_INFINITY
+            for (pt in basePts) {
+                if (pt.x < minX) minX = pt.x
+                if (pt.x > maxX) maxX = pt.x
+                if (pt.y < minY) minY = pt.y
+                if (pt.y > maxY) maxY = pt.y
+            }
+            val rawW = (maxX - minX).coerceAtLeast(1f)
+            val rawH = (maxY - minY).coerceAtLeast(1f)
+            val availW = (cardW - 22).coerceAtLeast(28).toFloat()
+            val availH = (cardH - 22).coerceAtLeast(28).toFloat()
+            val scale = min(1.0f, min(availW / rawW, availH / rawH)).coerceAtLeast(0.45f)
+            val fitHex = 16f * scale
+            val cx = ((minX + maxX) * 0.5f) * scale
+            val cy = ((minY + maxY) * 0.5f) * scale
+            val offset = Vec2(cardX + cardW * 0.5f - cx, cardY + cardH * 0.5f - cy)
+
+            // 小画板内局部点阵
+            val c0 = pxToCoord(Vec2((cardX + 6).toFloat(), (cardY + 6).toFloat()), fitHex, offset)
+            val c1 = pxToCoord(Vec2((cardX + cardW - 6).toFloat(), (cardY + cardH - 6).toFloat()), fitHex, offset)
+            for (q in min(c0.q, c1.q)..max(c0.q, c1.q)) {
+                for (r in min(c0.r, c1.r)..max(c0.r, c1.r)) {
+                    val p = coordToPx(HexCoord(q, r), fitHex, offset)
+                    val ix = p.x.roundToInt()
+                    val iy = p.y.roundToInt()
+                    if (ix in (cardX + 5) until (cardX + cardW - 5) && iy in (cardY + 5) until (cardY + cardH - 5)) {
+                        g.fill(ix, iy, ix + 1, iy + 1, 0x389D8EC4)
+                    }
+                }
+            }
+
+            val pts = pat.toLines(fitHex, offset)
+            if (pts.isEmpty()) return
+            val dups = findDupIndices(pat.positions())
+            val displayTicks = stepTicks + if (playing || stepTicks < snap.strokeTicks) partialTick * speed else 0f
+            val drawProgress = (displayTicks / snap.strokeTicks.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+            val isDrawing = drawProgress < 1f
+            val nativeType = resolveNativePatternType(snap)
+
+            val colorMap = if (snap.patternColor != -1) {
+                mapOf(currentStepIndex to PonderPatternColorState.tailHeadFromColor(snap.patternColor))
+            } else {
+                emptyMap()
+            }
+            val baseTail = when {
+                isDrawing -> 0xFF64C8FF.toInt()
+                snap.patternColor != -1 -> PonderPatternColorState.tailHeadFromColor(snap.patternColor).first
+                else -> nativeType.color or 0xC8000000.toInt()
+            }
+            val baseHead = when {
+                isDrawing -> 0xFFFECBE6.toInt()
+                snap.patternColor != -1 -> PonderPatternColorState.tailHeadFromColor(snap.patternColor).second
+                else -> nativeType.fadeColor or 0xC8000000.toInt()
+            }
+            val baseFlow = when {
+                isDrawing -> 0.1f
+                nativeType.success -> 0.2f
+                else -> 0.9f
+            }
+
+            val oldShader = RenderSystem.getShader()
+            g.flush()
+            RenderSystem.setShader(GameRenderer::getPositionColorShader)
+            RenderSystem.disableDepthTest()
+            RenderSystem.disableCull()
+            PonderPatternColorState.begin(colorMap)
+            val eff = DrawPatternHook.effect(!isDrawing, baseTail, baseHead, baseFlow, currentStepIndex.toDouble())
+            try {
+                val mat = pose.last().pose()
+                val r = ((eff.tail ushr 16) and 0xFF) / 255f
+                val gr = ((eff.tail ushr 8) and 0xFF) / 255f
+                val b = (eff.tail and 0xFF) / 255f
+                drawSpot(mat, pts[0], 1.8f, r, gr, b, 0.9f)
+                val ptsToDraw = if (isDrawing) slicePointsProgress(pts, drawProgress) else pts
+                if (ptsToDraw.size >= 2) {
+                    drawPatternFromPoints(
+                        mat,
+                        ptsToDraw,
+                        dups,
+                        eff.drawLast,
+                        eff.tail,
+                        eff.head,
+                        eff.flowIrregular,
+                        0.2f,
+                        1.0f,
+                        currentStepIndex.toDouble(),
+                    )
+                }
+                val tip = ptsToDraw.lastOrNull()
+                if (tip != null) {
+                    val tx = tip.x.roundToInt()
+                    val ty = tip.y.roundToInt()
+                    g.fill(tx - 2, ty - 2, tx + 2, ty + 2, (0x88 shl 24) or (eff.tail and 0xFFFFFF))
+                    g.fill(tx - 1, ty - 1, tx + 1, ty + 1, 0xFFFFFFFF.toInt())
+                }
+            } finally {
+                PonderPatternColorState.end()
+                RenderSystem.enableDepthTest()
+                if (oldShader != null) {
+                    RenderSystem.setShader { oldShader }
+                }
+            }
+            g.flush()
+        } finally {
+            pose.popPose()
         }
     }
 

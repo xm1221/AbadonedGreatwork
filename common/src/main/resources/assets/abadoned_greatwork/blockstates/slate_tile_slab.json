@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "abadoned_greatwork:block/slate_tile_slab"
+    },
+    "type=double": {
+      "model": "hexcasting:block/deco/slate_tiles"
+    },
+    "type=top": {
+      "model": "abadoned_greatwork:block/slate_tile_slab_top"
+    }
+  }
+}

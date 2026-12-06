@@ -1,5 +1,6 @@
 package cn.xm1221.abadoned_greatwork.registry
 
+import at.petrak.hexcasting.common.lib.HexBlocks
 import cn.xm1221.abadoned_greatwork.Abadoned_greatwork
 import cn.xm1221.abadoned_greatwork.block.AmbitAnchorBlock
 import cn.xm1221.abadoned_greatwork.block.AmbitSwitchBlock
@@ -7,6 +8,9 @@ import cn.xm1221.abadoned_greatwork.block.MediaPoolBlock
 import cn.xm1221.abadoned_greatwork.block.MultiDirectrixBlock
 import cn.xm1221.abadoned_greatwork.block.MultiDirectrixPBlock
 import cn.xm1221.abadoned_greatwork.block.PlugSlateBlock
+import cn.xm1221.abadoned_greatwork.block.SlateButtonBlock
+import cn.xm1221.abadoned_greatwork.block.SlatePressurePlateBlock
+import cn.xm1221.abadoned_greatwork.block.SlateStairBlock
 import cn.xm1221.abadoned_greatwork.block.TruthCrystalBlock
 import cn.xm1221.abadoned_greatwork.block.WaveReceiverBlock
 import cn.xm1221.abadoned_greatwork.block.WaveRepeaterBlock
@@ -17,10 +21,12 @@ import net.minecraft.core.registries.Registries
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.SlabBlock
 import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockBehaviour
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.level.material.PushReaction
 
@@ -212,6 +218,85 @@ object Abadoned_greatworkBlocks : Abadoned_greatworkRegistrar<Block>(
                 .noOcclusion(),
         )
     }
+
+    // ==================== 板岩装饰与红石衍生方块 ====================
+
+    val SLATE_SLAB: RegistrarEntry<Block> = registerSlateSlab("slate_slab") { HexBlocks.SLATE_BLOCK }
+    val SLATE_STAIRS: RegistrarEntry<Block> = registerSlateStairs("slate_stairs") { HexBlocks.SLATE_BLOCK }
+    val SLATE_TILE_SLAB: RegistrarEntry<Block> = registerSlateSlab("slate_tile_slab") { HexBlocks.SLATE_TILES }
+    val SLATE_TILE_STAIRS: RegistrarEntry<Block> = registerSlateStairs("slate_tile_stairs") { HexBlocks.SLATE_TILES }
+    val SLATE_BRICK_SLAB: RegistrarEntry<Block> = registerSlateSlab("slate_brick_slab") { HexBlocks.SLATE_BRICKS }
+    val SLATE_BRICK_STAIRS: RegistrarEntry<Block> = registerSlateStairs("slate_brick_stairs") { HexBlocks.SLATE_BRICKS }
+    val SMALL_SLATE_BRICK_SLAB: RegistrarEntry<Block> = registerSlateSlab("small_slate_brick_slab") { HexBlocks.SLATE_BRICKS_SMALL }
+    val SMALL_SLATE_BRICK_STAIRS: RegistrarEntry<Block> = registerSlateStairs("small_slate_brick_stairs") { HexBlocks.SLATE_BRICKS_SMALL }
+    val SLATE_PILLAR_SLAB: RegistrarEntry<Block> = registerSlateSlab("slate_pillar_slab") { HexBlocks.SLATE_PILLAR }
+    val SLATE_PILLAR_STAIRS: RegistrarEntry<Block> = registerSlateStairs("slate_pillar_stairs") { HexBlocks.SLATE_PILLAR }
+
+    val SLATE_AMETHYST_TILE_SLAB: RegistrarEntry<Block> = registerSlateSlab("slate_amethyst_tile_slab") { HexBlocks.SLATE_AMETHYST_TILES }
+    val SLATE_AMETHYST_TILE_STAIRS: RegistrarEntry<Block> = registerSlateStairs("slate_amethyst_tile_stairs") { HexBlocks.SLATE_AMETHYST_TILES }
+    val SLATE_AMETHYST_BRICK_SLAB: RegistrarEntry<Block> = registerSlateSlab("slate_amethyst_brick_slab") { HexBlocks.SLATE_AMETHYST_BRICKS }
+    val SLATE_AMETHYST_BRICK_STAIRS: RegistrarEntry<Block> = registerSlateStairs("slate_amethyst_brick_stairs") { HexBlocks.SLATE_AMETHYST_BRICKS }
+    val SMALL_SLATE_AMETHYST_BRICK_SLAB: RegistrarEntry<Block> = registerSlateSlab("small_slate_amethyst_brick_slab") { HexBlocks.SLATE_AMETHYST_BRICKS_SMALL }
+    val SMALL_SLATE_AMETHYST_BRICK_STAIRS: RegistrarEntry<Block> = registerSlateStairs("small_slate_amethyst_brick_stairs") { HexBlocks.SLATE_AMETHYST_BRICKS_SMALL }
+    val SLATE_AMETHYST_PILLAR_SLAB: RegistrarEntry<Block> = registerSlateSlab("slate_amethyst_pillar_slab") { HexBlocks.SLATE_AMETHYST_PILLAR }
+    val SLATE_AMETHYST_PILLAR_STAIRS: RegistrarEntry<Block> = registerSlateStairs("slate_amethyst_pillar_stairs") { HexBlocks.SLATE_AMETHYST_PILLAR }
+
+    val SLATE_BUTTON: RegistrarEntry<Block> = registerBlock("slate_button") {
+        SlateButtonBlock(
+            BlockBehaviour.Properties.of()
+                .mapColor(MapColor.DEEPSLATE)
+                .noCollission()
+                .strength(0.5f)
+                .sound(SoundType.DEEPSLATE_TILES)
+                .pushReaction(PushReaction.DESTROY),
+        )
+    }
+
+    val SLATE_PRESSURE_PLATE: RegistrarEntry<Block> = registerBlock("slate_pressure_plate") {
+        SlatePressurePlateBlock(
+            BlockBehaviour.Properties.of()
+                .mapColor(MapColor.DEEPSLATE)
+                .forceSolidOn()
+                .instrument(NoteBlockInstrument.BASEDRUM)
+                .requiresCorrectToolForDrops()
+                .noCollission()
+                .strength(0.5f)
+                .sound(SoundType.DEEPSLATE_TILES)
+                .pushReaction(PushReaction.DESTROY),
+        )
+    }
+
+    val SLATE_DECO_BLOCKS: List<RegistrarEntry<Block>> = listOf(
+        SLATE_SLAB,
+        SLATE_STAIRS,
+        SLATE_TILE_SLAB,
+        SLATE_TILE_STAIRS,
+        SLATE_BRICK_SLAB,
+        SLATE_BRICK_STAIRS,
+        SMALL_SLATE_BRICK_SLAB,
+        SMALL_SLATE_BRICK_STAIRS,
+        SLATE_PILLAR_SLAB,
+        SLATE_PILLAR_STAIRS,
+        SLATE_AMETHYST_TILE_SLAB,
+        SLATE_AMETHYST_TILE_STAIRS,
+        SLATE_AMETHYST_BRICK_SLAB,
+        SLATE_AMETHYST_BRICK_STAIRS,
+        SMALL_SLATE_AMETHYST_BRICK_SLAB,
+        SMALL_SLATE_AMETHYST_BRICK_STAIRS,
+        SLATE_AMETHYST_PILLAR_SLAB,
+        SLATE_AMETHYST_PILLAR_STAIRS,
+        SLATE_BUTTON,
+        SLATE_PRESSURE_PLATE,
+    )
+
+    private inline fun registerSlateSlab(name: String, crossinline baseBlock: () -> Block): RegistrarEntry<Block> =
+        registerBlock(name) { SlabBlock(BlockBehaviour.Properties.copy(baseBlock())) }
+
+    private inline fun registerSlateStairs(name: String, crossinline baseBlock: () -> Block): RegistrarEntry<Block> =
+        registerBlock(name) {
+            val base = baseBlock()
+            SlateStairBlock(base.defaultBlockState(), BlockBehaviour.Properties.copy(base))
+        }
 
     /**
      * 注册一个方块。

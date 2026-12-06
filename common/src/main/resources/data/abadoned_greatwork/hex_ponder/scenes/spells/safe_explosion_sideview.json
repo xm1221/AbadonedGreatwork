@@ -1,0 +1,261 @@
+{
+  "id": "abadoned_greatwork:safe_explosion_sideview",
+  "title": "hexponder.scene.safe_explosion_sideview.title",
+  "subtitle": "hexponder.scene.safe_explosion_sideview.subtitle",
+  "category": "spells",
+  "sort_order": 0,
+  "icon": "minecraft:water_bucket",
+  "cursor_item": "hexcasting:staff/edified",
+  "requires_mod": "",
+  "hex_size": 22,
+  "interval": 52,
+  "stroke_ticks": 16,
+  "clear_before": false,
+  "start_dir": "NORTH_EAST",
+  "default_stage": "world_2d",
+  "triggers": {
+    "items": ["minecraft:water_bucket", "minecraft:tnt"],
+    "actions": [
+      "hexcasting:duplicate_n",
+      "hexcasting:create_water",
+      "hexcasting:explode",
+      "hexcasting:conjure_block",
+      "hexcasting:break_block"
+    ]
+  },
+  "knowledge_cards": [
+    {
+      "title": "hexponder.scene.safe_explosion_sideview.k0.title",
+      "body": "hexponder.scene.safe_explosion_sideview.k0.body",
+      "inline_iotas": [
+        "pattern:hexcasting:duplicate_n",
+        "pattern:hexcasting:create_water",
+        "pattern:hexcasting:explode",
+        "pattern:hexcasting:conjure_block",
+        "pattern:hexcasting:break_block"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "type": "note",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.safe_explosion_sideview.ch0",
+      "title": "hexponder.scene.safe_explosion_sideview.s0.title",
+      "hold_ticks": 54,
+      "world": {
+        "show_stack": true,
+        "blocks": [
+          { "pos": [-1, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [0, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [1, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [2, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [3, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [4, 0], "layer": 0, "block": "minecraft:amethyst_block" },
+          { "pos": [5, 0], "layer": 0, "block": "minecraft:budding_amethyst" },
+          { "pos": [6, 0], "layer": 0, "block": "minecraft:amethyst_block" },
+          { "pos": [7, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [8, 0], "layer": 0, "block": "minecraft:deepslate_tiles" }
+        ],
+        "entities": [
+          {
+            "id": "caster",
+            "kind": "player",
+            "pos": [1.5, 1.0],
+            "facing": "right",
+            "hand_item": "hexcasting:staff/edified",
+            "pose": "idle",
+            "label": "hexponder.scene.safe_explosion_sideview.ent_caster"
+          },
+          {
+            "id": "target",
+            "kind": "zombie",
+            "pos": [5.5, 1.0],
+            "facing": "left",
+            "pose": "idle",
+            "label": "hexponder.scene.safe_explosion_sideview.ent_target"
+          }
+        ],
+        "areas": [
+          {
+            "shape": "circle",
+            "center": [5.5, 1.5],
+            "radius": 2.2,
+            "color": "#FF6B6B",
+            "label": "hexponder.scene.safe_explosion_sideview.area_blast"
+          }
+        ]
+      },
+      "callout": {
+        "anchor": "entity:target",
+        "color": "#FF6B6B",
+        "text": "hexponder.scene.safe_explosion_sideview.s0.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.safe_explosion_sideview.ch0",
+      "title": "hexponder.scene.safe_explosion_sideview.s1.title",
+      "push": "vec:{5, 1, 0}",
+      "world": {
+        "highlights": [
+          { "pos": [5, 1], "color": "#64C8FF" }
+        ]
+      },
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.safe_explosion_sideview.s1.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.safe_explosion_sideview.ch0",
+      "title": "hexponder.scene.safe_explosion_sideview.s2.title",
+      "push": "double:4",
+      "world": {
+        "highlights": [
+          { "pos": [5, 1], "color": "#64C8FF" }
+        ]
+      },
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#7385DE",
+        "text": "hexponder.scene.safe_explosion_sideview.s2.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.safe_explosion_sideview.ch0",
+      "action": "hexcasting:duplicate_n",
+      "world": {
+        "entities": [
+          { "id": "caster", "pose": "cast" }
+        ],
+        "highlights": [
+          { "pos": [5, 1], "color": "#B886FF" }
+        ]
+      },
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#B886FF",
+        "text": "hexponder.scene.safe_explosion_sideview.s3.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "peek",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.safe_explosion_sideview.ch1",
+      "action": "hexcasting:create_water",
+      "index": 0,
+      "world": {
+        "blocks": [
+          { "pos": [5, 1], "layer": 0, "block": "minecraft:water", "animate": "pop" }
+        ]
+      },
+      "callout": {
+        "anchor": "block",
+        "anchor_q": 5,
+        "anchor_r": 1,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.safe_explosion_sideview.s4.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.safe_explosion_sideview.ch1",
+      "title": "hexponder.scene.safe_explosion_sideview.s5.title",
+      "push": "double:3",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FFD93D",
+        "text": "hexponder.scene.safe_explosion_sideview.s5.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "peek",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.safe_explosion_sideview.ch1",
+      "action": "hexcasting:explode",
+      "indices": [0, 1],
+      "world": {
+        "entities": [
+          { "id": "target", "pos": [7.2, 1.0], "from": [5.5, 1.0], "pose": "hurt", "highlight": "#FF6B6B" }
+        ],
+        "effects": [
+          { "kind": "explosion", "pos": [5.5, 1.5], "radius": 2.2, "color": "#FFB86C" }
+        ]
+      },
+      "callout": {
+        "anchor": "entity:target",
+        "color": "#FFD93D",
+        "text": "hexponder.scene.safe_explosion_sideview.s6.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "peek",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.safe_explosion_sideview.ch1",
+      "action": "hexcasting:conjure_block",
+      "index": 0,
+      "world": {
+        "blocks": [
+          { "pos": [5, 1], "layer": 0, "block": "hexcasting:conjured_block", "animate": "pop" }
+        ],
+        "entities": [
+          { "id": "target", "pose": "idle", "highlight": "" }
+        ]
+      },
+      "callout": {
+        "anchor": "block",
+        "anchor_q": 5,
+        "anchor_r": 1,
+        "color": "#B886FF",
+        "text": "hexponder.scene.safe_explosion_sideview.s7.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "peek",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.safe_explosion_sideview.ch1",
+      "action": "hexcasting:break_block",
+      "index": 0,
+      "world": {
+        "blocks": [
+          { "pos": [5, 1], "layer": 0, "block": "minecraft:air" }
+        ],
+        "entities": [
+          { "id": "caster", "pose": "idle" }
+        ],
+        "effects": [
+          { "kind": "break", "pos": [5.5, 1.5], "color": "#B886FF" }
+        ]
+      },
+      "callout": {
+        "anchor": "block",
+        "anchor_q": 5,
+        "anchor_r": 0,
+        "color": "#5CC47E",
+        "text": "hexponder.scene.safe_explosion_sideview.s8.tip",
+        "pause": false
+      }
+    }
+  ]
+}

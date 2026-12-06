@@ -6,6 +6,26 @@
     "abadoned_greatwork:multi_directrix_p",
     "abadoned_greatwork:plug_slate",
     "abadoned_greatwork:wave_transmitter",
-    "abadoned_greatwork:wave_receiver"
+    "abadoned_greatwork:wave_receiver",
+    "abadoned_greatwork:slate_slab",
+    "abadoned_greatwork:slate_stairs",
+    "abadoned_greatwork:slate_tile_slab",
+    "abadoned_greatwork:slate_tile_stairs",
+    "abadoned_greatwork:slate_brick_slab",
+    "abadoned_greatwork:slate_brick_stairs",
+    "abadoned_greatwork:small_slate_brick_slab",
+    "abadoned_greatwork:small_slate_brick_stairs",
+    "abadoned_greatwork:slate_pillar_slab",
+    "abadoned_greatwork:slate_pillar_stairs",
+    "abadoned_greatwork:slate_amethyst_tile_slab",
+    "abadoned_greatwork:slate_amethyst_tile_stairs",
+    "abadoned_greatwork:slate_amethyst_brick_slab",
+    "abadoned_greatwork:slate_amethyst_brick_stairs",
+    "abadoned_greatwork:small_slate_amethyst_brick_slab",
+    "abadoned_greatwork:small_slate_amethyst_brick_stairs",
+    "abadoned_greatwork:slate_amethyst_pillar_slab",
+    "abadoned_greatwork:slate_amethyst_pillar_stairs",
+    "abadoned_greatwork:slate_button",
+    "abadoned_greatwork:slate_pressure_plate"
   ]
 }

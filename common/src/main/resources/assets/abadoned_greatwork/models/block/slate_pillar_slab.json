@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "hexcasting:block/deco/slate_pillar_end",
+    "top": "hexcasting:block/deco/slate_pillar_end",
+    "side": "hexcasting:block/deco/slate_pillar_side"
+  }
+}

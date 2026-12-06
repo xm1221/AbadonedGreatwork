@@ -29,6 +29,7 @@ loom {
         // default: abadoned_greatwork-common-common-refmap.json
         // fixed:   abadoned_greatwork-common.refmap.json
         defaultRefmapName = "${base.archivesName.get()}.refmap.json"
+        useLegacyMixinAp = true
     }
 }
 

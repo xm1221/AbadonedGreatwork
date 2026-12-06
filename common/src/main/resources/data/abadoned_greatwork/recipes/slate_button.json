@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "hexcasting:slate_block"
+    }
+  ],
+  "result": {
+    "item": "abadoned_greatwork:slate_button"
+  }
+}

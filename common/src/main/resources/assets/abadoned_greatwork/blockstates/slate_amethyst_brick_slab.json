@@ -1,0 +1,37 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "abadoned_greatwork:block/slate_amethyst_brick_slab_0"
+      },
+      {
+        "model": "abadoned_greatwork:block/slate_amethyst_brick_slab_1"
+      },
+      {
+        "model": "abadoned_greatwork:block/slate_amethyst_brick_slab_2"
+      }
+    ],
+    "type=double": [
+      {
+        "model": "hexcasting:block/deco/slate_amethyst_bricks_0"
+      },
+      {
+        "model": "hexcasting:block/deco/slate_amethyst_bricks_1"
+      },
+      {
+        "model": "hexcasting:block/deco/slate_amethyst_bricks_2"
+      }
+    ],
+    "type=top": [
+      {
+        "model": "abadoned_greatwork:block/slate_amethyst_brick_slab_top_0"
+      },
+      {
+        "model": "abadoned_greatwork:block/slate_amethyst_brick_slab_top_1"
+      },
+      {
+        "model": "abadoned_greatwork:block/slate_amethyst_brick_slab_top_2"
+      }
+    ]
+  }
+}
