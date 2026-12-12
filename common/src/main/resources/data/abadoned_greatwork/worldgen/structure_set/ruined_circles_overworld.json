@@ -1,14 +1,14 @@
 {
-    "structures": [
-        {
-            "structure": "abadoned_greatwork:ruined_circles_overworld",
-            "weight": 1
-        }
-    ],
-    "placement": {
-        "type": "minecraft:random_spread",
-        "spacing": 20,
-        "separation": 12,
-        "salt": 1024
+  "structures": [
+    {
+      "structure": "abadoned_greatwork:ruined_circles_overworld",
+      "weight": 1
     }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 22,
+    "separation": 10,
+    "salt": 74219029
+  }
 }

@@ -1,0 +1,247 @@
+{
+  "id": "abadoned_greatwork:media_and_enlightenment",
+  "title": "hexponder.scene.media_and_enlightenment.title",
+  "subtitle": "hexponder.scene.media_and_enlightenment.subtitle",
+  "category": "spells",
+  "sort_order": 4,
+  "icon": "hexcasting:charged_amethyst",
+  "cursor_item": "hexcasting:staff/oak",
+  "requires_mod": "",
+  "hex_size": 22,
+  "interval": 60,
+  "stroke_ticks": 16,
+  "clear_before": false,
+  "start_dir": "NORTH_EAST",
+  "default_stage": "interaction_2d",
+  "triggers": {
+    "items": [
+      "hexcasting:amethyst_dust",
+      "minecraft:amethyst_shard",
+      "hexcasting:charged_amethyst",
+      "hexcasting:battery",
+      "hexcasting:quenched_allay",
+      "hexcasting:quenched_allay_shard"
+    ],
+    "actions": [
+      "hexcasting:craft/battery",
+      "hexcasting:brainsweep"
+    ]
+  },
+  "knowledge_cards": [
+    {
+      "title": "hexponder.scene.media_and_enlightenment.k0.title",
+      "body": "hexponder.scene.media_and_enlightenment.k0.body",
+      "inline_iotas": [
+        "pattern:hexcasting:craft/battery"
+      ]
+    },
+    {
+      "title": "hexponder.scene.media_and_enlightenment.k1.title",
+      "body": "hexponder.scene.media_and_enlightenment.k1.body"
+    },
+    {
+      "title": "hexponder.scene.media_and_enlightenment.k2.title",
+      "body": "hexponder.scene.media_and_enlightenment.k2.body",
+      "inline_iotas": [
+        "pattern:hexcasting:brainsweep"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "type": "note",
+      "stage": "interaction_2d",
+      "chapter": "hexponder.scene.media_and_enlightenment.ch0",
+      "title": "hexponder.scene.media_and_enlightenment.s0.title",
+      "hold_ticks": 64,
+      "interaction": {
+        "inputs": [
+          {
+            "item": "hexcasting:amethyst_dust",
+            "count": 5,
+            "label": "hexponder.scene.media_and_enlightenment.s0.in_dust"
+          },
+          {
+            "item": "minecraft:amethyst_shard",
+            "count": 2,
+            "label": "hexponder.scene.media_and_enlightenment.s0.in_shard"
+          }
+        ],
+        "outputs": [
+          {
+            "item": "minecraft:amethyst_shard",
+            "count": 1,
+            "label": "hexponder.scene.media_and_enlightenment.s0.out_shard"
+          },
+          {
+            "item": "hexcasting:charged_amethyst",
+            "count": 1,
+            "label": "hexponder.scene.media_and_enlightenment.s0.out_charged"
+          }
+        ],
+        "action_label": "hexponder.scene.media_and_enlightenment.s0.action",
+        "caption": "hexponder.scene.media_and_enlightenment.s0.caption"
+      },
+      "callout": {
+        "anchor": "canvas",
+        "color": "#64C8FF",
+        "text": "hexponder.scene.media_and_enlightenment.s0.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "note",
+      "stage": "interaction_2d",
+      "chapter": "hexponder.scene.media_and_enlightenment.ch0",
+      "title": "hexponder.scene.media_and_enlightenment.s1.title",
+      "hold_ticks": 64,
+      "interaction": {
+        "inputs": [
+          {
+            "item": "minecraft:glass_bottle",
+            "count": 1,
+            "label": "hexponder.scene.media_and_enlightenment.s1.in_bottle"
+          },
+          {
+            "item": "hexcasting:charged_amethyst",
+            "count": 10,
+            "label": "hexponder.scene.media_and_enlightenment.s1.in_media"
+          }
+        ],
+        "outputs": [
+          {
+            "item": "hexcasting:battery",
+            "count": 1,
+            "label": "hexponder.scene.media_and_enlightenment.s1.out_battery"
+          }
+        ],
+        "action_label": "hexponder.scene.media_and_enlightenment.s1.action",
+        "caption": "hexponder.scene.media_and_enlightenment.s1.caption"
+      },
+      "callout": {
+        "anchor": "canvas",
+        "color": "#7385DE",
+        "text": "hexponder.scene.media_and_enlightenment.s1.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "note",
+      "stage": "interaction_2d",
+      "chapter": "hexponder.scene.media_and_enlightenment.ch1",
+      "title": "hexponder.scene.media_and_enlightenment.s2.title",
+      "hold_ticks": 68,
+      "interaction": {
+        "inputs": [
+          {
+            "item": "minecraft:apple",
+            "count": 20,
+            "label": "hexponder.scene.media_and_enlightenment.s2.in_hp"
+          },
+          {
+            "item": "hexcasting:staff/oak",
+            "count": 1,
+            "label": "hexponder.scene.media_and_enlightenment.s2.in_cast"
+          }
+        ],
+        "outputs": [
+          {
+            "item": "hexcasting:scroll",
+            "count": 1,
+            "label": "hexponder.scene.media_and_enlightenment.s2.out_enlightened"
+          }
+        ],
+        "action_label": "hexponder.scene.media_and_enlightenment.s2.action",
+        "caption": "hexponder.scene.media_and_enlightenment.s2.caption"
+      },
+      "callout": {
+        "anchor": "canvas",
+        "color": "#FF6B6B",
+        "text": "hexponder.scene.media_and_enlightenment.s2.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "note",
+      "stage": "interaction_2d",
+      "chapter": "hexponder.scene.media_and_enlightenment.ch2",
+      "title": "hexponder.scene.media_and_enlightenment.s3.title",
+      "hold_ticks": 64,
+      "interaction": {
+        "inputs": [
+          {
+            "item": "minecraft:jukebox",
+            "count": 1,
+            "label": "hexponder.scene.media_and_enlightenment.s3.in_jukebox"
+          },
+          {
+            "item": "minecraft:music_disc_cat",
+            "count": 1,
+            "label": "hexponder.scene.media_and_enlightenment.s3.in_disc"
+          },
+          {
+            "item": "minecraft:amethyst_shard",
+            "count": 1,
+            "label": "hexponder.scene.media_and_enlightenment.s3.in_shard"
+          }
+        ],
+        "outputs": [
+          {
+            "item": "minecraft:allay_spawn_egg",
+            "count": 2,
+            "label": "hexponder.scene.media_and_enlightenment.s3.out_allay"
+          }
+        ],
+        "action_label": "hexponder.scene.media_and_enlightenment.s3.action",
+        "caption": "hexponder.scene.media_and_enlightenment.s3.caption"
+      },
+      "callout": {
+        "anchor": "canvas",
+        "color": "#64C8FF",
+        "text": "hexponder.scene.media_and_enlightenment.s3.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "note",
+      "stage": "interaction_2d",
+      "chapter": "hexponder.scene.media_and_enlightenment.ch2",
+      "title": "hexponder.scene.media_and_enlightenment.s4.title",
+      "hold_ticks": 68,
+      "interaction": {
+        "inputs": [
+          {
+            "item": "minecraft:amethyst_block",
+            "count": 1,
+            "label": "hexponder.scene.media_and_enlightenment.s4.in_block"
+          },
+          {
+            "item": "minecraft:allay_spawn_egg",
+            "count": 1,
+            "label": "hexponder.scene.media_and_enlightenment.s4.in_allay"
+          }
+        ],
+        "outputs": [
+          {
+            "item": "hexcasting:quenched_allay",
+            "count": 1,
+            "label": "hexponder.scene.media_and_enlightenment.s4.out_block"
+          },
+          {
+            "item": "hexcasting:quenched_allay_shard",
+            "count": 4,
+            "label": "hexponder.scene.media_and_enlightenment.s4.out_shard"
+          }
+        ],
+        "action_label": "hexponder.scene.media_and_enlightenment.s4.action",
+        "caption": "hexponder.scene.media_and_enlightenment.s4.caption"
+      },
+      "callout": {
+        "anchor": "canvas",
+        "color": "#B886FF",
+        "text": "hexponder.scene.media_and_enlightenment.s4.tip",
+        "pause": false
+      }
+    }
+  ]
+}

@@ -43,8 +43,7 @@
       "title": "hexponder.scene.spells_and_mishaps.k2.title",
       "body": "hexponder.scene.spells_and_mishaps.k2.body",
       "inline_iotas": [
-        "pattern{SOUTH_EAST",
-        "a}"
+        "pattern{SOUTH_EAST,a}"
       ]
     }
   ],
@@ -52,7 +51,6 @@
     {
       "type": "push",
       "chapter": "hexponder.scene.spells_and_mishaps.ch0",
-      "iota": "vec:{x:12.0,y:64.0,z:-8.0}",
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -65,7 +63,6 @@
     {
       "type": "push",
       "chapter": "hexponder.scene.spells_and_mishaps.ch0",
-      "iota": "vec:{x:0.0,y:1.0,z:0.0}",
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -126,8 +123,7 @@
     {
       "type": "execute",
       "chapter": "hexponder.scene.spells_and_mishaps.ch1",
-      "action": "hexcasting:mask_v",
-      "custom_pattern": "v",
+      "title": "hexcasting.action.book.hexcasting:mask",
       "origin": [
         0,
         0

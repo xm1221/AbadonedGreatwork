@@ -1,0 +1,160 @@
+{
+  "id": "abadoned_greatwork:meta_and_charon",
+  "title": "hexponder.scene.meta_and_charon.title",
+  "subtitle": "hexponder.scene.meta_and_charon.subtitle",
+  "category": "control_flow",
+  "sort_order": 3,
+  "icon": "minecraft:ender_eye",
+  "cursor_item": "hexcasting:staff/oak",
+  "requires_mod": "",
+  "hex_size": 22,
+  "interval": 52,
+  "stroke_ticks": 16,
+  "clear_before": true,
+  "start_dir": "NORTH_EAST",
+  "escaped_color": "#E8C547",
+  "triggers": {
+    "items": [
+      "hexcasting:staff/oak",
+      "hexcasting:spellbook"
+    ],
+    "actions": [
+      "hexcasting:eval",
+      "hexcasting:halt",
+      "hexcasting:print"
+    ]
+  },
+  "knowledge_cards": [
+    {
+      "title": "hexponder.scene.meta_and_charon.k0.title",
+      "body": "hexponder.scene.meta_and_charon.k0.body"
+    },
+    {
+      "title": "hexponder.scene.meta_and_charon.k1.title",
+      "body": "hexponder.scene.meta_and_charon.k1.body",
+      "inline_iotas": [
+        "pattern:hexcasting:eval",
+        "pattern:hexcasting:halt"
+      ]
+    },
+    {
+      "title": "hexponder.scene.meta_and_charon.k2.title",
+      "body": "hexponder.scene.meta_and_charon.k2.body",
+      "inline_iotas": [
+        "pattern:hexcasting:for_each",
+        "pattern:hexcasting:halt"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.meta_and_charon.ch0",
+      "action": "hexcasting:open_paren",
+      "origin": [
+        0,
+        0
+      ],
+      "callout": {
+        "anchor": "hud",
+        "color": "#E8C547",
+        "text": "hexponder.scene.meta_and_charon.s0.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.meta_and_charon.ch0",
+      "action": "hexcasting:get_caster",
+      "callout": {
+        "anchor": "hud",
+        "color": "#E8C547",
+        "text": "hexponder.scene.meta_and_charon.s1.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.meta_and_charon.ch0",
+      "action": "hexcasting:print",
+      "callout": {
+        "anchor": "hud",
+        "color": "#E8C547",
+        "text": "hexponder.scene.meta_and_charon.s2.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.meta_and_charon.ch0",
+      "action": "hexcasting:halt",
+      "callout": {
+        "anchor": "hud",
+        "color": "#FF6B6B",
+        "text": "hexponder.scene.meta_and_charon.s3.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.meta_and_charon.ch0",
+      "action": "hexcasting:entity_pos/eye",
+      "callout": {
+        "anchor": "hud",
+        "color": "#E8C547",
+        "text": "hexponder.scene.meta_and_charon.s4.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.meta_and_charon.ch0",
+      "action": "hexcasting:print",
+      "callout": {
+        "anchor": "hud",
+        "color": "#E8C547",
+        "text": "hexponder.scene.meta_and_charon.s5.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.meta_and_charon.ch0",
+      "action": "hexcasting:close_paren",
+      "origin": [
+        0,
+        0
+      ],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.meta_and_charon.s6.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.meta_and_charon.ch1",
+      "action": "hexcasting:eval",
+      "callout": {
+        "anchor": "hud",
+        "color": "#FECBE6",
+        "text": "hexponder.scene.meta_and_charon.s7.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.meta_and_charon.ch1",
+      "action": "hexcasting:entity_pos/eye",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#5AE68E",
+        "text": "hexponder.scene.meta_and_charon.s8.tip",
+        "pause": false
+      }
+    }
+  ]
+}

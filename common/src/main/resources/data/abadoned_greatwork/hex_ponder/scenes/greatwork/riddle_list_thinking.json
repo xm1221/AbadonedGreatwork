@@ -1,0 +1,163 @@
+{
+  "id": "abadoned_greatwork:riddle_list_thinking",
+  "title": "hexponder.scene.riddle_list_thinking.title",
+  "subtitle": "hexponder.scene.riddle_list_thinking.subtitle",
+  "category": "greatwork",
+  "sort_order": 2,
+  "icon": "abadoned_greatwork:item_truth_crystal_2",
+  "cursor_item": "hexcasting:staff/oak",
+  "requires_mod": "",
+  "hex_size": 22,
+  "interval": 54,
+  "stroke_ticks": 16,
+  "clear_before": true,
+  "start_dir": "NORTH_EAST",
+  "triggers": {
+    "items": [
+      "abadoned_greatwork:item_truth_crystal_2"
+    ],
+    "actions": [
+      "hexcasting:open_paren",
+      "hexcasting:add",
+      "hexcasting:floor",
+      "hexcasting:close_paren",
+      "hexcasting:for_each",
+      "abadoned_greatwork:sort"
+    ]
+  },
+  "knowledge_cards": [
+    {
+      "title": "hexponder.scene.riddle_list_thinking.k0.title",
+      "body": "hexponder.scene.riddle_list_thinking.k0.body",
+      "inline_iotas": [
+        "pattern:hexcasting:for_each",
+        "pattern:hexcasting:singleton"
+      ]
+    },
+    {
+      "title": "hexponder.scene.riddle_list_thinking.k1.title",
+      "body": "hexponder.scene.riddle_list_thinking.k1.body",
+      "inline_iotas": [
+        "pattern:hexcasting:if",
+        "pattern:hexcasting:eval",
+        "pattern{SOUTH_EAST,a}"
+      ]
+    },
+    {
+      "title": "hexponder.scene.riddle_list_thinking.k2.title",
+      "body": "hexponder.scene.riddle_list_thinking.k2.body",
+      "inline_iotas": [
+        "pattern:abadoned_greatwork:sort"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "type": "push",
+      "chapter": "hexponder.scene.riddle_list_thinking.ch0",
+      "title": "hexponder.scene.riddle_list_thinking.s0.title",
+      "push": "vec:{2.7, 64.2, 3.8}",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.riddle_list_thinking.s0.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.riddle_list_thinking.ch0",
+      "title": "",
+      "action": "hexcasting:open_paren",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "hud",
+        "color": "#DDCC73",
+        "text": "hexponder.scene.riddle_list_thinking.s1.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.riddle_list_thinking.ch0",
+      "title": "",
+      "action": "hexcasting:add",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "hud",
+        "color": "#DDCC73",
+        "text": "hexponder.scene.riddle_list_thinking.s2.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.riddle_list_thinking.ch0",
+      "title": "",
+      "action": "hexcasting:floor",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "hud",
+        "color": "#DDCC73",
+        "text": "hexponder.scene.riddle_list_thinking.s3.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.riddle_list_thinking.ch0",
+      "title": "",
+      "action": "hexcasting:close_paren",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FECBE6",
+        "text": "hexponder.scene.riddle_list_thinking.s4.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "chapter": "hexponder.scene.riddle_list_thinking.ch0",
+      "title": "hexponder.scene.riddle_list_thinking.s5.title",
+      "push": "iota:[vec:{1,0,0},vec:{-1,0,0},vec:{0,1,0},vec:{0,-1,0},vec:{0,0,1},vec:{0,0,-1}]",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#7385DE",
+        "text": "hexponder.scene.riddle_list_thinking.s5.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.riddle_list_thinking.ch0",
+      "title": "",
+      "action": "hexcasting:for_each",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#B886FF",
+        "text": "hexponder.scene.riddle_list_thinking.s6.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.riddle_list_thinking.ch1",
+      "title": "",
+      "action": "abadoned_greatwork:sort",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#5CC47E",
+        "text": "hexponder.scene.riddle_list_thinking.s7.tip",
+        "pause": false
+      }
+    }
+  ]
+}

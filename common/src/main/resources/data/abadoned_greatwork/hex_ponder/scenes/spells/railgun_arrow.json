@@ -1,0 +1,678 @@
+{
+  "id": "abadoned_greatwork:railgun_arrow",
+  "title": "hexponder.scene.railgun_arrow.title",
+  "subtitle": "hexponder.scene.railgun_arrow.subtitle",
+  "category": "spells",
+  "sort_order": 3,
+  "icon": "minecraft:arrow",
+  "cursor_item": "hexcasting:staff/oak",
+  "requires_mod": "",
+  "hex_size": 22,
+  "interval": 42,
+  "stroke_ticks": 12,
+  "clear_before": false,
+  "start_dir": "NORTH_EAST",
+  "default_stage": "world_2d",
+  "triggers": {
+    "items": [
+      "minecraft:arrow",
+      "minecraft:bow",
+      "hexcasting:staff/oak"
+    ],
+    "actions": [
+      "hexcasting:zone_entity/not_living",
+      "hexcasting:zone_entity/not_item",
+      "hexcasting:and",
+      "hexcasting:index",
+      "hexcasting:duplicate_n",
+      "hexcasting:last_n_list",
+      "hexcasting:for_each",
+      "hexcasting:explode"
+    ]
+  },
+  "knowledge_cards": [
+    {
+      "title": "hexponder.scene.railgun_arrow.k0.title",
+      "body": "hexponder.scene.railgun_arrow.k0.body",
+      "inline_iotas": [
+        "pattern:hexcasting:zone_entity/not_living",
+        "pattern:hexcasting:zone_entity/not_item",
+        "pattern:hexcasting:and"
+      ]
+    },
+    {
+      "title": "hexponder.scene.railgun_arrow.k1.title",
+      "body": "hexponder.scene.railgun_arrow.k1.body",
+      "inline_iotas": [
+        "pattern:hexcasting:explode",
+        "pattern:hexcasting:duplicate_n",
+        "pattern:hexcasting:for_each"
+      ]
+    },
+    {
+      "title": "hexponder.scene.railgun_arrow.k2.title",
+      "body": "hexponder.scene.railgun_arrow.k2.body",
+      "inline_iotas": [
+        "iota:arrow.json"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "type": "note",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch0",
+      "title": "hexponder.scene.railgun_arrow.s0.title",
+      "hold_ticks": 52,
+      "world": {
+        "show_stack": true,
+        "blocks": [
+          { "pos": [-1, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [0, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [1, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [2, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [3, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [4, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [5, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [6, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [7, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
+          { "pos": [8, 0], "layer": 0, "block": "minecraft:deepslate_tiles" }
+        ],
+        "entities": [
+          {
+            "id": "caster",
+            "kind": "player",
+            "pos": [1.5, 1],
+            "facing": "right",
+            "hand_item": "hexcasting:staff/oak",
+            "pose": "idle",
+            "aim": [1.0, 0.0],
+            "label": "hexponder.scene.railgun_arrow.ent_caster"
+          },
+          {
+            "id": "arrow",
+            "kind": "arrow",
+            "pos": [3.2, 2.2],
+            "aim": [1.0, 0.02],
+            "label": "hexponder.scene.railgun_arrow.ent_arrow"
+          },
+          {
+            "id": "drop",
+            "kind": "item",
+            "pos": [2.4, 1.0],
+            "item": "minecraft:amethyst_shard",
+            "label": "hexponder.scene.railgun_arrow.ent_item"
+          },
+          {
+            "id": "zombie",
+            "kind": "zombie",
+            "pos": [7.2, 1.0],
+            "facing": "left",
+            "pose": "idle",
+            "label": "hexponder.scene.railgun_arrow.ent_zombie"
+          }
+        ]
+      },
+      "callout": {
+        "anchor": "entity:arrow",
+        "color": "#64C8FF",
+        "text": "hexponder.scene.railgun_arrow.s0.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch0",
+      "title": "",
+      "action": "hexcasting:get_caster",
+      "world": {
+        "entities": [
+          { "id": "caster", "pose": "cast" }
+        ]
+      },
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.railgun_arrow.s1.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch0",
+      "title": "",
+      "action": "hexcasting:entity_pos/eye",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#7385DE",
+        "text": "hexponder.scene.railgun_arrow.s2.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch0",
+      "title": "hexcasting.action.book.hexcasting:number",
+      "pattern": "aqaaq",
+      "start_dir": "SOUTH_EAST",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FFD93D",
+        "text": "hexponder.scene.railgun_arrow.s3.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch0",
+      "title": "",
+      "action": "hexcasting:2dup",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.railgun_arrow.s4.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "peek",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch0",
+      "title": "",
+      "action": "hexcasting:zone_entity/not_living",
+      "indices": [0, 1],
+      "world": {
+        "entities": [
+          { "id": "arrow", "highlight": "#64C8FF" },
+          { "id": "drop", "highlight": "#64C8FF" },
+          { "id": "zombie", "highlight": "" }
+        ],
+        "areas": [
+          {
+            "shape": "circle",
+            "center": [1.65, 2.35],
+            "radius": 3.5,
+            "color": "#64C8FF",
+            "label": "hexponder.scene.railgun_arrow.area_not_living"
+          }
+        ]
+      },
+      "callout": {
+        "anchor": "entity:arrow",
+        "color": "#64C8FF",
+        "text": "hexponder.scene.railgun_arrow.s5.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch0",
+      "title": "hexponder.scene.railgun_arrow.s6.title",
+      "push": "iota:[vec:{3.2, 2.2, 0}, vec:{2.4, 1.0, 0}]",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.railgun_arrow.s6.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch0",
+      "title": "",
+      "action": "hexcasting:rotate_reverse",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.railgun_arrow.s7.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "peek",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch0",
+      "title": "",
+      "action": "hexcasting:zone_entity/not_item",
+      "indices": [0, 1],
+      "world": {
+        "entities": [
+          { "id": "arrow", "highlight": "#B886FF" },
+          { "id": "drop", "highlight": "" },
+          { "id": "zombie", "highlight": "#B886FF" }
+        ],
+        "areas": [
+          {
+            "shape": "circle",
+            "center": [1.65, 2.35],
+            "radius": 3.5,
+            "color": "#B886FF",
+            "label": "hexponder.scene.railgun_arrow.area_not_item"
+          }
+        ]
+      },
+      "callout": {
+        "anchor": "entity:arrow",
+        "color": "#B886FF",
+        "text": "hexponder.scene.railgun_arrow.s8.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch0",
+      "title": "hexponder.scene.railgun_arrow.s9.title",
+      "push": "iota:[vec:{3.2, 2.2, 0}, vec:{7.2, 1.0, 0}]",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#B886FF",
+        "text": "hexponder.scene.railgun_arrow.s9.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch0",
+      "title": "",
+      "action": "hexcasting:and",
+      "world": {
+        "entities": [
+          { "id": "arrow", "highlight": "#5CC47E" },
+          { "id": "drop", "highlight": "" },
+          { "id": "zombie", "highlight": "" }
+        ]
+      },
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#5CC47E",
+        "text": "hexponder.scene.railgun_arrow.s10.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch0",
+      "title": "hexcasting.action.book.hexcasting:number",
+      "pattern": "aqaa",
+      "start_dir": "SOUTH_EAST",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FFD93D",
+        "text": "hexponder.scene.railgun_arrow.s11.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch0",
+      "title": "",
+      "action": "hexcasting:index",
+      "world": {
+        "entities": [
+          { "id": "arrow", "highlight": "#5CC47E" }
+        ]
+      },
+      "callout": {
+        "anchor": "entity:arrow",
+        "color": "#5CC47E",
+        "text": "hexponder.scene.railgun_arrow.s12.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch1",
+      "title": "",
+      "action": "hexcasting:get_caster",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.railgun_arrow.s13.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch1",
+      "title": "",
+      "action": "hexcasting:get_entity_look",
+      "world": {
+        "rays": [
+          {
+            "from": [1.65, 2.35],
+            "to": [2.75, 2.35],
+            "color": "#64C8FF",
+            "style": "arrow",
+            "animate": true
+          }
+        ]
+      },
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#7385DE",
+        "text": "hexponder.scene.railgun_arrow.s14.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch1",
+      "title": "hexponder.scene.railgun_arrow.s15.title",
+      "push": "double:-0.1",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FFD93D",
+        "text": "hexponder.scene.railgun_arrow.s15.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch1",
+      "title": "",
+      "action": "hexcasting:mul",
+      "world": {
+        "rays": [
+          {
+            "from": [3.2, 2.2],
+            "to": [2.8, 2.2],
+            "color": "#FFB86C",
+            "style": "arrow",
+            "animate": true
+          }
+        ]
+      },
+      "callout": {
+        "anchor": "entity:arrow",
+        "color": "#FFB86C",
+        "text": "hexponder.scene.railgun_arrow.s16.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch1",
+      "title": "",
+      "action": "hexcasting:add",
+      "world": {
+        "effects": [
+          { "kind": "light", "pos": [2.95, 2.2], "color": "#FFB86C" }
+        ]
+      },
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FFB86C",
+        "text": "hexponder.scene.railgun_arrow.s17.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch2",
+      "title": "hexcasting.action.book.hexcasting:number",
+      "pattern": "aqaaeaqaa",
+      "start_dir": "SOUTH_EAST",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FFD93D",
+        "text": "hexponder.scene.railgun_arrow.s18.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch2",
+      "title": "",
+      "action": "hexcasting:duplicate_n",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#B886FF",
+        "text": "hexponder.scene.railgun_arrow.s19.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch2",
+      "title": "hexcasting.action.book.hexcasting:number",
+      "pattern": "aqaaeaqaa",
+      "start_dir": "SOUTH_EAST",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FFD93D",
+        "text": "hexponder.scene.railgun_arrow.s20.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch2",
+      "title": "",
+      "action": "hexcasting:last_n_list",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#B886FF",
+        "text": "hexponder.scene.railgun_arrow.s21.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch2",
+      "title": "",
+      "action": "hexcasting:open_paren",
+      "world": {},
+      "callout": {
+        "anchor": "hud",
+        "color": "#E8C547",
+        "text": "hexponder.scene.railgun_arrow.s22.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch2",
+      "title": "hexcasting.action.book.hexcasting:number",
+      "pattern": "aqaaw",
+      "start_dir": "SOUTH_EAST",
+      "world": {},
+      "callout": {
+        "anchor": "hud",
+        "color": "#E8C547",
+        "text": "hexponder.scene.railgun_arrow.s23.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch2",
+      "title": "hexcasting.action.book.hexcasting:number",
+      "pattern": "aqaae",
+      "start_dir": "SOUTH_EAST",
+      "world": {},
+      "callout": {
+        "anchor": "hud",
+        "color": "#E8C547",
+        "text": "hexponder.scene.railgun_arrow.s24.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch2",
+      "title": "",
+      "action": "hexcasting:div",
+      "world": {},
+      "callout": {
+        "anchor": "hud",
+        "color": "#E8C547",
+        "text": "hexponder.scene.railgun_arrow.s25.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch2",
+      "title": "",
+      "action": "hexcasting:explode",
+      "world": {},
+      "callout": {
+        "anchor": "hud",
+        "color": "#E8C547",
+        "text": "hexponder.scene.railgun_arrow.s26.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch2",
+      "title": "",
+      "action": "hexcasting:close_paren",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.railgun_arrow.s27.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch2",
+      "title": "",
+      "action": "hexcasting:swap",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.railgun_arrow.s28.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "peek",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch2",
+      "title": "",
+      "action": "hexcasting:for_each",
+      "indices": [0, 1],
+      "world": {
+        "entities": [
+          {
+            "id": "arrow",
+            "pos": [7.2, 1.9],
+            "from": [3.2, 2.2],
+            "aim": [1.0, -0.05],
+            "highlight": ""
+          },
+          {
+            "id": "zombie",
+            "pos": [8.1, 1.0],
+            "from": [7.2, 1.0],
+            "pose": "hurt",
+            "highlight": "#FF6B6B"
+          },
+          {
+            "id": "caster",
+            "pose": "idle"
+          }
+        ],
+        "rays": [
+          {
+            "from": [3.2, 2.2],
+            "to": [7.2, 1.9],
+            "color": "#FFB86C",
+            "style": "arrow",
+            "animate": true
+          }
+        ],
+        "effects": [
+          { "kind": "explosion", "pos": [2.95, 2.2], "radius": 1.1, "color": "#FFB86C" }
+        ]
+      },
+      "callout": {
+        "anchor": "entity:zombie",
+        "color": "#FF6B6B",
+        "text": "hexponder.scene.railgun_arrow.s29.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "peek",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.railgun_arrow.ch2",
+      "title": "hexcasting.action.book.hexcasting:mask",
+      "pattern": "a",
+      "start_dir": "SOUTH_EAST",
+      "world": {
+        "entities": [
+          { "id": "zombie", "pose": "idle", "highlight": "" }
+        ]
+      },
+      "callout": {
+        "anchor": "stack",
+        "color": "#5CC47E",
+        "text": "hexponder.scene.railgun_arrow.s30.tip",
+        "pause": false
+      }
+    }
+  ]
+}

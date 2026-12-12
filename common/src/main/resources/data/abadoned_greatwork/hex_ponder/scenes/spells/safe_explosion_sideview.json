@@ -3,8 +3,8 @@
   "title": "hexponder.scene.safe_explosion_sideview.title",
   "subtitle": "hexponder.scene.safe_explosion_sideview.subtitle",
   "category": "spells",
-  "sort_order": 0,
-  "icon": "minecraft:water_bucket",
+  "sort_order": 1,
+  "icon": "minecraft:tnt",
   "cursor_item": "hexcasting:staff/edified",
   "requires_mod": "",
   "hex_size": 22,
@@ -14,7 +14,10 @@
   "start_dir": "NORTH_EAST",
   "default_stage": "world_2d",
   "triggers": {
-    "items": ["minecraft:water_bucket", "minecraft:tnt"],
+    "items": [
+      "minecraft:water_bucket",
+      "minecraft:tnt"
+    ],
     "actions": [
       "hexcasting:duplicate_n",
       "hexcasting:create_water",
@@ -46,22 +49,95 @@
       "world": {
         "show_stack": true,
         "blocks": [
-          { "pos": [-1, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [0, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [1, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [2, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [3, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [4, 0], "layer": 0, "block": "minecraft:amethyst_block" },
-          { "pos": [5, 0], "layer": 0, "block": "minecraft:budding_amethyst" },
-          { "pos": [6, 0], "layer": 0, "block": "minecraft:amethyst_block" },
-          { "pos": [7, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [8, 0], "layer": 0, "block": "minecraft:deepslate_tiles" }
+          {
+            "pos": [
+              -1,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              0,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              1,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              2,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              3,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              4,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:amethyst_block"
+          },
+          {
+            "pos": [
+              5,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:budding_amethyst"
+          },
+          {
+            "pos": [
+              6,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:amethyst_block"
+          },
+          {
+            "pos": [
+              7,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              8,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          }
         ],
         "entities": [
           {
             "id": "caster",
             "kind": "player",
-            "pos": [1.5, 1.0],
+            "pos": [
+              1.5,
+              1
+            ],
             "facing": "right",
             "hand_item": "hexcasting:staff/edified",
             "pose": "idle",
@@ -70,7 +146,10 @@
           {
             "id": "target",
             "kind": "zombie",
-            "pos": [5.5, 1.0],
+            "pos": [
+              5.5,
+              1
+            ],
             "facing": "left",
             "pose": "idle",
             "label": "hexponder.scene.safe_explosion_sideview.ent_target"
@@ -79,7 +158,10 @@
         "areas": [
           {
             "shape": "circle",
-            "center": [5.5, 1.5],
+            "center": [
+              5.5,
+              1.5
+            ],
             "radius": 2.2,
             "color": "#FF6B6B",
             "label": "hexponder.scene.safe_explosion_sideview.area_blast"
@@ -101,7 +183,13 @@
       "push": "vec:{5, 1, 0}",
       "world": {
         "highlights": [
-          { "pos": [5, 1], "color": "#64C8FF" }
+          {
+            "pos": [
+              5,
+              1
+            ],
+            "color": "#64C8FF"
+          }
         ]
       },
       "callout": {
@@ -120,7 +208,13 @@
       "push": "double:4",
       "world": {
         "highlights": [
-          { "pos": [5, 1], "color": "#64C8FF" }
+          {
+            "pos": [
+              5,
+              1
+            ],
+            "color": "#64C8FF"
+          }
         ]
       },
       "callout": {
@@ -138,10 +232,19 @@
       "action": "hexcasting:duplicate_n",
       "world": {
         "entities": [
-          { "id": "caster", "pose": "cast" }
+          {
+            "id": "caster",
+            "pose": "cast"
+          }
         ],
         "highlights": [
-          { "pos": [5, 1], "color": "#B886FF" }
+          {
+            "pos": [
+              5,
+              1
+            ],
+            "color": "#B886FF"
+          }
         ]
       },
       "callout": {
@@ -160,7 +263,15 @@
       "index": 0,
       "world": {
         "blocks": [
-          { "pos": [5, 1], "layer": 0, "block": "minecraft:water", "animate": "pop" }
+          {
+            "pos": [
+              5,
+              1
+            ],
+            "layer": 0,
+            "block": "minecraft:water",
+            "animate": "pop"
+          }
         ]
       },
       "callout": {
@@ -192,13 +303,36 @@
       "stage": "world_2d",
       "chapter": "hexponder.scene.safe_explosion_sideview.ch1",
       "action": "hexcasting:explode",
-      "indices": [0, 1],
+      "indices": [
+        0,
+        1
+      ],
       "world": {
         "entities": [
-          { "id": "target", "pos": [7.2, 1.0], "from": [5.5, 1.0], "pose": "hurt", "highlight": "#FF6B6B" }
+          {
+            "id": "target",
+            "pos": [
+              7.2,
+              1
+            ],
+            "from": [
+              5.5,
+              1
+            ],
+            "pose": "hurt",
+            "highlight": "#FF6B6B"
+          }
         ],
         "effects": [
-          { "kind": "explosion", "pos": [5.5, 1.5], "radius": 2.2, "color": "#FFB86C" }
+          {
+            "kind": "explosion",
+            "pos": [
+              5.5,
+              1.5
+            ],
+            "radius": 2.2,
+            "color": "#FFB86C"
+          }
         ]
       },
       "callout": {
@@ -216,10 +350,22 @@
       "index": 0,
       "world": {
         "blocks": [
-          { "pos": [5, 1], "layer": 0, "block": "hexcasting:conjured_block", "animate": "pop" }
+          {
+            "pos": [
+              5,
+              1
+            ],
+            "layer": 0,
+            "block": "hexcasting:conjured_block",
+            "animate": "pop"
+          }
         ],
         "entities": [
-          { "id": "target", "pose": "idle", "highlight": "" }
+          {
+            "id": "target",
+            "pose": "idle",
+            "highlight": ""
+          }
         ]
       },
       "callout": {
@@ -239,13 +385,30 @@
       "index": 0,
       "world": {
         "blocks": [
-          { "pos": [5, 1], "layer": 0, "block": "minecraft:air" }
+          {
+            "pos": [
+              5,
+              1
+            ],
+            "layer": 0,
+            "block": "minecraft:air"
+          }
         ],
         "entities": [
-          { "id": "caster", "pose": "idle" }
+          {
+            "id": "caster",
+            "pose": "idle"
+          }
         ],
         "effects": [
-          { "kind": "break", "pos": [5.5, 1.5], "color": "#B886FF" }
+          {
+            "kind": "break",
+            "pos": [
+              5.5,
+              1.5
+            ],
+            "color": "#B886FF"
+          }
         ]
       },
       "callout": {

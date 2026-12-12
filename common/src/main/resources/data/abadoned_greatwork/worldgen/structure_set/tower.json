@@ -1,14 +1,14 @@
 {
-    "structures": [
-        {
-            "structure": "abadoned_greatwork:tower",
-            "weight": 1
-        }
-    ],
-    "placement": {
-        "type": "minecraft:random_spread",
-        "spacing": 16,
-        "separation": 6,
-        "salt": 1024
+  "structures": [
+    {
+      "structure": "abadoned_greatwork:tower",
+      "weight": 1
     }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 28,
+    "separation": 12,
+    "salt": 74219123
+  }
 }

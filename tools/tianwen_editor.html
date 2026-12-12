@@ -277,7 +277,10 @@
       <span id="catalogCountTag" class="muted" style="font-size:11px;"></span>
     </div>
     <div class="top-actions">
+      <button id="btnUndo" title="撤销 (Ctrl+Z)" disabled onclick="undoEdit()">↶</button>
+      <button id="btnRedo" title="重做 (Ctrl+Y)" disabled onclick="redoEdit()">↷</button>
       <button id="btnSaveStudio" class="save-btn" style="display:none" onclick="saveCurrentSceneToStudio()">💾 保存章节 (Ctrl+S)</button>
+      <button id="btnStoryboard" class="primary" onclick="openStoryboardModal()">✎ 分镜 / HexParse</button>
       <button id="btnIotaStudio" class="primary" onclick="openIotaStudio(null)">✦ Iota 编辑器</button>
       <button id="btnValidateStudio" style="display:none" onclick="runStudioValidate()">✓ 校验工程</button>
       <button id="btnRefreshStudio" style="display:none" onclick="refreshStudioWorkspace()">↻ 重载工程</button>
@@ -337,6 +340,7 @@
           <button id="modeDraw" onclick="setStageMode('draw')">✏ 手绘图案</button>
           <button id="modeDrag" onclick="setStageMode('drag')">✥ 拖拽起点</button>
           <button id="modeAnchor" onclick="setStageMode('anchor')">◎ 标点坐标</button>
+          <button id="modeWorld2d" onclick="setStageMode('world_2d')">🧱 2D布景</button>
         </div>
         <div class="mode-group">
           <span class="muted" id="coordReadout">q: 0, r: 0</span>
@@ -467,6 +471,12 @@
                 <button class="mini primary" onclick="openIconPicker(id => { document.getElementById('w2dBlockId').value = id; appendWorldBlock(id); })">+ 方块</button>
               </div>
             </div>
+            <div style="display:flex;gap:4px;align-items:center;margin-bottom:4px;">
+              <select id="w2dTemplateSelect" style="flex:1;">
+                <option value="">▾ 套用 2D 舞台模板...</option>
+              </select>
+              <button class="mini primary" onclick="applySelectedWorldTemplate()">套用模板</button>
+            </div>
             <div class="grid-2" style="margin-bottom:4px;">
               <div class="form-row" style="grid-template-columns:40px 1fr;"><label>画笔</label>
                 <select id="w2dTool" onchange="updateW2dToolUI()">
@@ -475,6 +485,8 @@
                   <option value="entity">放置小纸人</option>
                   <option value="ray">添加射线</option>
                   <option value="highlight">方块高亮</option>
+                  <option value="effect">添加特效</option>
+                  <option value="area">添加范围圈</option>
                 </select>
               </div>
               <div class="form-row" style="grid-template-columns:40px 1fr;"><label>层级</label>
@@ -515,8 +527,33 @@
                 </select>
               </div>
             </div>
+            <div id="w2dEffectRow" class="grid-2" style="display:none;margin-bottom:4px;">
+              <div class="form-row" style="grid-template-columns:40px 1fr;"><label>特效</label>
+                <select id="w2dEffectKind">
+                  <option value="light">light 光源</option>
+                  <option value="explosion">explosion 爆炸</option>
+                  <option value="break">break 破坏</option>
+                </select>
+              </div>
+              <div class="form-row" style="grid-template-columns:40px 1fr;"><label>半径</label>
+                <input id="w2dEffectRadius" type="number" step="0.1" value="2.2" />
+              </div>
+            </div>
+            <div id="w2dAreaRow" class="grid-2" style="display:none;margin-bottom:4px;">
+              <div class="form-row" style="grid-template-columns:40px 1fr;"><label>半径</label>
+                <input id="w2dAreaRadius" type="number" step="0.1" value="2.2" />
+              </div>
+              <div class="form-row" style="grid-template-columns:40px 1fr;"><label>标注</label>
+                <input id="w2dAreaLabel" placeholder="如：爆炸范围" />
+              </div>
+            </div>
             <canvas id="w2dGridCanvas" width="260" height="130" style="width:100%;height:130px;background:#0e0b16;border:1px solid #342a4a;cursor:crosshair;image-rendering:pixelated;"></canvas>
-            <textarea id="fWorldJson" class="code" style="min-height:110px;margin-top:4px;" placeholder='{"blocks":[{"pos":[0,0],"layer":0,"block":"minecraft:deepslate_tiles"}],"entities":[{"id":"caster","kind":"player","pos":[1.5,1],"hand_item":"hexcasting:staff/oak"}]}' oninput="updateStepJsonObj('world', this.value); drawW2dEditorGrid();"></textarea>
+            <div id="w2dEntitiesEditor" style="display:flex;flex-direction:column;gap:4px;margin-top:4px;"></div>
+            <div id="w2dOverlaysEditor" style="display:flex;flex-direction:column;gap:4px;margin-top:4px;"></div>
+            <details style="margin-top:4px;">
+              <summary class="muted" style="cursor:pointer;font-size:11px;">底层 world JSON（双向同步）</summary>
+              <textarea id="fWorldJson" class="code" style="min-height:95px;margin-top:4px;width:100%;" placeholder='{"blocks":[{"pos":[0,0],"layer":0,"block":"minecraft:deepslate_tiles"}],"entities":[{"id":"caster","kind":"player","pos":[1.5,1],"hand_item":"hexcasting:staff/oak"}]}' oninput="updateStepJsonObj('world', this.value); drawW2dEditorGrid(); renderW2dStructuredEditors();"></textarea>
+            </details>
           </div>
 
           <div id="stageInterBox" class="form-group recessed" style="display:none;">
@@ -577,18 +614,25 @@
             <div id="calloutFields" style="display:none;flex-direction:column;gap:5px;">
               <div class="grid-2">
                 <div class="form-row" style="grid-template-columns:46px 1fr;"><label>锚点</label>
-                  <select id="fCallAnchor" onchange="updateCallout('anchor', this.value)">
+                  <select id="fCallAnchor" onchange="updateCalloutAnchorMode(this.value)">
                     <option value="canvas">canvas (画布)</option>
                     <option value="stack">stack (栈槽)</option>
                     <option value="hud">hud (映像条)</option>
                     <option value="coord">coord (网格坐标)</option>
+                    <option value="block">block (2D 方块)</option>
+                    <option value="entity">entity (2D 实体)</option>
                   </select>
                 </div>
                 <div class="form-row" style="grid-template-columns:46px 1fr;"><label>强调色</label><input id="fCallColor" value="#64C8FF" oninput="updateCallout('color', this.value)" /></div>
               </div>
-              <div class="grid-2">
-                <div class="form-row" style="grid-template-columns:46px 1fr;"><label>栈下标</label><input id="fCallIdx" type="number" value="0" oninput="updateCalloutNum('anchor_index', this.value)" /></div>
-                <div class="form-row" style="grid-template-columns:46px 1fr;"><label>坐标</label><input id="fCallCoord" placeholder="q,r" oninput="updateCalloutCoord(this.value)" /></div>
+              <div class="grid-2" id="fCallStackCoordRow">
+                <div id="fCallIdxWrap" class="form-row" style="grid-template-columns:46px 1fr;"><label>栈下标</label><input id="fCallIdx" type="number" value="0" oninput="updateCalloutNum('anchor_index', this.value)" /></div>
+                <div id="fCallCoordWrap" class="form-row" style="grid-template-columns:46px 1fr;"><label>坐标</label><input id="fCallCoord" placeholder="q,r" oninput="updateCalloutCoord(this.value)" /></div>
+              </div>
+              <div id="fCallEntityRow" class="form-row" style="display:none;">
+                <label>目标实体</label>
+                <input id="fCallEntityId" list="w2dEntityIdList" placeholder="caster / target（留空取首个）" oninput="updateCalloutEntityId(this.value)" />
+                <datalist id="w2dEntityIdList"></datalist>
               </div>
               <div class="form-row" style="align-items:start;">
                 <label style="padding-top:4px;">提示 (中文)</label>
@@ -846,7 +890,51 @@
       <textarea id="valScriptOut" class="code" readonly style="min-height:170px;"></textarea>
     </div>
     <div class="modal-footer">
+      <button id="btnPruneOrphans" class="danger" style="display:none;margin-right:auto;" onclick="pruneOrphanKeys()">🧹 一键清理孤儿翻译键</button>
+      <button id="btnHexcliSim" class="primary" onclick="runHexcliSimulate()">⚡ HexCLI 真机推演</button>
       <button onclick="closeModal('modalValidate')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 4.5: Storyboard & HexParse Batch Compiler -->
+<div class="modal-backdrop" id="modalStoryboard">
+  <div class="modal-card wide bevel">
+    <div class="section-head">
+      <span>✎ 分镜脚本与 HexParse 批量导入</span>
+      <button class="mini" onclick="closeModal('modalStoryboard')">✕</button>
+    </div>
+    <div class="tabs">
+      <button id="sbTabHexBtn" class="active" onclick="switchStoryboardTab('hex')">HexParse 批量生成步骤</button>
+      <button id="sbTabMdBtn" onclick="switchStoryboardTab('md')">Markdown 分镜导入 / 导出</button>
+    </div>
+    <div id="sbPaneHex" class="modal-body" style="display:flex;">
+      <div class="muted" style="line-height:1.45;">
+        每行可写多个 HexParse 动作（支持英文短名 <code>get_caster</code>、中文名 <code>意识之精思</code>、<code>{</code> / <code>}</code> / <code>\</code>、<code>num_4</code>、<code>mask_v</code>），行尾 <code># 提示词</code> 自动生成浮窗。<br/>
+        常用指令：<code>## 小节名</code> · <code>@template pillar_range</code> · <code>@push vec:{1,2,3}</code> · <code>@peek raycast indices=0,1</code> · <code>@note 纯讲解</code> · <code>@callout anchor=entity:caster</code>
+      </div>
+      <textarea id="sbHexInput" class="code" style="min-height:190px;" placeholder="## ① 获取视线射线&#10;@template flat_slate&#10;get_caster # 压入施法者实体&#10;entity_pos/eye # 转为眼部坐标&#10;get_caster get_entity_look # 读取视线单位向量"></textarea>
+      <div id="sbHexWarnings" style="display:none;flex-direction:column;gap:3px;"></div>
+      <div class="modal-footer">
+        <button onclick="closeModal('modalStoryboard')">取消</button>
+        <button class="primary" onclick="compileHexparseSubmit(true)">追加到当前步后</button>
+        <button class="save-btn" onclick="compileHexparseSubmit(false)">替换全部步骤</button>
+      </div>
+    </div>
+    <div id="sbPaneMd" class="modal-body" style="display:none;">
+      <div class="muted" style="line-height:1.45;">
+        可将当前章节导出为带 <code>---</code> 头信息的 Markdown 分镜稿，或在外部编辑后整篇粘贴覆盖导入。
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="primary" onclick="exportSceneToStoryboard()">导出当前章节为分镜</button>
+        <button onclick="copyText('sbMdText')">复制分镜</button>
+      </div>
+      <textarea id="sbMdText" class="code" style="min-height:220px;" placeholder="---&#10;slug: my_lesson&#10;title: 我的第一课&#10;category: basics&#10;---&#10;&#10;## 第一节&#10;get_caster # 压入施法者"></textarea>
+      <div id="sbMdWarnings" style="display:none;flex-direction:column;gap:3px;"></div>
+      <div class="modal-footer">
+        <button onclick="closeModal('modalStoryboard')">关闭</button>
+        <button class="save-btn" onclick="importStoryboardMdSubmit()">从分镜导入覆盖当前章节</button>
+      </div>
     </div>
   </div>
 </div>
@@ -914,7 +1002,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const HEX_CATALOG = [{"id": "hexcasting:get_caster", "sig": "qaq", "dir": "NORTH_EAST", "zh": "意识之精思", "en": "Mind's Reflection"}, {"id": "hexcasting:entity_pos/eye", "sig": "aa", "dir": "EAST", "zh": "指南针之纯化", "en": "Compass' Purification"}, {"id": "hexcasting:entity_pos/foot", "sig": "dd", "dir": "NORTH_EAST", "zh": "指南针之纯化，第二型", "en": "Compass' Purification II"}, {"id": "hexcasting:get_entity_look", "sig": "wa", "dir": "EAST", "zh": "照准仪之纯化", "en": "Alidade's Purification"}, {"id": "hexcasting:get_entity_height", "sig": "awq", "dir": "NORTH_EAST", "zh": "测高仪之纯化", "en": "Stadiometer's Purification"}, {"id": "hexcasting:get_entity_velocity", "sig": "wq", "dir": "EAST", "zh": "步伐之纯化", "en": "Pace Purification"}, {"id": "hexcasting:raycast", "sig": "wqaawdd", "dir": "EAST", "zh": "弓箭手之馏化", "en": "Archer's Distillation"}, {"id": "hexcasting:raycast/axis", "sig": "weddwaa", "dir": "EAST", "zh": "建筑师之馏化", "en": "Architect's Distillation"}, {"id": "hexcasting:raycast/entity", "sig": "weaqa", "dir": "EAST", "zh": "侦查员之馏化", "en": "Scout's Distillation"}, {"id": "hexcasting:get_media", "sig": "dde", "dir": "WEST", "zh": "媒质之精思", "en": "Media Reflection"}, {"id": "hexcasting:circle/impetus_pos", "sig": "eaqwqae", "dir": "SOUTH_WEST", "zh": "指路石之精思", "en": "Waystone Reflection"}, {"id": "hexcasting:circle/impetus_dir", "sig": "eaqwqaewede", "dir": "SOUTH_WEST", "zh": "磁石之精思", "en": "Lodestone Reflection"}, {"id": "hexcasting:circle/bounds/min", "sig": "eaqwqaewdd", "dir": "SOUTH_WEST", "zh": "次要折角之精思", "en": "Lesser Fold Reflection"}, {"id": "hexcasting:circle/bounds/max", "sig": "aqwqawaaqa", "dir": "WEST", "zh": "主要折角之精思", "en": "Greater Fold Reflection"}, {"id": "hexcasting:swap", "sig": "aawdd", "dir": "EAST", "zh": "弄臣之策略", "en": "Jester's Gambit"}, {"id": "hexcasting:rotate", "sig": "aaeaa", "dir": "EAST", "zh": "轮换之策略", "en": "Rotation Gambit"}, {"id": "hexcasting:rotate_reverse", "sig": "ddqdd", "dir": "NORTH_EAST", "zh": "轮换之策略，第二型", "en": "Rotation Gambit II"}, {"id": "hexcasting:duplicate", "sig": "aadaa", "dir": "EAST", "zh": "双子之分解", "en": "Gemini Decomposition"}, {"id": "hexcasting:over", "sig": "aaedd", "dir": "EAST", "zh": "勘探者之策略", "en": "Prospector's Gambit"}, {"id": "hexcasting:tuck", "sig": "ddqaa", "dir": "EAST", "zh": "送葬者之策略", "en": "Undertaker's Gambit"}, {"id": "hexcasting:2dup", "sig": "aadadaaw", "dir": "EAST", "zh": "狄俄斯库里之策略", "en": "Dioscuri Gambit"}, {"id": "hexcasting:stack_len", "sig": "qwaeawqaeaqa", "dir": "NORTH_WEST", "zh": "群体之精思", "en": "Flock's Reflection"}, {"id": "hexcasting:duplicate_n", "sig": "aadaadaa", "dir": "EAST", "zh": "双子之策略", "en": "Gemini Gambit"}, {"id": "hexcasting:fisherman", "sig": "ddad", "dir": "WEST", "zh": "渔夫之策略", "en": "Fisherman's Gambit"}, {"id": "hexcasting:fisherman/copy", "sig": "aada", "dir": "EAST", "zh": "渔夫之策略，第二型", "en": "Fisherman's Gambit II"}, {"id": "hexcasting:swizzle", "sig": "qaawdde", "dir": "SOUTH_EAST", "zh": "骗徒之策略", "en": "Swindler's Gambit"}, {"id": "hexcasting:add", "sig": "waaw", "dir": "NORTH_EAST", "zh": "加法之馏化", "en": "Additive Distillation"}, {"id": "hexcasting:sub", "sig": "wddw", "dir": "NORTH_WEST", "zh": "减法之馏化", "en": "Subtractive Distillation"}, {"id": "hexcasting:mul", "sig": "waqaw", "dir": "SOUTH_EAST", "zh": "乘法之馏化", "en": "Multiplicative Distillation"}, {"id": "hexcasting:div", "sig": "wdedw", "dir": "NORTH_EAST", "zh": "除法之馏化", "en": "Division Distillation"}, {"id": "hexcasting:abs", "sig": "wqaqw", "dir": "NORTH_EAST", "zh": "长度之纯化", "en": "Length Purification"}, {"id": "hexcasting:pow", "sig": "wedew", "dir": "NORTH_WEST", "zh": "乘方之馏化", "en": "Power Distillation"}, {"id": "hexcasting:floor", "sig": "ewq", "dir": "EAST", "zh": "取底之纯化", "en": "Floor Purification"}, {"id": "hexcasting:ceil", "sig": "qwe", "dir": "EAST", "zh": "取顶之纯化", "en": "Ceiling Purification"}, {"id": "hexcasting:construct_vec", "sig": "eqqqqq", "dir": "EAST", "zh": "向量之提整", "en": "Vector Exaltation"}, {"id": "hexcasting:deconstruct_vec", "sig": "qeeeee", "dir": "EAST", "zh": "向量之拆解", "en": "Vector Disintegration"}, {"id": "hexcasting:coerce_axial", "sig": "qqqqqaww", "dir": "NORTH_WEST", "zh": "轴向之纯化", "en": "Axial Purification"}, {"id": "hexcasting:and", "sig": "wdw", "dir": "NORTH_EAST", "zh": "合取之馏化", "en": "Conjunction Distillation"}, {"id": "hexcasting:or", "sig": "waw", "dir": "SOUTH_EAST", "zh": "析取之馏化", "en": "Disjunction Distillation"}, {"id": "hexcasting:not", "sig": "dw", "dir": "NORTH_WEST", "zh": "取非之纯化", "en": "Negation Purification"}, {"id": "hexcasting:xor", "sig": "dwa", "dir": "NORTH_WEST", "zh": "互斥之馏化", "en": "Exclusion Distillation"}, {"id": "hexcasting:greater", "sig": "e", "dir": "SOUTH_EAST", "zh": "至大之馏化", "en": "Maximus Distillation"}, {"id": "hexcasting:less", "sig": "q", "dir": "SOUTH_WEST", "zh": "至小之馏化", "en": "Minimus Distillation"}, {"id": "hexcasting:greater_eq", "sig": "ee", "dir": "SOUTH_EAST", "zh": "至大之馏化，第二型", "en": "Maximus Distillation II"}, {"id": "hexcasting:less_eq", "sig": "qq", "dir": "SOUTH_WEST", "zh": "至小之馏化，第二型", "en": "Minimus Distillation II"}, {"id": "hexcasting:equals", "sig": "ad", "dir": "EAST", "zh": "相等之馏化", "en": "Equality Distillation"}, {"id": "hexcasting:not_equals", "sig": "da", "dir": "EAST", "zh": "不等之馏化", "en": "Inequality Distillation"}, {"id": "hexcasting:type_equals", "sig": "wawdw", "dir": "EAST", "zh": "类似之馏化", "en": "Similarity Distillation"}, {"id": "hexcasting:type_not_equals", "sig": "wdwaw", "dir": "EAST", "zh": "相异之馏化", "en": "Dissimilarity Distillation"}, {"id": "hexcasting:bool_coerce", "sig": "aw", "dir": "NORTH_EAST", "zh": "占卜师之纯化", "en": "Augur's Purification"}, {"id": "hexcasting:if", "sig": "awdd", "dir": "SOUTH_EAST", "zh": "占卜师之提整", "en": "Augur's Exaltation"}, {"id": "hexcasting:random", "sig": "eqqq", "dir": "NORTH_WEST", "zh": "熵之精思", "en": "Entropy Reflection"}, {"id": "hexcasting:sin", "sig": "qqqqqaa", "dir": "SOUTH_EAST", "zh": "正弦之纯化", "en": "Sine Purification"}, {"id": "hexcasting:cos", "sig": "qqqqqad", "dir": "SOUTH_EAST", "zh": "余弦之纯化", "en": "Cosine Purification"}, {"id": "hexcasting:tan", "sig": "wqqqqqadq", "dir": "SOUTH_WEST", "zh": "正切之纯化", "en": "Tangent Purification"}, {"id": "hexcasting:arcsin", "sig": "ddeeeee", "dir": "SOUTH_EAST", "zh": "反正弦之纯化", "en": "Inverse Sine Purification"}, {"id": "hexcasting:arccos", "sig": "adeeeee", "dir": "NORTH_EAST", "zh": "反余弦之纯化", "en": "Inverse Cosine Purification"}, {"id": "hexcasting:arctan", "sig": "eadeeeeew", "dir": "NORTH_EAST", "zh": "反正切之纯化", "en": "Inverse Tangent Purification"}, {"id": "hexcasting:arctan2", "sig": "deadeeeeewd", "dir": "WEST", "zh": "反正切之馏化", "en": "Inverse Tangent Distillation"}, {"id": "hexcasting:logarithm", "sig": "eqaqe", "dir": "NORTH_WEST", "zh": "对数之馏化", "en": "Logarithmic Distillation"}, {"id": "hexcasting:modulo", "sig": "addwaad", "dir": "NORTH_EAST", "zh": "余数之馏化", "en": "Modulus Distillation"}, {"id": "hexcasting:unique", "sig": "aweaqa", "dir": "NORTH_EAST", "zh": "唯一之纯化", "en": "Uniqueness Purification"}, {"id": "hexcasting:print", "sig": "de", "dir": "NORTH_EAST", "zh": "揭示", "en": "Reveal"}, {"id": "hexcasting:explode", "sig": "aawaawaa", "dir": "EAST", "zh": "爆炸", "en": "Explosion"}, {"id": "hexcasting:explode/fire", "sig": "ddwddwdd", "dir": "EAST", "zh": "火球", "en": "Fireball"}, {"id": "hexcasting:add_motion", "sig": "awqqqwaqw", "dir": "SOUTH_WEST", "zh": "驱动", "en": "Impulse"}, {"id": "hexcasting:blink", "sig": "awqqqwaq", "dir": "SOUTH_WEST", "zh": "闪现", "en": "Blink"}, {"id": "hexcasting:break_block", "sig": "qaqqqqq", "dir": "EAST", "zh": "破坏方块", "en": "Break Block"}, {"id": "hexcasting:place_block", "sig": "eeeeede", "dir": "SOUTH_WEST", "zh": "放置方块", "en": "Place Block"}, {"id": "hexcasting:colorize", "sig": "awddwqawqwawq", "dir": "EAST", "zh": "内化染色剂", "en": "Internalize Pigment"}, {"id": "hexcasting:cycle_variant", "sig": "dwaawedwewdwe", "dir": "WEST", "zh": "施法者之魅力", "en": "Caster's Glamour"}, {"id": "hexcasting:create_water", "sig": "aqawqadaq", "dir": "SOUTH_EAST", "zh": "制造水源", "en": "Create Water"}, {"id": "hexcasting:destroy_water", "sig": "dedwedade", "dir": "SOUTH_WEST", "zh": "清除流体", "en": "Destroy Liquid"}, {"id": "hexcasting:ignite", "sig": "aaqawawa", "dir": "SOUTH_EAST", "zh": "点燃", "en": "Ignite"}, {"id": "hexcasting:extinguish", "sig": "ddedwdwd", "dir": "SOUTH_WEST", "zh": "广域熄灭", "en": "Extinguish Area"}, {"id": "hexcasting:conjure_block", "sig": "qqa", "dir": "NORTH_EAST", "zh": "构筑方块", "en": "Conjure Block"}, {"id": "hexcasting:conjure_light", "sig": "qqd", "dir": "NORTH_EAST", "zh": "构筑光源", "en": "Conjure Light"}, {"id": "hexcasting:bonemeal", "sig": "wqaqwawqaqw", "dir": "NORTH_EAST", "zh": "催生", "en": "Overgrow"}, {"id": "hexcasting:recharge", "sig": "qqqqqwaeaeaeaeaea", "dir": "NORTH_WEST", "zh": "重新充能", "en": "Recharge Item"}, {"id": "hexcasting:erase", "sig": "qdqawwaww", "dir": "EAST", "zh": "清除物品", "en": "Erase Item"}, {"id": "hexcasting:edify", "sig": "wqaqwd", "dir": "NORTH_EAST", "zh": "启迪树苗", "en": "Edify Sapling"}, {"id": "hexcasting:beep", "sig": "adaa", "dir": "WEST", "zh": "弹奏音符", "en": "Make Note"}, {"id": "hexcasting:craft/cypher", "sig": "waqqqqq", "dir": "EAST", "zh": "制作杂件", "en": "Craft Cypher"}, {"id": "hexcasting:craft/trinket", "sig": "wwaqqqqqeaqeaeqqqeaeq", "dir": "EAST", "zh": "制作缀品", "en": "Craft Trinket"}, {"id": "hexcasting:craft/artifact", "sig": "wwaqqqqqeawqwqwqwqwqwwqqeadaeqqeqqeadaeqq", "dir": "EAST", "zh": "制作造物", "en": "Craft Artifact"}, {"id": "hexcasting:craft/battery", "sig": "aqqqaqwwaqqqqqeqaqqqawwqwqwqwqwqw", "dir": "SOUTH_WEST", "zh": "制作试剂瓶", "en": "Craft Phial"}, {"id": "hexcasting:potion/weakness", "sig": "qqqqqaqwawaw", "dir": "NORTH_WEST", "zh": "白阳西沉", "en": "White Sun's Nadir"}, {"id": "hexcasting:potion/levitation", "sig": "qqqqqawwawawd", "dir": "WEST", "zh": "蓝阳西沉", "en": "Blue Sun's Nadir"}, {"id": "hexcasting:potion/wither", "sig": "qqqqqaewawawe", "dir": "SOUTH_WEST", "zh": "黑阳西沉", "en": "Black Sun's Nadir"}, {"id": "hexcasting:potion/poison", "sig": "qqqqqadwawaww", "dir": "SOUTH_EAST", "zh": "红阳西沉", "en": "Red Sun's Nadir"}, {"id": "hexcasting:potion/slowness", "sig": "qqqqqadwawaw", "dir": "SOUTH_EAST", "zh": "绿阳西沉", "en": "Green Sun's Nadir"}, {"id": "hexcasting:potion/regeneration", "sig": "qqqqaawawaedd", "dir": "NORTH_WEST", "zh": "白阳当空", "en": "White Sun's Zenith"}, {"id": "hexcasting:potion/night_vision", "sig": "qqqaawawaeqdd", "dir": "WEST", "zh": "蓝阳当空", "en": "Blue Sun's Zenith"}, {"id": "hexcasting:potion/absorption", "sig": "qqaawawaeqqdd", "dir": "SOUTH_WEST", "zh": "黑阳当空", "en": "Black Sun's Zenith"}, {"id": "hexcasting:potion/haste", "sig": "qaawawaeqqqdd", "dir": "SOUTH_EAST", "zh": "红阳当空", "en": "Red Sun's Zenith"}, {"id": "hexcasting:potion/strength", "sig": "aawawaeqqqqdd", "dir": "EAST", "zh": "绿阳当空", "en": "Green Sun's Zenith"}, {"id": "hexcasting:flight/range", "sig": "awawaawq", "dir": "SOUTH_WEST", "zh": "隐士之飞行", "en": "Anchorite's Flight"}, {"id": "hexcasting:flight/time", "sig": "dwdwdewq", "dir": "NORTH_EAST", "zh": "旅者之飞行", "en": "Wayfarer's Flight"}, {"id": "hexcasting:flight/can_fly", "sig": "dwdwdeweaqa", "dir": "NORTH_EAST", "zh": "飞行员之纯化", "en": "Aviator's Purification"}, {"id": "hexcasting:sentinel/create", "sig": "waeawae", "dir": "EAST", "zh": "召唤哨卫", "en": "Summon Sentinel"}, {"id": "hexcasting:sentinel/destroy", "sig": "qdwdqdw", "dir": "NORTH_EAST", "zh": "驱除哨卫", "en": "Banish Sentinel"}, {"id": "hexcasting:sentinel/get_pos", "sig": "waeawaede", "dir": "EAST", "zh": "定位哨卫", "en": "Locate Sentinel"}, {"id": "hexcasting:sentinel/wayfind", "sig": "waeawaedwa", "dir": "EAST", "zh": "寻路至哨卫", "en": "Wayfind Sentinel"}, {"id": "hexcasting:lightning", "sig": "waadwawdaaweewq", "dir": "EAST", "zh": "召雷", "en": "Summon Lightning"}, {"id": "hexcasting:flight", "sig": "eawwaeawawaa", "dir": "NORTH_WEST", "zh": "翱翔", "en": "Altiora"}, {"id": "hexcasting:create_lava", "sig": "eaqawqadaqd", "dir": "EAST", "zh": "制造熔岩", "en": "Create Lava"}, {"id": "hexcasting:teleport/great", "sig": "wwwqqqwwwqqeqqwwwqqwqqdqqqqqdqq", "dir": "EAST", "zh": "卓越传送", "en": "Greater Teleport"}, {"id": "hexcasting:sentinel/create/great", "sig": "waeawaeqqqwqwqqwq", "dir": "EAST", "zh": "召唤卓越哨卫", "en": "Summon Greater Sentinel"}, {"id": "hexcasting:dispel_rain", "sig": "eeewwweeewwaqqddqdqd", "dir": "EAST", "zh": "驱雨", "en": "Dispel Rain"}, {"id": "hexcasting:summon_rain", "sig": "wwweeewwweewdawdwad", "dir": "WEST", "zh": "召雨", "en": "Summon Rain"}, {"id": "hexcasting:brainsweep", "sig": "qeqwqwqwqwqeqaeqeaqeqaeqaqded", "dir": "NORTH_EAST", "zh": "剥离意识", "en": "Flay Mind"}, {"id": "hexcasting:akashic/read", "sig": "qqqwqqqqqaq", "dir": "WEST", "zh": "阿卡夏之馏化", "en": "Akasha's Distillation"}, {"id": "hexcasting:akashic/write", "sig": "eeeweeeeede", "dir": "EAST", "zh": "阿卡夏之策略", "en": "Akasha's Gambit"}, {"id": "hexcasting:escape", "sig": "qqqaw", "dir": "WEST", "zh": "考察", "en": "Consideration"}, {"id": "hexcasting:runtime_escape", "sig": "wdeee", "dir": "SOUTH_EAST", "zh": "深思", "en": "Contemplation"}, {"id": "hexcasting:open_paren", "sig": "qqq", "dir": "WEST", "zh": "内省", "en": "Introspection"}, {"id": "hexcasting:close_paren", "sig": "eee", "dir": "EAST", "zh": "反思", "en": "Retrospection"}, {"id": "hexcasting:open_n_parens", "sig": "qdaqadq", "dir": "WEST", "zh": "冥想", "en": "Meditation"}, {"id": "hexcasting:close_all_parens", "sig": "eadedae", "dir": "EAST", "zh": "回想", "en": "Recollection"}, {"id": "hexcasting:read_into_parens", "sig": "aqqqqqwded", "dir": "EAST", "zh": "插嵌", "en": "Interjection"}, {"id": "hexcasting:undo", "sig": "eeedw", "dir": "EAST", "zh": "消解", "en": "Evanition"}, {"id": "hexcasting:eval", "sig": "deaqq", "dir": "SOUTH_EAST", "zh": "赫尔墨斯之策略", "en": "Hermes' Gambit"}, {"id": "hexcasting:eval/cc", "sig": "qwaqde", "dir": "NORTH_WEST", "zh": "伊里斯之策略", "en": "Iris' Gambit"}, {"id": "hexcasting:halt", "sig": "aqdee", "dir": "SOUTH_WEST", "zh": "卡戎之策略", "en": "Charon's Gambit"}, {"id": "hexcasting:read", "sig": "aqqqqq", "dir": "EAST", "zh": "书吏之精思", "en": "Scribe's Reflection"}, {"id": "hexcasting:read/entity", "sig": "wawqwqwqwqwqw", "dir": "EAST", "zh": "编年史家之纯化", "en": "Chronicler's Purification"}, {"id": "hexcasting:write", "sig": "deeeee", "dir": "EAST", "zh": "书吏之策略", "en": "Scribe's Gambit"}, {"id": "hexcasting:write/entity", "sig": "wdwewewewewew", "dir": "EAST", "zh": "编年史家之策略", "en": "Chronicler's Gambit"}, {"id": "hexcasting:readable", "sig": "aqqqqqe", "dir": "EAST", "zh": "审计员之精思", "en": "Auditor's Reflection"}, {"id": "hexcasting:readable/entity", "sig": "wawqwqwqwqwqwew", "dir": "EAST", "zh": "审计员之纯化", "en": "Auditor's Purification"}, {"id": "hexcasting:writable", "sig": "deeeeeq", "dir": "EAST", "zh": "估价员之精思", "en": "Assessor's Reflection"}, {"id": "hexcasting:writable/entity", "sig": "wdwewewewewewqw", "dir": "EAST", "zh": "估价员之纯化", "en": "Assessor's Purification"}, {"id": "hexcasting:read/local", "sig": "qeewdweddw", "dir": "NORTH_EAST", "zh": "雾尼之精思", "en": "Muninn's Reflection"}, {"id": "hexcasting:write/local", "sig": "eqqwawqaaw", "dir": "NORTH_WEST", "zh": "福金之策略", "en": "Huginn's Gambit"}, {"id": "hexcasting:thanatos", "sig": "qqaed", "dir": "SOUTH_EAST", "zh": "塔纳托斯之精思", "en": "Thanatos' Reflection"}, {"id": "hexcasting:const/null", "sig": "d", "dir": "EAST", "zh": "空元之精思", "en": "Nullary Reflection"}, {"id": "hexcasting:const/true", "sig": "aqae", "dir": "SOUTH_EAST", "zh": "真之精思", "en": "True Reflection"}, {"id": "hexcasting:const/false", "sig": "dedq", "dir": "NORTH_EAST", "zh": "假之精思", "en": "False Reflection"}, {"id": "hexcasting:const/vec/px", "sig": "qqqqqea", "dir": "NORTH_WEST", "zh": "向量之精思，+X型", "en": "Vector Reflection +X"}, {"id": "hexcasting:const/vec/py", "sig": "qqqqqew", "dir": "NORTH_WEST", "zh": "向量之精思，+Y型", "en": "Vector Reflection +Y"}, {"id": "hexcasting:const/vec/pz", "sig": "qqqqqed", "dir": "NORTH_WEST", "zh": "向量之精思，+Z型", "en": "Vector Reflection +Z"}, {"id": "hexcasting:const/vec/nx", "sig": "eeeeeqa", "dir": "SOUTH_WEST", "zh": "向量之精思，-X型", "en": "Vector Reflection -X"}, {"id": "hexcasting:const/vec/ny", "sig": "eeeeeqw", "dir": "SOUTH_WEST", "zh": "向量之精思，-Y型", "en": "Vector Reflection -Y"}, {"id": "hexcasting:const/vec/nz", "sig": "eeeeeqd", "dir": "SOUTH_WEST", "zh": "向量之精思，-Z型", "en": "Vector Reflection -Z"}, {"id": "hexcasting:const/vec/0", "sig": "qqqqq", "dir": "NORTH_WEST", "zh": "向量之精思，零型", "en": "Vector Reflection Zero"}, {"id": "hexcasting:const/double/pi", "sig": "qdwdq", "dir": "NORTH_EAST", "zh": "弧之精思", "en": "Arc's Reflection"}, {"id": "hexcasting:const/double/tau", "sig": "eawae", "dir": "NORTH_WEST", "zh": "圆之精思", "en": "Circle's Reflection"}, {"id": "hexcasting:const/double/e", "sig": "aaq", "dir": "EAST", "zh": "欧拉之精思", "en": "Euler's Reflection"}, {"id": "hexcasting:const/double/phi", "sig": "wdded", "dir": "NORTH_EAST", "zh": "和谐之精思", "en": "Harmony Reflection"}, {"id": "hexcasting:get_entity", "sig": "qqqqqdaqa", "dir": "SOUTH_EAST", "zh": "实体之纯化", "en": "Entity Purification"}, {"id": "hexcasting:get_entity/animal", "sig": "qqqqqdaqaawa", "dir": "SOUTH_EAST", "zh": "实体之纯化：动物", "en": "Entity Purification: Animal"}, {"id": "hexcasting:get_entity/monster", "sig": "qqqqqdaqaawq", "dir": "SOUTH_EAST", "zh": "实体之纯化：怪物", "en": "Entity Purification: Monster"}, {"id": "hexcasting:get_entity/item", "sig": "qqqqqdaqaaww", "dir": "SOUTH_EAST", "zh": "实体之纯化：物品", "en": "Entity Purification: Item"}, {"id": "hexcasting:get_entity/player", "sig": "qqqqqdaqaawe", "dir": "SOUTH_EAST", "zh": "实体之纯化：玩家", "en": "Entity Purification: Player"}, {"id": "hexcasting:get_entity/living", "sig": "qqqqqdaqaawd", "dir": "SOUTH_EAST", "zh": "实体之纯化：生物", "en": "Entity Purification: Living"}, {"id": "hexcasting:zone_entity", "sig": "qqqqqwded", "dir": "SOUTH_EAST", "zh": "区域之馏化：任意", "en": "Zone Distillation: Any"}, {"id": "hexcasting:zone_entity/animal", "sig": "qqqqqwdeddwa", "dir": "SOUTH_EAST", "zh": "区域之馏化：动物", "en": "Zone Distillation: Animal"}, {"id": "hexcasting:zone_entity/not_animal", "sig": "eeeeewaqaawa", "dir": "NORTH_EAST", "zh": "区域之馏化：非动物", "en": "Zone Distillation: Non-Animal"}, {"id": "hexcasting:zone_entity/monster", "sig": "qqqqqwdeddwq", "dir": "SOUTH_EAST", "zh": "区域之馏化：怪物", "en": "Zone Distillation: Monster"}, {"id": "hexcasting:zone_entity/not_monster", "sig": "eeeeewaqaawq", "dir": "NORTH_EAST", "zh": "区域之馏化：非怪物", "en": "Zone Distillation: Non-Monster"}, {"id": "hexcasting:zone_entity/item", "sig": "qqqqqwdeddww", "dir": "SOUTH_EAST", "zh": "区域之馏化：物品", "en": "Zone Distillation: Item"}, {"id": "hexcasting:zone_entity/not_item", "sig": "eeeeewaqaaww", "dir": "NORTH_EAST", "zh": "区域之馏化：非物品", "en": "Zone Distillation: Non-Item"}, {"id": "hexcasting:zone_entity/player", "sig": "qqqqqwdeddwe", "dir": "SOUTH_EAST", "zh": "区域之馏化：玩家", "en": "Zone Distillation: Player"}, {"id": "hexcasting:zone_entity/not_player", "sig": "eeeeewaqaawe", "dir": "NORTH_EAST", "zh": "区域之馏化：非玩家", "en": "Zone Distillation: Non-Player"}, {"id": "hexcasting:zone_entity/living", "sig": "qqqqqwdeddwd", "dir": "SOUTH_EAST", "zh": "区域之馏化：生物", "en": "Zone Distillation: Living"}, {"id": "hexcasting:zone_entity/not_living", "sig": "eeeeewaqaawd", "dir": "NORTH_EAST", "zh": "区域之馏化：非生物", "en": "Zone Distillation: Non-Living"}, {"id": "hexcasting:compare_block/lenient", "sig": "qqqqqeqeeeee", "dir": "NORTH_WEST", "zh": "测量员之馏化", "en": "Surveyor's Distillation"}, {"id": "hexcasting:compare_block/strict", "sig": "qwawqwadadwewdwe", "dir": "NORTH_WEST", "zh": "检验员之馏化", "en": "Inspector's Distillation"}, {"id": "hexcasting:compare_entity", "sig": "aqaeqded", "dir": "NORTH_WEST", "zh": "分类学家之馏化", "en": "Taxonomer's Distillation"}, {"id": "hexcasting:compare_item/lenient", "sig": "qaeaqeqedqde", "dir": "NORTH_WEST", "zh": "分拣员之馏化", "en": "Sorter's Distillation"}, {"id": "hexcasting:compare_item/strict", "sig": "qaeaqewqedqde", "dir": "NORTH_WEST", "zh": "堆叠之馏化", "en": "Stacking Distillation"}, {"id": "hexcasting:append", "sig": "edqde", "dir": "SOUTH_WEST", "zh": "整合之馏化", "en": "Integration Distillation"}, {"id": "hexcasting:unappend", "sig": "qaeaq", "dir": "NORTH_WEST", "zh": "派生之分解", "en": "Derivation Decomposition"}, {"id": "hexcasting:index", "sig": "deeed", "dir": "NORTH_WEST", "zh": "选择之馏化", "en": "Selection Distillation"}, {"id": "hexcasting:for_each", "sig": "dadad", "dir": "NORTH_EAST", "zh": "托特之策略", "en": "Thoth's Gambit"}, {"id": "hexcasting:singleton", "sig": "adeeed", "dir": "EAST", "zh": "单体之纯化", "en": "Single's Purification"}, {"id": "hexcasting:empty_list", "sig": "qqaeaae", "dir": "NORTH_EAST", "zh": "空无之精思", "en": "Vacant Reflection"}, {"id": "hexcasting:reverse", "sig": "qqqaede", "dir": "EAST", "zh": "逆行之纯化", "en": "Retrograde Purification"}, {"id": "hexcasting:last_n_list", "sig": "ewdqdwe", "dir": "SOUTH_WEST", "zh": "群体之策略", "en": "Flock's Gambit"}, {"id": "hexcasting:splat", "sig": "qwaeawq", "dir": "NORTH_WEST", "zh": "群体之拆解", "en": "Flock's Disintegration"}, {"id": "hexcasting:index_of", "sig": "dedqde", "dir": "EAST", "zh": "定位器之馏化", "en": "Locator's Distillation"}, {"id": "hexcasting:remove_from", "sig": "edqdewaqa", "dir": "SOUTH_WEST", "zh": "切除器之馏化", "en": "Excisor's Distillation"}, {"id": "hexcasting:slice", "sig": "qaeaqwded", "dir": "NORTH_WEST", "zh": "选择之提整", "en": "Selection Exaltation"}, {"id": "hexcasting:replace", "sig": "wqaeaqw", "dir": "NORTH_WEST", "zh": "外科医师之提整", "en": "Surgeon's Exaltation"}, {"id": "hexcasting:construct", "sig": "ddewedd", "dir": "SOUTH_EAST", "zh": "演讲者之馏化", "en": "Speaker's Distillation"}, {"id": "hexcasting:deconstruct", "sig": "aaqwqaa", "dir": "SOUTH_WEST", "zh": "演讲者之分解", "en": "Speaker's Decomposition"}, {"id": "hexcasting:interop/pehkui/get", "sig": "aawawwawwa", "dir": "NORTH_WEST", "zh": "格列佛之纯化", "en": "Gulliver's Purification"}, {"id": "hexcasting:interop/pehkui/set", "sig": "ddwdwwdwwd", "dir": "NORTH_EAST", "zh": "改变大小", "en": "Alter Scale"}, {"id": "abadoned_greatwork:test", "sig": "qaqw", "dir": "SOUTH_EAST", "zh": "test", "en": "test"}, {"id": "abadoned_greatwork:check", "sig": "qqqaqw", "dir": "SOUTH_EAST", "zh": "解析水晶", "en": "Crystal Analysis"}, {"id": "abadoned_greatwork:sort", "sig": "awaq", "dir": "NORTH_EAST", "zh": "忒弥斯之纯化", "en": "Themistian Purification"}, {"id": "abadoned_greatwork:locate", "sig": "qqqqaqwawawww", "dir": "WEST", "zh": "探古寻迹", "en": "Locate"}, {"id": "abadoned_greatwork:random_biome", "sig": "wwwawaeqqqq", "dir": "SOUTH_WEST", "zh": "随缘之精思", "en": "Random Target"}, {"id": "abadoned_greatwork:current_biome", "sig": "qqqqeawa", "dir": "NORTH_EAST", "zh": "所在之精思", "en": "Current Whereabouts"}, {"id": "abadoned_greatwork:tracking_eye", "sig": "qqqqaqwawawwwqded", "dir": "WEST", "zh": "召唤追踪之眼", "en": "Summon Tracking Eye"}, {"id": "abadoned_greatwork:waypoint_eye", "sig": "qqqqaqwawawwweddwaa", "dir": "WEST", "zh": "召唤路标之眼", "en": "Summon Waypoint Eye"}, {"id": "hexcasting:mask", "sig": "a", "dir": "SOUTH_EAST", "zh": "簿记员之策略", "en": "Bookkeeper's Gambit"}, {"id": "hexcasting:number", "sig": "aqaa", "dir": "SOUTH_EAST", "zh": "数字之精思", "en": "Numerical Reflection"}];
+const HEX_CATALOG = [{"id": "hexcasting:get_caster", "sig": "qaq", "dir": "NORTH_EAST", "zh": "意识之精思", "en": "Mind's Reflection"}, {"id": "hexcasting:entity_pos/eye", "sig": "aa", "dir": "EAST", "zh": "指南针之纯化", "en": "Compass' Purification"}, {"id": "hexcasting:entity_pos/foot", "sig": "dd", "dir": "NORTH_EAST", "zh": "指南针之纯化，第二型", "en": "Compass' Purification II"}, {"id": "hexcasting:get_entity_look", "sig": "wa", "dir": "EAST", "zh": "照准仪之纯化", "en": "Alidade's Purification"}, {"id": "hexcasting:get_entity_height", "sig": "awq", "dir": "NORTH_EAST", "zh": "测高仪之纯化", "en": "Stadiometer's Purification"}, {"id": "hexcasting:get_entity_velocity", "sig": "wq", "dir": "EAST", "zh": "步伐之纯化", "en": "Pace Purification"}, {"id": "hexcasting:raycast", "sig": "wqaawdd", "dir": "EAST", "zh": "弓箭手之馏化", "en": "Archer's Distillation"}, {"id": "hexcasting:raycast/axis", "sig": "weddwaa", "dir": "EAST", "zh": "建筑师之馏化", "en": "Architect's Distillation"}, {"id": "hexcasting:raycast/entity", "sig": "weaqa", "dir": "EAST", "zh": "侦查员之馏化", "en": "Scout's Distillation"}, {"id": "hexcasting:get_media", "sig": "dde", "dir": "WEST", "zh": "媒质之精思", "en": "Media Reflection"}, {"id": "hexcasting:circle/impetus_pos", "sig": "eaqwqae", "dir": "SOUTH_WEST", "zh": "指路石之精思", "en": "Waystone Reflection"}, {"id": "hexcasting:circle/impetus_dir", "sig": "eaqwqaewede", "dir": "SOUTH_WEST", "zh": "磁石之精思", "en": "Lodestone Reflection"}, {"id": "hexcasting:circle/bounds/min", "sig": "eaqwqaewdd", "dir": "SOUTH_WEST", "zh": "次要折角之精思", "en": "Lesser Fold Reflection"}, {"id": "hexcasting:circle/bounds/max", "sig": "aqwqawaaqa", "dir": "WEST", "zh": "主要折角之精思", "en": "Greater Fold Reflection"}, {"id": "hexcasting:swap", "sig": "aawdd", "dir": "EAST", "zh": "弄臣之策略", "en": "Jester's Gambit"}, {"id": "hexcasting:rotate", "sig": "aaeaa", "dir": "EAST", "zh": "轮换之策略", "en": "Rotation Gambit"}, {"id": "hexcasting:rotate_reverse", "sig": "ddqdd", "dir": "NORTH_EAST", "zh": "轮换之策略，第二型", "en": "Rotation Gambit II"}, {"id": "hexcasting:duplicate", "sig": "aadaa", "dir": "EAST", "zh": "双子之分解", "en": "Gemini Decomposition"}, {"id": "hexcasting:over", "sig": "aaedd", "dir": "EAST", "zh": "勘探者之策略", "en": "Prospector's Gambit"}, {"id": "hexcasting:tuck", "sig": "ddqaa", "dir": "EAST", "zh": "送葬者之策略", "en": "Undertaker's Gambit"}, {"id": "hexcasting:2dup", "sig": "aadadaaw", "dir": "EAST", "zh": "狄俄斯库里之策略", "en": "Dioscuri Gambit"}, {"id": "hexcasting:stack_len", "sig": "qwaeawqaeaqa", "dir": "NORTH_WEST", "zh": "群体之精思", "en": "Flock's Reflection"}, {"id": "hexcasting:duplicate_n", "sig": "aadaadaa", "dir": "EAST", "zh": "双子之策略", "en": "Gemini Gambit"}, {"id": "hexcasting:fisherman", "sig": "ddad", "dir": "WEST", "zh": "渔夫之策略", "en": "Fisherman's Gambit"}, {"id": "hexcasting:fisherman/copy", "sig": "aada", "dir": "EAST", "zh": "渔夫之策略，第二型", "en": "Fisherman's Gambit II"}, {"id": "hexcasting:swizzle", "sig": "qaawdde", "dir": "SOUTH_EAST", "zh": "骗徒之策略", "en": "Swindler's Gambit"}, {"id": "hexcasting:add", "sig": "waaw", "dir": "NORTH_EAST", "zh": "加法之馏化", "en": "Additive Distillation"}, {"id": "hexcasting:sub", "sig": "wddw", "dir": "NORTH_WEST", "zh": "减法之馏化", "en": "Subtractive Distillation"}, {"id": "hexcasting:mul", "sig": "waqaw", "dir": "SOUTH_EAST", "zh": "乘法之馏化", "en": "Multiplicative Distillation"}, {"id": "hexcasting:div", "sig": "wdedw", "dir": "NORTH_EAST", "zh": "除法之馏化", "en": "Division Distillation"}, {"id": "hexcasting:abs", "sig": "wqaqw", "dir": "NORTH_EAST", "zh": "长度之纯化", "en": "Length Purification"}, {"id": "hexcasting:pow", "sig": "wedew", "dir": "NORTH_WEST", "zh": "乘方之馏化", "en": "Power Distillation"}, {"id": "hexcasting:floor", "sig": "ewq", "dir": "EAST", "zh": "取底之纯化", "en": "Floor Purification"}, {"id": "hexcasting:ceil", "sig": "qwe", "dir": "EAST", "zh": "取顶之纯化", "en": "Ceiling Purification"}, {"id": "hexcasting:construct_vec", "sig": "eqqqqq", "dir": "EAST", "zh": "向量之提整", "en": "Vector Exaltation"}, {"id": "hexcasting:deconstruct_vec", "sig": "qeeeee", "dir": "EAST", "zh": "向量之拆解", "en": "Vector Disintegration"}, {"id": "hexcasting:coerce_axial", "sig": "qqqqqaww", "dir": "NORTH_WEST", "zh": "轴向之纯化", "en": "Axial Purification"}, {"id": "hexcasting:and", "sig": "wdw", "dir": "NORTH_EAST", "zh": "合取之馏化", "en": "Conjunction Distillation"}, {"id": "hexcasting:or", "sig": "waw", "dir": "SOUTH_EAST", "zh": "析取之馏化", "en": "Disjunction Distillation"}, {"id": "hexcasting:not", "sig": "dw", "dir": "NORTH_WEST", "zh": "取非之纯化", "en": "Negation Purification"}, {"id": "hexcasting:xor", "sig": "dwa", "dir": "NORTH_WEST", "zh": "互斥之馏化", "en": "Exclusion Distillation"}, {"id": "hexcasting:greater", "sig": "e", "dir": "SOUTH_EAST", "zh": "至大之馏化", "en": "Maximus Distillation"}, {"id": "hexcasting:less", "sig": "q", "dir": "SOUTH_WEST", "zh": "至小之馏化", "en": "Minimus Distillation"}, {"id": "hexcasting:greater_eq", "sig": "ee", "dir": "SOUTH_EAST", "zh": "至大之馏化，第二型", "en": "Maximus Distillation II"}, {"id": "hexcasting:less_eq", "sig": "qq", "dir": "SOUTH_WEST", "zh": "至小之馏化，第二型", "en": "Minimus Distillation II"}, {"id": "hexcasting:equals", "sig": "ad", "dir": "EAST", "zh": "相等之馏化", "en": "Equality Distillation"}, {"id": "hexcasting:not_equals", "sig": "da", "dir": "EAST", "zh": "不等之馏化", "en": "Inequality Distillation"}, {"id": "hexcasting:type_equals", "sig": "wawdw", "dir": "EAST", "zh": "类似之馏化", "en": "Similarity Distillation"}, {"id": "hexcasting:type_not_equals", "sig": "wdwaw", "dir": "EAST", "zh": "相异之馏化", "en": "Dissimilarity Distillation"}, {"id": "hexcasting:bool_coerce", "sig": "aw", "dir": "NORTH_EAST", "zh": "占卜师之纯化", "en": "Augur's Purification"}, {"id": "hexcasting:if", "sig": "awdd", "dir": "SOUTH_EAST", "zh": "占卜师之提整", "en": "Augur's Exaltation"}, {"id": "hexcasting:random", "sig": "eqqq", "dir": "NORTH_WEST", "zh": "熵之精思", "en": "Entropy Reflection"}, {"id": "hexcasting:sin", "sig": "qqqqqaa", "dir": "SOUTH_EAST", "zh": "正弦之纯化", "en": "Sine Purification"}, {"id": "hexcasting:cos", "sig": "qqqqqad", "dir": "SOUTH_EAST", "zh": "余弦之纯化", "en": "Cosine Purification"}, {"id": "hexcasting:tan", "sig": "wqqqqqadq", "dir": "SOUTH_WEST", "zh": "正切之纯化", "en": "Tangent Purification"}, {"id": "hexcasting:arcsin", "sig": "ddeeeee", "dir": "SOUTH_EAST", "zh": "反正弦之纯化", "en": "Inverse Sine Purification"}, {"id": "hexcasting:arccos", "sig": "adeeeee", "dir": "NORTH_EAST", "zh": "反余弦之纯化", "en": "Inverse Cosine Purification"}, {"id": "hexcasting:arctan", "sig": "eadeeeeew", "dir": "NORTH_EAST", "zh": "反正切之纯化", "en": "Inverse Tangent Purification"}, {"id": "hexcasting:arctan2", "sig": "deadeeeeewd", "dir": "WEST", "zh": "反正切之馏化", "en": "Inverse Tangent Distillation"}, {"id": "hexcasting:logarithm", "sig": "eqaqe", "dir": "NORTH_WEST", "zh": "对数之馏化", "en": "Logarithmic Distillation"}, {"id": "hexcasting:modulo", "sig": "addwaad", "dir": "NORTH_EAST", "zh": "余数之馏化", "en": "Modulus Distillation"}, {"id": "hexcasting:unique", "sig": "aweaqa", "dir": "NORTH_EAST", "zh": "唯一之纯化", "en": "Uniqueness Purification"}, {"id": "hexcasting:print", "sig": "de", "dir": "NORTH_EAST", "zh": "揭示", "en": "Reveal"}, {"id": "hexcasting:explode", "sig": "aawaawaa", "dir": "EAST", "zh": "爆炸", "en": "Explosion"}, {"id": "hexcasting:explode/fire", "sig": "ddwddwdd", "dir": "EAST", "zh": "火球", "en": "Fireball"}, {"id": "hexcasting:add_motion", "sig": "awqqqwaqw", "dir": "SOUTH_WEST", "zh": "驱动", "en": "Impulse"}, {"id": "hexcasting:blink", "sig": "awqqqwaq", "dir": "SOUTH_WEST", "zh": "闪现", "en": "Blink"}, {"id": "hexcasting:break_block", "sig": "qaqqqqq", "dir": "EAST", "zh": "破坏方块", "en": "Break Block"}, {"id": "hexcasting:place_block", "sig": "eeeeede", "dir": "SOUTH_WEST", "zh": "放置方块", "en": "Place Block"}, {"id": "hexcasting:colorize", "sig": "awddwqawqwawq", "dir": "EAST", "zh": "内化染色剂", "en": "Internalize Pigment"}, {"id": "hexcasting:cycle_variant", "sig": "dwaawedwewdwe", "dir": "WEST", "zh": "施法者之魅力", "en": "Caster's Glamour"}, {"id": "hexcasting:create_water", "sig": "aqawqadaq", "dir": "SOUTH_EAST", "zh": "制造水源", "en": "Create Water"}, {"id": "hexcasting:destroy_water", "sig": "dedwedade", "dir": "SOUTH_WEST", "zh": "清除流体", "en": "Destroy Liquid"}, {"id": "hexcasting:ignite", "sig": "aaqawawa", "dir": "SOUTH_EAST", "zh": "点燃", "en": "Ignite"}, {"id": "hexcasting:extinguish", "sig": "ddedwdwd", "dir": "SOUTH_WEST", "zh": "广域熄灭", "en": "Extinguish Area"}, {"id": "hexcasting:conjure_block", "sig": "qqa", "dir": "NORTH_EAST", "zh": "构筑方块", "en": "Conjure Block"}, {"id": "hexcasting:conjure_light", "sig": "qqd", "dir": "NORTH_EAST", "zh": "构筑光源", "en": "Conjure Light"}, {"id": "hexcasting:bonemeal", "sig": "wqaqwawqaqw", "dir": "NORTH_EAST", "zh": "催生", "en": "Overgrow"}, {"id": "hexcasting:recharge", "sig": "qqqqqwaeaeaeaeaea", "dir": "NORTH_WEST", "zh": "重新充能", "en": "Recharge Item"}, {"id": "hexcasting:erase", "sig": "qdqawwaww", "dir": "EAST", "zh": "清除物品", "en": "Erase Item"}, {"id": "hexcasting:edify", "sig": "wqaqwd", "dir": "NORTH_EAST", "zh": "启迪树苗", "en": "Edify Sapling"}, {"id": "hexcasting:beep", "sig": "adaa", "dir": "WEST", "zh": "弹奏音符", "en": "Make Note"}, {"id": "hexcasting:craft/cypher", "sig": "waqqqqq", "dir": "EAST", "zh": "制作杂件", "en": "Craft Cypher"}, {"id": "hexcasting:craft/trinket", "sig": "wwaqqqqqeaqeaeqqqeaeq", "dir": "EAST", "zh": "制作缀品", "en": "Craft Trinket"}, {"id": "hexcasting:craft/artifact", "sig": "wwaqqqqqeawqwqwqwqwqwwqqeadaeqqeqqeadaeqq", "dir": "EAST", "zh": "制作造物", "en": "Craft Artifact"}, {"id": "hexcasting:craft/battery", "sig": "aqqqaqwwaqqqqqeqaqqqawwqwqwqwqwqw", "dir": "SOUTH_WEST", "zh": "制作试剂瓶", "en": "Craft Phial"}, {"id": "hexcasting:potion/weakness", "sig": "qqqqqaqwawaw", "dir": "NORTH_WEST", "zh": "白阳西沉", "en": "White Sun's Nadir"}, {"id": "hexcasting:potion/levitation", "sig": "qqqqqawwawawd", "dir": "WEST", "zh": "蓝阳西沉", "en": "Blue Sun's Nadir"}, {"id": "hexcasting:potion/wither", "sig": "qqqqqaewawawe", "dir": "SOUTH_WEST", "zh": "黑阳西沉", "en": "Black Sun's Nadir"}, {"id": "hexcasting:potion/poison", "sig": "qqqqqadwawaww", "dir": "SOUTH_EAST", "zh": "红阳西沉", "en": "Red Sun's Nadir"}, {"id": "hexcasting:potion/slowness", "sig": "qqqqqadwawaw", "dir": "SOUTH_EAST", "zh": "绿阳西沉", "en": "Green Sun's Nadir"}, {"id": "hexcasting:potion/regeneration", "sig": "qqqqaawawaedd", "dir": "NORTH_WEST", "zh": "白阳当空", "en": "White Sun's Zenith"}, {"id": "hexcasting:potion/night_vision", "sig": "qqqaawawaeqdd", "dir": "WEST", "zh": "蓝阳当空", "en": "Blue Sun's Zenith"}, {"id": "hexcasting:potion/absorption", "sig": "qqaawawaeqqdd", "dir": "SOUTH_WEST", "zh": "黑阳当空", "en": "Black Sun's Zenith"}, {"id": "hexcasting:potion/haste", "sig": "qaawawaeqqqdd", "dir": "SOUTH_EAST", "zh": "红阳当空", "en": "Red Sun's Zenith"}, {"id": "hexcasting:potion/strength", "sig": "aawawaeqqqqdd", "dir": "EAST", "zh": "绿阳当空", "en": "Green Sun's Zenith"}, {"id": "hexcasting:flight/range", "sig": "awawaawq", "dir": "SOUTH_WEST", "zh": "隐士之飞行", "en": "Anchorite's Flight"}, {"id": "hexcasting:flight/time", "sig": "dwdwdewq", "dir": "NORTH_EAST", "zh": "旅者之飞行", "en": "Wayfarer's Flight"}, {"id": "hexcasting:flight/can_fly", "sig": "dwdwdeweaqa", "dir": "NORTH_EAST", "zh": "飞行员之纯化", "en": "Aviator's Purification"}, {"id": "hexcasting:sentinel/create", "sig": "waeawae", "dir": "EAST", "zh": "召唤哨卫", "en": "Summon Sentinel"}, {"id": "hexcasting:sentinel/destroy", "sig": "qdwdqdw", "dir": "NORTH_EAST", "zh": "驱除哨卫", "en": "Banish Sentinel"}, {"id": "hexcasting:sentinel/get_pos", "sig": "waeawaede", "dir": "EAST", "zh": "定位哨卫", "en": "Locate Sentinel"}, {"id": "hexcasting:sentinel/wayfind", "sig": "waeawaedwa", "dir": "EAST", "zh": "寻路至哨卫", "en": "Wayfind Sentinel"}, {"id": "hexcasting:lightning", "sig": "waadwawdaaweewq", "dir": "EAST", "zh": "召雷", "en": "Summon Lightning"}, {"id": "hexcasting:flight", "sig": "eawwaeawawaa", "dir": "NORTH_WEST", "zh": "翱翔", "en": "Altiora"}, {"id": "hexcasting:create_lava", "sig": "eaqawqadaqd", "dir": "EAST", "zh": "制造熔岩", "en": "Create Lava"}, {"id": "hexcasting:teleport/great", "sig": "wwwqqqwwwqqeqqwwwqqwqqdqqqqqdqq", "dir": "EAST", "zh": "卓越传送", "en": "Greater Teleport"}, {"id": "hexcasting:sentinel/create/great", "sig": "waeawaeqqqwqwqqwq", "dir": "EAST", "zh": "召唤卓越哨卫", "en": "Summon Greater Sentinel"}, {"id": "hexcasting:dispel_rain", "sig": "eeewwweeewwaqqddqdqd", "dir": "EAST", "zh": "驱雨", "en": "Dispel Rain"}, {"id": "hexcasting:summon_rain", "sig": "wwweeewwweewdawdwad", "dir": "WEST", "zh": "召雨", "en": "Summon Rain"}, {"id": "hexcasting:brainsweep", "sig": "qeqwqwqwqwqeqaeqeaqeqaeqaqded", "dir": "NORTH_EAST", "zh": "剥离意识", "en": "Flay Mind"}, {"id": "hexcasting:akashic/read", "sig": "qqqwqqqqqaq", "dir": "WEST", "zh": "阿卡夏之馏化", "en": "Akasha's Distillation"}, {"id": "hexcasting:akashic/write", "sig": "eeeweeeeede", "dir": "EAST", "zh": "阿卡夏之策略", "en": "Akasha's Gambit"}, {"id": "hexcasting:escape", "sig": "qqqaw", "dir": "WEST", "zh": "考察", "en": "Consideration"}, {"id": "hexcasting:runtime_escape", "sig": "wdeee", "dir": "SOUTH_EAST", "zh": "深思", "en": "Contemplation"}, {"id": "hexcasting:open_paren", "sig": "qqq", "dir": "WEST", "zh": "内省", "en": "Introspection"}, {"id": "hexcasting:close_paren", "sig": "eee", "dir": "EAST", "zh": "反思", "en": "Retrospection"}, {"id": "hexcasting:open_n_parens", "sig": "qdaqadq", "dir": "WEST", "zh": "冥想", "en": "Meditation"}, {"id": "hexcasting:close_all_parens", "sig": "eadedae", "dir": "EAST", "zh": "回想", "en": "Recollection"}, {"id": "hexcasting:read_into_parens", "sig": "aqqqqqwded", "dir": "EAST", "zh": "插嵌", "en": "Interjection"}, {"id": "hexcasting:undo", "sig": "eeedw", "dir": "EAST", "zh": "消解", "en": "Evanition"}, {"id": "hexcasting:eval", "sig": "deaqq", "dir": "SOUTH_EAST", "zh": "赫尔墨斯之策略", "en": "Hermes' Gambit"}, {"id": "hexcasting:eval/cc", "sig": "qwaqde", "dir": "NORTH_WEST", "zh": "伊里斯之策略", "en": "Iris' Gambit"}, {"id": "hexcasting:halt", "sig": "aqdee", "dir": "SOUTH_WEST", "zh": "卡戎之策略", "en": "Charon's Gambit"}, {"id": "hexcasting:read", "sig": "aqqqqq", "dir": "EAST", "zh": "书吏之精思", "en": "Scribe's Reflection"}, {"id": "hexcasting:read/entity", "sig": "wawqwqwqwqwqw", "dir": "EAST", "zh": "编年史家之纯化", "en": "Chronicler's Purification"}, {"id": "hexcasting:write", "sig": "deeeee", "dir": "EAST", "zh": "书吏之策略", "en": "Scribe's Gambit"}, {"id": "hexcasting:write/entity", "sig": "wdwewewewewew", "dir": "EAST", "zh": "编年史家之策略", "en": "Chronicler's Gambit"}, {"id": "hexcasting:readable", "sig": "aqqqqqe", "dir": "EAST", "zh": "审计员之精思", "en": "Auditor's Reflection"}, {"id": "hexcasting:readable/entity", "sig": "wawqwqwqwqwqwew", "dir": "EAST", "zh": "审计员之纯化", "en": "Auditor's Purification"}, {"id": "hexcasting:writable", "sig": "deeeeeq", "dir": "EAST", "zh": "估价员之精思", "en": "Assessor's Reflection"}, {"id": "hexcasting:writable/entity", "sig": "wdwewewewewewqw", "dir": "EAST", "zh": "估价员之纯化", "en": "Assessor's Purification"}, {"id": "hexcasting:read/local", "sig": "qeewdweddw", "dir": "NORTH_EAST", "zh": "雾尼之精思", "en": "Muninn's Reflection"}, {"id": "hexcasting:write/local", "sig": "eqqwawqaaw", "dir": "NORTH_WEST", "zh": "福金之策略", "en": "Huginn's Gambit"}, {"id": "hexcasting:thanatos", "sig": "qqaed", "dir": "SOUTH_EAST", "zh": "塔纳托斯之精思", "en": "Thanatos' Reflection"}, {"id": "hexcasting:const/null", "sig": "d", "dir": "EAST", "zh": "空元之精思", "en": "Nullary Reflection"}, {"id": "hexcasting:const/true", "sig": "aqae", "dir": "SOUTH_EAST", "zh": "真之精思", "en": "True Reflection"}, {"id": "hexcasting:const/false", "sig": "dedq", "dir": "NORTH_EAST", "zh": "假之精思", "en": "False Reflection"}, {"id": "hexcasting:const/vec/px", "sig": "qqqqqea", "dir": "NORTH_WEST", "zh": "向量之精思，+X型", "en": "Vector Reflection +X"}, {"id": "hexcasting:const/vec/py", "sig": "qqqqqew", "dir": "NORTH_WEST", "zh": "向量之精思，+Y型", "en": "Vector Reflection +Y"}, {"id": "hexcasting:const/vec/pz", "sig": "qqqqqed", "dir": "NORTH_WEST", "zh": "向量之精思，+Z型", "en": "Vector Reflection +Z"}, {"id": "hexcasting:const/vec/nx", "sig": "eeeeeqa", "dir": "SOUTH_WEST", "zh": "向量之精思，-X型", "en": "Vector Reflection -X"}, {"id": "hexcasting:const/vec/ny", "sig": "eeeeeqw", "dir": "SOUTH_WEST", "zh": "向量之精思，-Y型", "en": "Vector Reflection -Y"}, {"id": "hexcasting:const/vec/nz", "sig": "eeeeeqd", "dir": "SOUTH_WEST", "zh": "向量之精思，-Z型", "en": "Vector Reflection -Z"}, {"id": "hexcasting:const/vec/0", "sig": "qqqqq", "dir": "NORTH_WEST", "zh": "向量之精思，零型", "en": "Vector Reflection Zero"}, {"id": "hexcasting:const/double/pi", "sig": "qdwdq", "dir": "NORTH_EAST", "zh": "弧之精思", "en": "Arc's Reflection"}, {"id": "hexcasting:const/double/tau", "sig": "eawae", "dir": "NORTH_WEST", "zh": "圆之精思", "en": "Circle's Reflection"}, {"id": "hexcasting:const/double/e", "sig": "aaq", "dir": "EAST", "zh": "欧拉之精思", "en": "Euler's Reflection"}, {"id": "hexcasting:const/double/phi", "sig": "wdded", "dir": "NORTH_EAST", "zh": "和谐之精思", "en": "Harmony Reflection"}, {"id": "hexcasting:get_entity", "sig": "qqqqqdaqa", "dir": "SOUTH_EAST", "zh": "实体之纯化", "en": "Entity Purification"}, {"id": "hexcasting:get_entity/animal", "sig": "qqqqqdaqaawa", "dir": "SOUTH_EAST", "zh": "实体之纯化：动物", "en": "Entity Purification: Animal"}, {"id": "hexcasting:get_entity/monster", "sig": "qqqqqdaqaawq", "dir": "SOUTH_EAST", "zh": "实体之纯化：怪物", "en": "Entity Purification: Monster"}, {"id": "hexcasting:get_entity/item", "sig": "qqqqqdaqaaww", "dir": "SOUTH_EAST", "zh": "实体之纯化：物品", "en": "Entity Purification: Item"}, {"id": "hexcasting:get_entity/player", "sig": "qqqqqdaqaawe", "dir": "SOUTH_EAST", "zh": "实体之纯化：玩家", "en": "Entity Purification: Player"}, {"id": "hexcasting:get_entity/living", "sig": "qqqqqdaqaawd", "dir": "SOUTH_EAST", "zh": "实体之纯化：生物", "en": "Entity Purification: Living"}, {"id": "hexcasting:zone_entity", "sig": "qqqqqwded", "dir": "SOUTH_EAST", "zh": "区域之馏化：任意", "en": "Zone Distillation: Any"}, {"id": "hexcasting:zone_entity/animal", "sig": "qqqqqwdeddwa", "dir": "SOUTH_EAST", "zh": "区域之馏化：动物", "en": "Zone Distillation: Animal"}, {"id": "hexcasting:zone_entity/not_animal", "sig": "eeeeewaqaawa", "dir": "NORTH_EAST", "zh": "区域之馏化：非动物", "en": "Zone Distillation: Non-Animal"}, {"id": "hexcasting:zone_entity/monster", "sig": "qqqqqwdeddwq", "dir": "SOUTH_EAST", "zh": "区域之馏化：怪物", "en": "Zone Distillation: Monster"}, {"id": "hexcasting:zone_entity/not_monster", "sig": "eeeeewaqaawq", "dir": "NORTH_EAST", "zh": "区域之馏化：非怪物", "en": "Zone Distillation: Non-Monster"}, {"id": "hexcasting:zone_entity/item", "sig": "qqqqqwdeddww", "dir": "SOUTH_EAST", "zh": "区域之馏化：物品", "en": "Zone Distillation: Item"}, {"id": "hexcasting:zone_entity/not_item", "sig": "eeeeewaqaaww", "dir": "NORTH_EAST", "zh": "区域之馏化：非物品", "en": "Zone Distillation: Non-Item"}, {"id": "hexcasting:zone_entity/player", "sig": "qqqqqwdeddwe", "dir": "SOUTH_EAST", "zh": "区域之馏化：玩家", "en": "Zone Distillation: Player"}, {"id": "hexcasting:zone_entity/not_player", "sig": "eeeeewaqaawe", "dir": "NORTH_EAST", "zh": "区域之馏化：非玩家", "en": "Zone Distillation: Non-Player"}, {"id": "hexcasting:zone_entity/living", "sig": "qqqqqwdeddwd", "dir": "SOUTH_EAST", "zh": "区域之馏化：生物", "en": "Zone Distillation: Living"}, {"id": "hexcasting:zone_entity/not_living", "sig": "eeeeewaqaawd", "dir": "NORTH_EAST", "zh": "区域之馏化：非生物", "en": "Zone Distillation: Non-Living"}, {"id": "hexcasting:compare_block/lenient", "sig": "qqqqqeqeeeee", "dir": "NORTH_WEST", "zh": "测量员之馏化", "en": "Surveyor's Distillation"}, {"id": "hexcasting:compare_block/strict", "sig": "qwawqwadadwewdwe", "dir": "NORTH_WEST", "zh": "检验员之馏化", "en": "Inspector's Distillation"}, {"id": "hexcasting:compare_entity", "sig": "aqaeqded", "dir": "NORTH_WEST", "zh": "分类学家之馏化", "en": "Taxonomer's Distillation"}, {"id": "hexcasting:compare_item/lenient", "sig": "qaeaqeqedqde", "dir": "NORTH_WEST", "zh": "分拣员之馏化", "en": "Sorter's Distillation"}, {"id": "hexcasting:compare_item/strict", "sig": "qaeaqewqedqde", "dir": "NORTH_WEST", "zh": "堆叠之馏化", "en": "Stacking Distillation"}, {"id": "hexcasting:append", "sig": "edqde", "dir": "SOUTH_WEST", "zh": "整合之馏化", "en": "Integration Distillation"}, {"id": "hexcasting:unappend", "sig": "qaeaq", "dir": "NORTH_WEST", "zh": "派生之分解", "en": "Derivation Decomposition"}, {"id": "hexcasting:index", "sig": "deeed", "dir": "NORTH_WEST", "zh": "选择之馏化", "en": "Selection Distillation"}, {"id": "hexcasting:for_each", "sig": "dadad", "dir": "NORTH_EAST", "zh": "托特之策略", "en": "Thoth's Gambit"}, {"id": "hexcasting:singleton", "sig": "adeeed", "dir": "EAST", "zh": "单体之纯化", "en": "Single's Purification"}, {"id": "hexcasting:empty_list", "sig": "qqaeaae", "dir": "NORTH_EAST", "zh": "空无之精思", "en": "Vacant Reflection"}, {"id": "hexcasting:reverse", "sig": "qqqaede", "dir": "EAST", "zh": "逆行之纯化", "en": "Retrograde Purification"}, {"id": "hexcasting:last_n_list", "sig": "ewdqdwe", "dir": "SOUTH_WEST", "zh": "群体之策略", "en": "Flock's Gambit"}, {"id": "hexcasting:splat", "sig": "qwaeawq", "dir": "NORTH_WEST", "zh": "群体之拆解", "en": "Flock's Disintegration"}, {"id": "hexcasting:index_of", "sig": "dedqde", "dir": "EAST", "zh": "定位器之馏化", "en": "Locator's Distillation"}, {"id": "hexcasting:remove_from", "sig": "edqdewaqa", "dir": "SOUTH_WEST", "zh": "切除器之馏化", "en": "Excisor's Distillation"}, {"id": "hexcasting:slice", "sig": "qaeaqwded", "dir": "NORTH_WEST", "zh": "选择之提整", "en": "Selection Exaltation"}, {"id": "hexcasting:replace", "sig": "wqaeaqw", "dir": "NORTH_WEST", "zh": "外科医师之提整", "en": "Surgeon's Exaltation"}, {"id": "hexcasting:construct", "sig": "ddewedd", "dir": "SOUTH_EAST", "zh": "演讲者之馏化", "en": "Speaker's Distillation"}, {"id": "hexcasting:deconstruct", "sig": "aaqwqaa", "dir": "SOUTH_WEST", "zh": "演讲者之分解", "en": "Speaker's Decomposition"}, {"id": "hexcasting:interop/pehkui/get", "sig": "aawawwawwa", "dir": "NORTH_WEST", "zh": "格列佛之纯化", "en": "Gulliver's Purification"}, {"id": "hexcasting:interop/pehkui/set", "sig": "ddwdwwdwwd", "dir": "NORTH_EAST", "zh": "改变大小", "en": "Alter Scale"}, {"id": "abadoned_greatwork:test", "sig": "qaqw", "dir": "SOUTH_EAST", "zh": "测试", "en": "Test"}, {"id": "abadoned_greatwork:check", "sig": "qqqaqw", "dir": "SOUTH_EAST", "zh": "解析水晶", "en": "Crystal Analysis"}, {"id": "abadoned_greatwork:sort", "sig": "awaq", "dir": "NORTH_EAST", "zh": "忒弥斯之纯化", "en": "Themistian Purification"}, {"id": "abadoned_greatwork:locate", "sig": "qqqqaqwawawww", "dir": "WEST", "zh": "探古寻迹", "en": "Locate"}, {"id": "abadoned_greatwork:random_biome", "sig": "wwwawaeqqqq", "dir": "SOUTH_WEST", "zh": "随缘之精思", "en": "Random Target"}, {"id": "abadoned_greatwork:current_biome", "sig": "qqqqeawa", "dir": "NORTH_EAST", "zh": "所在之精思", "en": "Current Whereabouts"}, {"id": "abadoned_greatwork:tracking_eye", "sig": "qqqqaqwawawwwqded", "dir": "WEST", "zh": "召唤追踪之眼", "en": "Summon Tracking Eye"}, {"id": "abadoned_greatwork:waypoint_eye", "sig": "qqqqaqwawawwweddwaa", "dir": "WEST", "zh": "召唤路标之眼", "en": "Summon Waypoint Eye"}, {"id": "abadoned_greatwork:note/import", "sig": "aqwqqa", "dir": "NORTH_EAST", "zh": "纳入笔记", "en": "Import Note"}, {"id": "abadoned_greatwork:note/list", "sig": "wwdewaq", "dir": "NORTH_EAST", "zh": "维纳斯之精思", "en": "Venus' Reflection"}, {"id": "abadoned_greatwork:note/get", "sig": "wdea", "dir": "NORTH_EAST", "zh": "墨丘利之纯化", "en": "Mercury's Purification"}, {"id": "abadoned_greatwork:note/delete", "sig": "dawdwa", "dir": "NORTH_EAST", "zh": "删除条目", "en": "Delete Note"}, {"id": "hexcasting:mask", "sig": "a", "dir": "SOUTH_EAST", "zh": "簿记员之策略", "en": "Bookkeeper's Gambit"}, {"id": "hexcasting:number", "sig": "aqaa", "dir": "SOUTH_EAST", "zh": "数字之精思", "en": "Numerical Reflection"}];
 
 const DIRS = ["NORTH_EAST", "EAST", "SOUTH_EAST", "SOUTH_WEST", "WEST", "NORTH_WEST"];
 const DIR_DELTA = [[1, -1], [1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1]];
@@ -949,6 +1037,91 @@ let dragStartCoord = null;
 let dragOrigStart = null;
 let hoverCoord = null;
 
+// Undo / Redo & World2D Interactive State
+let undoStack = [];
+let redoStack = [];
+let undoDebounceTimer = null;
+let lastW2dViewport = null;
+let w2dCamPan = { x: 0, y: 0, zoom: 1 };
+let isPanningW2d = false;
+let w2dPanStart = null;
+let w2dRayStart = null;
+let dragStepIdx = -1;
+
+function captureSnapshot() {
+  ensureSceneTextsSync();
+  return JSON.stringify({ scene, sceneTexts, selectedStepIdx });
+}
+function updateUndoButtons() {
+  const bu = document.getElementById("btnUndo");
+  const br = document.getElementById("btnRedo");
+  if (bu) bu.disabled = undoStack.length === 0;
+  if (br) br.disabled = redoStack.length === 0;
+}
+function pushUndoSnapshot(immediate = true) {
+  if (!immediate) {
+    if (!undoDebounceTimer) {
+      const snap = captureSnapshot();
+      undoDebounceTimer = setTimeout(() => { undoDebounceTimer = null; }, 450);
+      if (undoStack[undoStack.length - 1] !== snap) {
+        undoStack.push(snap);
+        if (undoStack.length > 60) undoStack.shift();
+        redoStack = [];
+        updateUndoButtons();
+      }
+    }
+    return;
+  }
+  const snap = captureSnapshot();
+  if (undoStack[undoStack.length - 1] !== snap) {
+    undoStack.push(snap);
+    if (undoStack.length > 60) undoStack.shift();
+    redoStack = [];
+    updateUndoButtons();
+  }
+}
+function applyHistorySnapshot(snapStr) {
+  const obj = JSON.parse(snapStr);
+  scene = obj.scene;
+  sceneTexts = obj.sceneTexts;
+  selectedStepIdx = Math.max(0, Math.min(scene.steps.length - 1, obj.selectedStepIdx ?? 0));
+  setDirty(true);
+  syncAllViews();
+}
+function undoEdit() {
+  if (!undoStack.length) return;
+  redoStack.push(captureSnapshot());
+  const prev = undoStack.pop();
+  applyHistorySnapshot(prev);
+  updateUndoButtons();
+  toast("已撤销");
+}
+function redoEdit() {
+  if (!redoStack.length) return;
+  undoStack.push(captureSnapshot());
+  const nxt = redoStack.pop();
+  applyHistorySnapshot(nxt);
+  updateUndoButtons();
+  toast("已重做");
+}
+
+function splitTopLevel(str) {
+  const out = [];
+  let depth = 0, cur = "";
+  for (const ch of String(str || "")) {
+    if (ch === "{" || ch === "[" || ch === "(") depth++;
+    else if (ch === "}" || ch === "]" || ch === ")") depth = Math.max(0, depth - 1);
+    if (ch === "," && depth === 0) {
+      if (cur.trim()) out.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+
 function makeDefaultStepText() {
   return {
     chapter_zh: "", chapter_en: "",
@@ -964,6 +1137,7 @@ function makeDefaultTexts() {
     subtitle: { zh: "基础施法演示", en: "Basic Casting Demo" },
     lock_hint_zh: "",
     lock_hint_en: "",
+    stage_labels: {},
     cards: [{ title_zh: "要点记录", title_en: "", body_zh: "可在右侧用自然语言编写札记。", body_en: "" }],
     steps: [
       { ...makeDefaultStepText(), chapter_zh: "第一节", callout_zh: "获取施法者并压入栈顶" },
@@ -1055,6 +1229,7 @@ async function initStudio(preserveCurrentScene = false) {
     document.getElementById("btnNewScene").disabled = false;
 
     populatePresetSelects();
+    populateWorldTemplatesSelect();
     populateCategorySelects();
     renderChapterTree();
 
@@ -1147,11 +1322,28 @@ function loadStudioScene(entry, skipConfirm = false) {
   const subPair = resolveLangPair(sc.subtitle, zh, en);
   const lhPair = resolveLangPair(sc.unlock?.hint, zh, en);
 
+  const stageLabels = {};
+  for (const st of (sc.steps || [])) {
+    for (const sk of ["world", "interaction", "stage_data"]) {
+      const sd = st[sk];
+      if (!sd || typeof sd !== "object") continue;
+      for (const fld of ["caption", "action_label"]) {
+        if (sd[fld]) stageLabels[sd[fld]] = resolveLangPair(sd[fld], zh, en);
+      }
+      for (const arrK of ["entities", "areas", "inputs", "outputs"]) {
+        for (const item of (sd[arrK] || [])) {
+          if (item && item.label) stageLabels[item.label] = resolveLangPair(item.label, zh, en);
+        }
+      }
+    }
+  }
+
   sceneTexts = {
     title: tPair,
     subtitle: subPair,
     lock_hint_zh: lhPair.zh,
     lock_hint_en: lhPair.en,
+    stage_labels: stageLabels,
     cards: (sc.knowledge_cards || []).map(c => {
       const kt = resolveLangPair(c.title, zh, en);
       const kb = resolveLangPair(c.body, zh, en);
@@ -1184,6 +1376,8 @@ function loadStudioScene(entry, skipConfirm = false) {
   };
 
   selectedStepIdx = 0; playTick = 0; playing = true;
+  undoStack = []; redoStack = []; updateUndoButtons();
+  w2dCamPan = { x: 0, y: 0, zoom: 1 };
   setDirty(false);
   updatePlayButton();
   renderChapterTree();
@@ -1312,6 +1506,36 @@ function buildCompiledPayload() {
         delete sOut.callout;
       }
     }
+
+    const sl = sceneTexts.stage_labels || {};
+    const resolveStg = (rawVal, defKey) => {
+      const val = String(rawVal || "").trim();
+      if (!val) return "";
+      const ov = sl[val];
+      const oz = (ov && typeof ov === "object") ? (ov.zh || "") : "";
+      const oe = (ov && typeof ov === "object") ? (ov.en || "") : "";
+      if (val.startsWith("hexponder.scene.")) {
+        const k = val.startsWith(pref) ? val : defKey;
+        return addPair(k, oz || studioData?.zh_cn?.[val] || val, oe || studioData?.en_us?.[val] || "");
+      }
+      if (val.startsWith("hexponder.")) return val;
+      return addPair(defKey, oz || val, oe || "");
+    };
+    for (const sk of ["world", "interaction", "stage_data"]) {
+      const sd = sOut[sk];
+      if (!sd || typeof sd !== "object") continue;
+      if (sd.caption) sd.caption = resolveStg(sd.caption, `${pref}s${idx}.caption`);
+      if (sd.action_label) sd.action_label = resolveStg(sd.action_label, `${pref}s${idx}.action_label`);
+      (sd.entities || []).forEach((ent, eidx) => {
+        if (ent && ent.label) {
+          const eid = String(ent.id || `e${eidx}`).toLowerCase().replace(/[^a-z0-9_]/g, "_");
+          ent.label = resolveStg(ent.label, `${pref}ent_${eid}`);
+        }
+      });
+      (sd.areas || []).forEach((area, aidx) => {
+        if (area && area.label) area.label = resolveStg(area.label, `${pref}s${idx}.area_${aidx}`);
+      });
+    }
     return sOut;
   });
 
@@ -1388,9 +1612,171 @@ async function runStudioValidate() {
       listEl.appendChild(d);
     }
     document.getElementById("valScriptOut").value = res.script_output || "";
+    const pruneBtn = document.getElementById("btnPruneOrphans");
+    if (pruneBtn) {
+      if ((res.orphan_count || 0) > 0) {
+        pruneBtn.style.display = "inline-block";
+        pruneBtn.textContent = `🧹 一键清理 ${res.orphan_count} 条孤儿翻译键`;
+      } else {
+        pruneBtn.style.display = "none";
+      }
+    }
     openModal("modalValidate");
   } catch (err) {
     alert("校验请求失败: " + err.message);
+  }
+}
+
+async function pruneOrphanKeys() {
+  if (!studioConnected) return;
+  if (!confirm("确定从 zh_cn.json 和 en_us.json 中清理所有未被任何现存场景引用的 hexponder.scene.* 旧键吗？")) return;
+  try {
+    const res = await apiFetch("/api/lang/prune-orphans", { method: "POST" });
+    toast(`已清理 ${res.removed_count} 条孤儿翻译键`);
+    await initStudio(true);
+    await runStudioValidate();
+  } catch (err) {
+    alert("清理失败: " + err.message);
+  }
+}
+
+async function runHexcliSimulate() {
+  if (!studioConnected) { toast("需要连接本地 Studio 后端"); return; }
+  try {
+    const res = await apiFetch("/api/hexcli/simulate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ steps: scene.steps || [] })
+    });
+    const listEl = document.getElementById("valList");
+    const outBox = document.getElementById("valScriptOut");
+    if (!res.available) {
+      const d = document.createElement("div");
+      d.className = "val-item warn";
+      d.textContent = "HexCLI: " + (res.message || "未连接");
+      listEl.prepend(d);
+      return;
+    }
+    outBox.value = JSON.stringify(res.trace, null, 2);
+    toast(`HexCLI 推演完成 (${(res.trace || []).length} 步)`);
+  } catch (err) {
+    alert("HexCLI 推演失败: " + err.message);
+  }
+}
+
+// ==================== Storyboard & HexParse Batch Compiler ====================
+function openStoryboardModal() {
+  document.getElementById("sbHexWarnings").style.display = "none";
+  document.getElementById("sbMdWarnings").style.display = "none";
+  switchStoryboardTab("hex");
+  openModal("modalStoryboard");
+}
+function switchStoryboardTab(tab) {
+  document.getElementById("sbTabHexBtn").classList.toggle("active", tab === "hex");
+  document.getElementById("sbTabMdBtn").classList.toggle("active", tab === "md");
+  document.getElementById("sbPaneHex").style.display = tab === "hex" ? "flex" : "none";
+  document.getElementById("sbPaneMd").style.display = tab === "md" ? "flex" : "none";
+}
+function renderSbWarnings(elId, warnings) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.innerHTML = "";
+  if (!warnings || !warnings.length) { el.style.display = "none"; return; }
+  el.style.display = "flex";
+  for (const w of warnings) {
+    const d = document.createElement("div"); d.className = "val-item warn"; d.textContent = w;
+    el.appendChild(d);
+  }
+}
+async function compileHexparseSubmit(appendMode) {
+  if (!studioConnected) { toast("请先运行 start_editor.bat 连接 Studio 后端"); return; }
+  const txt = document.getElementById("sbHexInput").value;
+  if (!txt.trim()) { toast("请输入 HexParse 或分镜脚本"); return; }
+  try {
+    const res = await apiFetch("/api/storyboard/compile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "hexparse", text: txt })
+    });
+    renderSbWarnings("sbHexWarnings", res.warnings);
+    if (!res.steps?.length && !res.cards?.length) {
+      toast("未解析到任何有效步骤");
+      return;
+    }
+    pushUndoSnapshot(true);
+    ensureSceneTextsSync();
+    if (appendMode && scene.steps.length) {
+      const at = selectedStepIdx + 1;
+      scene.steps.splice(at, 0, ...(res.steps || []));
+      sceneTexts.steps.splice(at, 0, ...(res.step_texts || []));
+      selectedStepIdx = at;
+    } else {
+      scene.steps = res.steps || [];
+      sceneTexts.steps = res.step_texts || [];
+      selectedStepIdx = 0;
+    }
+    if (res.cards?.length) {
+      scene.knowledge_cards.push(...res.cards);
+      sceneTexts.cards.push(...(res.card_texts || []));
+    }
+    setDirty(true); playTick = 0; syncAllViews();
+    if (!res.warnings?.length) closeModal("modalStoryboard");
+    toast(`已生成 ${(res.steps || []).length} 个步骤`);
+  } catch (err) {
+    alert("编译失败: " + err.message);
+  }
+}
+async function exportSceneToStoryboard() {
+  if (!studioConnected) { toast("需要连接 Studio 后端"); return; }
+  try {
+    const res = await apiFetch("/api/storyboard/export", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scene, texts: sceneTexts })
+    });
+    document.getElementById("sbMdText").value = res.markdown || "";
+    toast("已导出为 Markdown 分镜");
+  } catch (err) {
+    alert("导出失败: " + err.message);
+  }
+}
+async function importStoryboardMdSubmit() {
+  if (!studioConnected) { toast("需要连接 Studio 后端"); return; }
+  const txt = document.getElementById("sbMdText").value;
+  if (!txt.trim()) { toast("请先粘贴 Markdown 分镜内容"); return; }
+  try {
+    const res = await apiFetch("/api/storyboard/compile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "markdown", text: txt })
+    });
+    renderSbWarnings("sbMdWarnings", res.warnings);
+    pushUndoSnapshot(true);
+    const meta = res.meta || {};
+    if (meta.slug) { activeSceneSlug = String(meta.slug); scene.id = `abadoned_greatwork:${activeSceneSlug}`; }
+    if (meta.title) sceneTexts.title.zh = String(meta.title);
+    if (meta.title_en) sceneTexts.title.en = String(meta.title_en);
+    if (meta.subtitle !== undefined) sceneTexts.subtitle.zh = String(meta.subtitle);
+    if (meta.subtitle_en !== undefined) sceneTexts.subtitle.en = String(meta.subtitle_en);
+    if (meta.category) scene.category = String(meta.category);
+    if (meta.icon) scene.icon = String(meta.icon);
+    if (meta.cursor_item) scene.cursor_item = String(meta.cursor_item);
+    if (meta.default_stage) scene.default_stage = String(meta.default_stage);
+    if (meta.clear_before !== undefined) scene.clear_before = !!meta.clear_before;
+    if (meta.interval !== undefined) scene.interval = Number(meta.interval) || 42;
+    if (meta.stroke_ticks !== undefined) scene.stroke_ticks = Number(meta.stroke_ticks) || 14;
+    scene.steps = res.steps || [];
+    sceneTexts.steps = res.step_texts || [];
+    if (res.cards?.length) {
+      scene.knowledge_cards = res.cards;
+      sceneTexts.cards = res.card_texts || [];
+    }
+    selectedStepIdx = 0; playTick = 0;
+    setDirty(true); syncAllViews();
+    if (!res.warnings?.length) closeModal("modalStoryboard");
+    toast(`已导入 ${scene.steps.length} 个步骤`);
+  } catch (err) {
+    alert("导入分镜失败: " + err.message);
   }
 }
 
@@ -2048,6 +2434,92 @@ function getEffectiveStepMeta(idx) {
 }
 
 // ==================== Lightweight Stack & Bracket Preview ====================
+function decodeBookkeeperMask(sig, startDir) {
+  if (sig === undefined || sig === null) return null;
+  if (sig === "" && startDir === "EAST") return "-";
+  if (sig === "a" && startDir === "SOUTH_EAST") return "v";
+  let curDir = startDir === "EAST" ? "EAST" : (startDir === "SOUTH_EAST" ? "NORTH_EAST" : null);
+  if (!curDir) return null;
+  let mask = startDir === "EAST" ? "-" : "v";
+  let i = startDir === "EAST" ? 0 : 1;
+  if (startDir === "SOUTH_EAST" && sig[0] !== "a") return null;
+  while (i < sig.length) {
+    if (curDir === "EAST") {
+      if (sig[i] === "w") { mask += "-"; i += 1; }
+      else if (sig.slice(i, i + 2) === "ea") { mask += "v"; curDir = "NORTH_EAST"; i += 2; }
+      else return null;
+    } else {
+      if (sig[i] === "e") { mask += "-"; curDir = "EAST"; i += 1; }
+      else if (sig.slice(i, i + 2) === "da") { mask += "v"; i += 2; }
+      else return null;
+    }
+  }
+  return mask;
+}
+
+function decodeHexNumber(sig, startDir) {
+  if (!sig) return null;
+  let neg = false, rest = "";
+  if (sig.startsWith("aqaa") && (!startDir || startDir === "SOUTH_EAST")) {
+    neg = false; rest = sig.slice(4);
+  } else if (sig.startsWith("dedd") && (!startDir || startDir === "NORTH_EAST")) {
+    neg = true; rest = sig.slice(4);
+  } else {
+    return null;
+  }
+  let v = 0;
+  for (const ch of rest) {
+    if (ch === "w") v += 1;
+    else if (ch === "q") v += 5;
+    else if (ch === "e") v += 10;
+    else if (ch === "a") v *= 2;
+    else if (ch === "d") v /= 2;
+    else return null;
+  }
+  return neg ? -v : v;
+}
+
+function parsePushToSimItem(raw) {
+  const s = String(raw ?? "").trim();
+  if (!s || s === "null") return { kind: "null", val: null, label: "Null" };
+  if (s.startsWith("double:")) {
+    const num = Number(s.slice(7).trim());
+    return { kind: "num", val: Number.isNaN(num) ? null : num, label: Number.isNaN(num) ? s : String(num) };
+  }
+  if (s.startsWith("vec:{") && s.endsWith("}")) {
+    const p = s.slice(5, -1).split(",").map(x => Number(x.trim()));
+    if (p.length === 3 && p.every(n => !Number.isNaN(n))) {
+      return { kind: "vec", val: p, label: `(${p[0]}, ${p[1]}, ${p[2]})` };
+    }
+  }
+  if (s.startsWith("pattern:")) {
+    const aid = s.slice(8).trim();
+    return { kind: "pat", val: aid, label: resolveNaturalActionName(aid) || aid };
+  }
+  if (s.startsWith("iota:[") && s.endsWith("]")) {
+    const inner = splitTopLevel(s.slice(6, -1));
+    const items = inner.map(parsePushToSimItem);
+    return { kind: "list", val: items, label: `[${items.length} 项列表]` };
+  }
+  if (s.includes("hexcasting:boolean")) {
+    const b = s.includes("1b") || s.includes("true");
+    return { kind: "bool", val: b, label: b ? "True" : "False" };
+  }
+  if (s.startsWith("iota:") && s.endsWith(".json") && studioData?.iota_details) {
+    const fname = s.slice(5);
+    const det = studioData.iota_details.find(d => d.name === fname);
+    if (det && det.ast) {
+      if (det.ast.kind === "list") {
+        return { kind: "list", val: (det.ast.items || []).map(x => ({ kind: x.kind, val: x.value ?? x.action ?? null, label: x.zh || x.action || x.kind })), label: det.summary };
+      }
+      return { kind: det.ast.kind, val: det.ast.value ?? null, label: det.summary || fname };
+    }
+  }
+  return { kind: "raw", val: null, label: s };
+}
+
+function mkItem(kind, val, label) { return { kind, val, label }; }
+
 function simulateUpTo(targetIdx) {
   const stack = [];
   let openParens = 0, parenBuf = [], escapeNext = false, raven = null, errored = false;
@@ -2056,8 +2528,13 @@ function simulateUpTo(targetIdx) {
     const meta = getEffectiveStepMeta(i);
     errored = false;
     if (st.type === "push") {
-      const lbl = String(st.push ?? "Iota");
-      if (openParens > 0) parenBuf.push(lbl); else stack.push(lbl);
+      const it = parsePushToSimItem(st.push ?? "Null");
+      if (openParens > 0) parenBuf.push(it); else stack.push(it);
+      continue;
+    }
+    if (st.type === "push_in") {
+      const it = parsePushToSimItem(st.push ?? "Null");
+      stack.push(it);
       continue;
     }
     if (st.type === "peek") {
@@ -2066,48 +2543,321 @@ function simulateUpTo(targetIdx) {
       for (const ri of real) stack.splice(ri, 1);
       continue;
     }
-    if (st.type === "clear" || st.type === "note") continue;
+    if (st.type === "clear" || st.type === "note" || st.type === "stage") continue;
+
     const act = st.action || "";
-    if (escapeNext) { escapeNext = false; if (openParens > 0) parenBuf.push(meta.title); else stack.push(meta.title); continue; }
-    if (act === "hexcasting:open_paren") { if (openParens > 0) parenBuf.push("{"); openParens++; continue; }
+    const patItem = mkItem("pat", act || meta.sig, meta.title);
+    if (escapeNext) {
+      escapeNext = false;
+      if (openParens > 0) parenBuf.push(patItem); else stack.push(patItem);
+      continue;
+    }
+    if (act === "hexcasting:open_paren") {
+      if (openParens > 0) parenBuf.push(mkItem("raw", "{", "{"));
+      openParens++; continue;
+    }
     if (act === "hexcasting:close_paren") {
       if (openParens > 0) {
         openParens--;
-        if (openParens === 0) { stack.push(`[${parenBuf.length} 项列表]`); parenBuf = []; }
-        else parenBuf.push("}");
+        if (openParens === 0) {
+          stack.push(mkItem("list", parenBuf, `[${parenBuf.length} 项列表]`));
+          parenBuf = [];
+        } else {
+          parenBuf.push(mkItem("raw", "}", "}"));
+        }
       }
       continue;
     }
-    if (openParens > 0) { parenBuf.push(meta.title); continue; }
+    if (openParens > 0) { parenBuf.push(patItem); continue; }
     if (act === "hexcasting:escape") { escapeNext = true; continue; }
-    if (act === "hexcasting:get_caster") { stack.push("施法者实体"); continue; }
+
+    // Custom pattern literals (Bookkeeper's Gambit & Numerical Reflection)
+    if (!act && st.pattern !== undefined) {
+      const mask = decodeBookkeeperMask(st.pattern, meta.dir);
+      if (mask) {
+        if (stack.length < mask.length) { errored = true; stack.push(mkItem("garbage", null, "垃圾")); continue; }
+        const sliceStart = stack.length - mask.length;
+        const kept = [];
+        for (let k = 0; k < mask.length; k++) {
+          if (mask[k] === "-") kept.push(stack[sliceStart + k]);
+        }
+        stack.splice(sliceStart, mask.length, ...kept);
+        continue;
+      }
+      const numVal = decodeHexNumber(st.pattern, meta.dir);
+      if (numVal !== null) {
+        stack.push(mkItem("num", numVal, String(numVal)));
+        continue;
+      }
+      stack.push(mkItem("raw", null, meta.title));
+      continue;
+    }
+
+    // Constants & Caster
+    if (act === "hexcasting:get_caster") { stack.push(mkItem("entity", "caster", "施法者实体")); continue; }
+    if (act === "hexcasting:const/null") { stack.push(mkItem("null", null, "Null")); continue; }
+    if (act === "hexcasting:const/true") { stack.push(mkItem("bool", true, "True")); continue; }
+    if (act === "hexcasting:const/false") { stack.push(mkItem("bool", false, "False")); continue; }
+    if (act === "hexcasting:empty_list") { stack.push(mkItem("list", [], "[]")); continue; }
+    if (act === "hexcasting:const/vec/px") { stack.push(mkItem("vec", [1,0,0], "(1, 0, 0)")); continue; }
+    if (act === "hexcasting:const/vec/py") { stack.push(mkItem("vec", [0,1,0], "(0, 1, 0)")); continue; }
+    if (act === "hexcasting:const/vec/pz") { stack.push(mkItem("vec", [0,0,1], "(0, 0, 1)")); continue; }
+    if (act === "hexcasting:const/vec/nx") { stack.push(mkItem("vec", [-1,0,0], "(-1, 0, 0)")); continue; }
+    if (act === "hexcasting:const/vec/ny") { stack.push(mkItem("vec", [0,-1,0], "(0, -1, 0)")); continue; }
+    if (act === "hexcasting:const/vec/nz") { stack.push(mkItem("vec", [0,0,-1], "(0, 0, -1)")); continue; }
+    if (act === "hexcasting:const/vec/0") { stack.push(mkItem("vec", [0,0,0], "(0, 0, 0)")); continue; }
+    if (act === "hexcasting:const/double/pi") { stack.push(mkItem("num", Math.PI, "π")); continue; }
+    if (act === "hexcasting:const/double/tau") { stack.push(mkItem("num", Math.PI * 2, "τ")); continue; }
+    if (act === "hexcasting:const/double/e") { stack.push(mkItem("num", Math.E, "e")); continue; }
+    if (act === "hexcasting:const/double/phi") { stack.push(mkItem("num", 1.618034, "φ")); continue; }
+    if (act === "hexcasting:random") { stack.push(mkItem("num", null, "随机数")); continue; }
+
+    // Entity / Raycast
     if (act === "hexcasting:entity_pos/eye" || act === "hexcasting:entity_pos/foot") {
-      if (stack.length < 1) errored = true; else { stack.pop(); stack.push("位置向量"); } continue;
+      if (stack.length < 1) errored = true; else { stack.pop(); stack.push(mkItem("vec", null, "位置向量")); } continue;
     }
     if (act === "hexcasting:get_entity_look") {
-      if (stack.length < 1) errored = true; else { stack.pop(); stack.push("视线向量"); } continue;
+      if (stack.length < 1) errored = true; else { stack.pop(); stack.push(mkItem("vec", null, "视线向量")); } continue;
+    }
+    if (act === "hexcasting:get_entity_velocity") {
+      if (stack.length < 1) errored = true; else { stack.pop(); stack.push(mkItem("vec", null, "速度向量")); } continue;
+    }
+    if (act === "hexcasting:get_entity_height") {
+      if (stack.length < 1) errored = true; else { stack.pop(); stack.push(mkItem("num", null, "实体高度")); } continue;
     }
     if (act === "hexcasting:raycast" || act === "hexcasting:raycast/axis") {
-      if (stack.length < 2) errored = true; else { stack.pop(); stack.pop(); stack.push("命中坐标 / Null"); } continue;
+      if (stack.length < 2) errored = true; else { stack.pop(); stack.pop(); stack.push(mkItem("vec", null, act.endsWith("axis") ? "命中面法向量" : "命中坐标")); } continue;
     }
-    if (act === "hexcasting:const/null") { stack.push("Null"); continue; }
-    if (act === "hexcasting:empty_list") { stack.push("[]"); continue; }
+    if (act === "hexcasting:raycast/entity") {
+      if (stack.length < 2) errored = true; else { stack.pop(); stack.pop(); stack.push(mkItem("entity", null, "命中实体 / Null")); } continue;
+    }
+    if (act.startsWith("hexcasting:get_entity")) {
+      if (stack.length < 1) errored = true; else { stack.pop(); stack.push(mkItem("entity", null, "实体 / Null")); } continue;
+    }
+    if (act.startsWith("hexcasting:zone_entity")) {
+      if (stack.length < 2) errored = true; else { stack.pop(); stack.pop(); stack.push(mkItem("list", [], "[实体列表]")); } continue;
+    }
+
+    // Stack manipulation
     if (act === "hexcasting:duplicate") { if (stack.length < 1) errored = true; else stack.push(stack[stack.length - 1]); continue; }
+    if (act === "hexcasting:2dup") {
+      if (stack.length < 2) errored = true;
+      else { const a = stack[stack.length - 2], b = stack[stack.length - 1]; stack.push(a, b); }
+      continue;
+    }
+    if (act === "hexcasting:duplicate_n") {
+      if (stack.length < 2) errored = true;
+      else {
+        const nIt = stack.pop(); const valIt = stack.pop();
+        const cnt = (nIt.kind === "num" && typeof nIt.val === "number") ? Math.max(0, Math.min(32, Math.round(nIt.val))) : 2;
+        for (let k = 0; k < cnt; k++) stack.push(valIt);
+      }
+      continue;
+    }
     if (act === "hexcasting:swap") { if (stack.length < 2) errored = true; else { const a = stack.pop(), b = stack.pop(); stack.push(a, b); } continue; }
     if (act === "hexcasting:over") { if (stack.length < 2) errored = true; else stack.push(stack[stack.length - 2]); continue; }
-    if (act === "hexcasting:thanatos") { stack.pop(); continue; }
-    if (act === "hexcasting:singleton") { if (stack.length < 1) errored = true; else { const x = stack.pop(); stack.push(`[${x}]`); } continue; }
-    if (act === "hexcasting:add" || act === "hexcasting:sub" || act === "hexcasting:mul" || act === "hexcasting:equals" || act === "hexcasting:not_equals") {
-      if (stack.length < 2) errored = true; else { stack.pop(); stack.pop(); stack.push(act.includes("equals") ? "Boolean" : "运算结果"); } continue;
+    if (act === "hexcasting:tuck") {
+      if (stack.length < 2) errored = true;
+      else { const top = stack.pop(), mid = stack.pop(); stack.push(top, mid, top); }
+      continue;
     }
-    if (act === "hexcasting:if") { if (stack.length < 3) errored = true; else { const f = stack.pop(), t = stack.pop(); stack.pop(); stack.push(`${t}/${f}`); } continue; }
+    if (act === "hexcasting:rotate") {
+      if (stack.length < 3) errored = true;
+      else { const c = stack.pop(), b = stack.pop(), a = stack.pop(); stack.push(b, c, a); }
+      continue;
+    }
+    if (act === "hexcasting:rotate_reverse") {
+      if (stack.length < 3) errored = true;
+      else { const c = stack.pop(), b = stack.pop(), a = stack.pop(); stack.push(c, a, b); }
+      continue;
+    }
+    if (act === "hexcasting:stack_len") { stack.push(mkItem("num", stack.length, String(stack.length))); continue; }
+    if (act === "hexcasting:fisherman" || act === "hexcasting:fisherman/copy") {
+      if (stack.length < 1) errored = true;
+      else {
+        const dIt = stack.pop();
+        const depth = (dIt.kind === "num" && typeof dIt.val === "number") ? Math.round(dIt.val) : 1;
+        const idx = stack.length - 1 - depth;
+        if (idx >= 0 && idx < stack.length) {
+          const picked = stack[idx];
+          if (act === "hexcasting:fisherman") stack.splice(idx, 1);
+          stack.push(picked);
+        } else errored = true;
+      }
+      continue;
+    }
+    if (act === "hexcasting:thanatos") { if (stack.length < 1) errored = true; else stack.pop(); continue; }
+
+    // Math & Vectors
+    if (act === "hexcasting:add" || act === "hexcasting:sub" || act === "hexcasting:mul" || act === "hexcasting:div" || act === "hexcasting:pow" || act === "hexcasting:modulo") {
+      if (stack.length < 2) { errored = true; continue; }
+      const b = stack.pop(), a = stack.pop();
+      if (a.kind === "num" && b.kind === "num" && typeof a.val === "number" && typeof b.val === "number") {
+        let r = 0;
+        if (act.endsWith("add")) r = a.val + b.val;
+        else if (act.endsWith("sub")) r = a.val - b.val;
+        else if (act.endsWith("mul")) r = a.val * b.val;
+        else if (act.endsWith("div")) { if (b.val === 0) { errored = true; continue; } r = a.val / b.val; }
+        else if (act.endsWith("pow")) r = Math.pow(a.val, b.val);
+        else r = a.val % b.val;
+        const rStr = Number.isInteger(r) ? String(r) : String(Number(r.toFixed(4)));
+        stack.push(mkItem("num", r, rStr));
+      } else if (a.kind === "vec" && b.kind === "vec" && Array.isArray(a.val) && Array.isArray(b.val)) {
+        if (act.endsWith("add")) {
+          const v = [a.val[0]+b.val[0], a.val[1]+b.val[1], a.val[2]+b.val[2]];
+          stack.push(mkItem("vec", v, `(${v[0]}, ${v[1]}, ${v[2]})`));
+        } else if (act.endsWith("sub")) {
+          const v = [a.val[0]-b.val[0], a.val[1]-b.val[1], a.val[2]-b.val[2]];
+          stack.push(mkItem("vec", v, `(${v[0]}, ${v[1]}, ${v[2]})`));
+        } else if (act.endsWith("mul")) {
+          const dot = a.val[0]*b.val[0] + a.val[1]*b.val[1] + a.val[2]*b.val[2];
+          stack.push(mkItem("num", dot, String(dot)));
+        } else {
+          stack.push(mkItem("vec", null, "向量运算结果"));
+        }
+      } else if (a.kind === "vec" && b.kind === "num" && Array.isArray(a.val) && typeof b.val === "number" && (act.endsWith("mul") || act.endsWith("div"))) {
+        const v = act.endsWith("mul") ? a.val.map(x => x * b.val) : a.val.map(x => x / b.val);
+        stack.push(mkItem("vec", v, `(${v[0]}, ${v[1]}, ${v[2]})`));
+      } else {
+        stack.push(mkItem("raw", null, (a.kind === "vec" || b.kind === "vec") ? "向量运算结果" : "运算结果"));
+      }
+      continue;
+    }
+    if (act === "hexcasting:abs" || act === "hexcasting:floor" || act === "hexcasting:ceil") {
+      if (stack.length < 1) { errored = true; continue; }
+      const a = stack.pop();
+      if (a.kind === "num" && typeof a.val === "number") {
+        const r = act.endsWith("abs") ? Math.abs(a.val) : (act.endsWith("floor") ? Math.floor(a.val) : Math.ceil(a.val));
+        stack.push(mkItem("num", r, String(r)));
+      } else {
+        stack.push(mkItem(a.kind === "vec" && !act.endsWith("abs") ? "vec" : "num", null, act.endsWith("abs") ? "模长" : "取整结果"));
+      }
+      continue;
+    }
+    if (act === "hexcasting:construct_vec") {
+      if (stack.length < 3) { errored = true; continue; }
+      const z = stack.pop(), y = stack.pop(), x = stack.pop();
+      if (x.kind === "num" && y.kind === "num" && z.kind === "num" && x.val !== null && y.val !== null && z.val !== null) {
+        const v = [x.val, y.val, z.val];
+        stack.push(mkItem("vec", v, `(${v[0]}, ${v[1]}, ${v[2]})`));
+      } else {
+        stack.push(mkItem("vec", null, "向量"));
+      }
+      continue;
+    }
+    if (act === "hexcasting:deconstruct_vec") {
+      if (stack.length < 1) { errored = true; continue; }
+      const v = stack.pop();
+      if (v.kind === "vec" && Array.isArray(v.val)) {
+        stack.push(mkItem("num", v.val[0], String(v.val[0])), mkItem("num", v.val[1], String(v.val[1])), mkItem("num", v.val[2], String(v.val[2])));
+      } else {
+        stack.push(mkItem("num", null, "X"), mkItem("num", null, "Y"), mkItem("num", null, "Z"));
+      }
+      continue;
+    }
+    if (act === "hexcasting:coerce_axial") {
+      if (stack.length < 1) errored = true; else { stack.pop(); stack.push(mkItem("vec", null, "轴向单位向量")); } continue;
+    }
+
+    // Logic & Comparison
+    if (act === "hexcasting:not" || act === "hexcasting:bool_coerce") {
+      if (stack.length < 1) errored = true; else { stack.pop(); stack.push(mkItem("bool", null, "Boolean")); } continue;
+    }
+    if (["hexcasting:and", "hexcasting:or", "hexcasting:xor", "hexcasting:greater", "hexcasting:less", "hexcasting:greater_eq", "hexcasting:less_eq", "hexcasting:equals", "hexcasting:not_equals", "hexcasting:type_equals", "hexcasting:type_not_equals"].includes(act)) {
+      if (stack.length < 2) errored = true; else { stack.pop(); stack.pop(); stack.push(mkItem("bool", null, "Boolean")); } continue;
+    }
+    if (act === "hexcasting:if") {
+      if (stack.length < 3) errored = true;
+      else { const f = stack.pop(), t = stack.pop(); stack.pop(); stack.push(mkItem("raw", null, `${t.label}/${f.label}`)); }
+      continue;
+    }
+
+    // Lists
+    if (act === "hexcasting:singleton") {
+      if (stack.length < 1) errored = true; else { const x = stack.pop(); stack.push(mkItem("list", [x], `[${x.label}]`)); } continue;
+    }
+    if (act === "hexcasting:append") {
+      if (stack.length < 2) errored = true;
+      else {
+        const el = stack.pop(), lst = stack.pop();
+        const items = Array.isArray(lst.val) ? [...lst.val, el] : [el];
+        stack.push(mkItem("list", items, `[${items.length} 项列表]`));
+      }
+      continue;
+    }
+    if (act === "hexcasting:unappend") {
+      if (stack.length < 1) errored = true;
+      else {
+        const lst = stack.pop();
+        if (Array.isArray(lst.val) && lst.val.length > 0) {
+          const rest = lst.val.slice(0, -1), last = lst.val[lst.val.length - 1];
+          stack.push(mkItem("list", rest, `[${rest.length} 项列表]`), last);
+        } else {
+          stack.push(mkItem("list", [], "[]"), mkItem("raw", null, "末项"));
+        }
+      }
+      continue;
+    }
+    if (act === "hexcasting:reverse" || act === "hexcasting:unique") {
+      if (stack.length < 1) errored = true; else { const l = stack.pop(); stack.push(l); } continue;
+    }
+    if (act === "hexcasting:last_n_list") {
+      if (stack.length < 1) { errored = true; continue; }
+      const nIt = stack.pop();
+      const cnt = (nIt.kind === "num" && typeof nIt.val === "number") ? Math.max(0, Math.round(nIt.val)) : 1;
+      if (stack.length < cnt) { errored = true; continue; }
+      const items = stack.splice(stack.length - cnt, cnt);
+      stack.push(mkItem("list", items, `[${items.length} 项列表]`));
+      continue;
+    }
+    if (act === "hexcasting:splat") {
+      if (stack.length < 1) { errored = true; continue; }
+      const lst = stack.pop();
+      if (Array.isArray(lst.val)) stack.push(...lst.val);
+      continue;
+    }
+    if (act === "hexcasting:index" || act === "hexcasting:index_of" || act === "hexcasting:remove_from") {
+      if (stack.length < 2) errored = true;
+      else {
+        const b = stack.pop(), a = stack.pop();
+        if (act === "hexcasting:index" && Array.isArray(a.val) && b.kind === "num" && typeof b.val === "number" && a.val[b.val]) {
+          stack.push(a.val[b.val]);
+        } else {
+          stack.push(mkItem("raw", null, act.endsWith("index_of") ? "索引" : (act.endsWith("remove_from") ? "[列表]" : "元素")));
+        }
+      }
+      continue;
+    }
+    if (act === "hexcasting:replace" || act === "hexcasting:slice") {
+      if (stack.length < 3) errored = true; else { stack.pop(); stack.pop(); stack.pop(); stack.push(mkItem("list", [], "[列表]")); } continue;
+    }
+    if (act === "hexcasting:construct") {
+      if (stack.length < 2) errored = true; else { stack.pop(); stack.pop(); stack.push(mkItem("list", [], "[列表]")); } continue;
+    }
+    if (act === "hexcasting:deconstruct") {
+      if (stack.length < 1) errored = true; else { stack.pop(); stack.push(mkItem("raw", null, "首项"), mkItem("list", [], "[余项]")); } continue;
+    }
+
+    // Meta & Ravenmind
     if (act === "hexcasting:eval" || act === "hexcasting:eval/cc") { if (stack.length < 1) errored = true; else stack.pop(); continue; }
-    if (act === "hexcasting:for_each") { if (stack.length < 2) errored = true; else { stack.pop(); stack.pop(); stack.push("[结果列表]"); } continue; }
+    if (act === "hexcasting:for_each") { if (stack.length < 2) errored = true; else { stack.pop(); stack.pop(); stack.push(mkItem("list", [], "[结果列表]")); } continue; }
     if (act === "hexcasting:write/local") { if (stack.length < 1) errored = true; else raven = stack.pop(); continue; }
-    if (act === "hexcasting:read/local") { stack.push(raven ?? "Null"); continue; }
+    if (act === "hexcasting:read/local") { stack.push(raven ?? mkItem("null", null, "Null")); continue; }
     if (act === "hexcasting:print") { if (stack.length < 1) errored = true; continue; }
+
+    // World Spells
+    if (["hexcasting:conjure_light", "hexcasting:conjure_block", "hexcasting:break_block", "hexcasting:create_water", "hexcasting:destroy_water", "hexcasting:ignite", "hexcasting:extinguish", "hexcasting:bonemeal", "hexcasting:place_block", "hexcasting:lightning", "hexcasting:edify", "hexcasting:sentinel/create", "hexcasting:sentinel/create/great"].includes(act)) {
+      if (stack.length < 1) errored = true; else stack.pop();
+      continue;
+    }
+    if (["hexcasting:explode", "hexcasting:explode/fire", "hexcasting:add_motion", "hexcasting:blink", "hexcasting:beep"].includes(act)) {
+      if (stack.length < 2) errored = true; else { stack.pop(); stack.pop(); }
+      continue;
+    }
+    if (act === "hexcasting:sentinel/get_pos") { stack.push(mkItem("vec", null, "哨卫坐标")); continue; }
+    if (act === "hexcasting:sentinel/wayfind") { if (stack.length < 1) errored = true; else { stack.pop(); stack.push(mkItem("vec", null, "哨卫方向")); } continue; }
   }
-  return { stack, openParens, parenBuf, escapeNext, raven, errored };
+  return { stack: stack.map(x => x.label), rawStack: stack, openParens, parenBuf: parenBuf.map(x => x.label), escapeNext, raven: raven?.label ?? null, errored };
 }
 
 // ==================== Canvas Rendering ====================
@@ -2337,11 +3087,15 @@ function renderWorld2DPreview(w, h, curMeta) {
 
   const spanX = Math.max(3, maxX - minX);
   const spanY = Math.max(3, maxY - minY);
-  const tile = Math.max(16, Math.min(44, Math.min((w - 60) / spanX, (h - 70) / spanY)));
-  const cx = curWd.camera?.cx ?? (minX + maxX) * 0.5;
-  const cy = curWd.camera?.cy ?? (minY + maxY) * 0.5;
+  const baseTile = Math.max(16, Math.min(44, Math.min((w - 60) / spanX, (h - 70) / spanY)));
+  const tile = baseTile * (w2dCamPan.zoom || 1);
+  const cx = (curWd.camera?.cx ?? (minX + maxX) * 0.5) - (w2dCamPan.x || 0);
+  const cy = (curWd.camera?.cy ?? (minY + maxY) * 0.5) - (w2dCamPan.y || 0);
   const toSx = wx => w * 0.5 + (wx - cx) * tile;
   const toSy = wy => h * 0.54 - (wy - cy) * tile;
+  const toWx = sx => cx + (sx - w * 0.5) / tile;
+  const toWy = sy => cy - (sy - h * 0.54) / tile;
+  lastW2dViewport = { w, h, tile, cx, cy, toSx, toSy, toWx, toWy };
 
   // Grid lines
   ctx.strokeStyle = "rgba(157,142,196,0.1)";
@@ -2416,7 +3170,8 @@ function renderWorld2DPreview(w, h, curMeta) {
     }
     if (e.label) {
       ctx.fillStyle = "#f2eefa"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(studioData?.zh_cn?.[e.label] || e.label, sx, sy - 36 * u);
+      const lblTxt = sceneTexts?.stage_labels?.[e.label]?.zh || studioData?.zh_cn?.[e.label] || e.label;
+      ctx.fillText(lblTxt, sx, sy - 36 * u);
       ctx.textAlign = "left";
     }
   }
@@ -2520,7 +3275,19 @@ function drawCalloutOnCanvas(co, txt, w, h, hex, ox, oy, meta) {
   let tx = w * 0.45, ty = h * 0.45;
   if (co.anchor === "stack") { tx = 152; ty = Math.min(h - 70, 44 + (co.anchor_index || 0) * 18); }
   else if (co.anchor === "hud") { tx = 95; ty = Math.max(80, h - 85); }
-  else if (co.anchor === "coord") {
+  else if ((co.anchor === "entity" || String(co.anchor || "").startsWith("entity:")) && lastW2dViewport && meta?.stage === "world_2d") {
+    const { entities } = accumulateWorld2DUpTo(selectedStepIdx);
+    const tid = String(co.anchor).includes(":") ? String(co.anchor).split(":")[1] : null;
+    const ent = tid ? entities.get(tid) : [...entities.values()][0];
+    if (ent && ent.pos) {
+      tx = Math.max(8, Math.min(w - 8, lastW2dViewport.toSx(ent.pos[0])));
+      ty = Math.max(8, Math.min(h - 8, lastW2dViewport.toSy(ent.pos[1] + 1.0)));
+    }
+  } else if ((co.anchor === "block" || co.anchor === "coord") && lastW2dViewport && meta?.stage === "world_2d") {
+    const q = co.anchor_q ?? 0, r = co.anchor_r ?? 0;
+    tx = Math.max(8, Math.min(w - 8, lastW2dViewport.toSx(q + 0.5)));
+    ty = Math.max(8, Math.min(h - 8, lastW2dViewport.toSy(r + 0.5)));
+  } else if (co.anchor === "coord") {
     const p = coordToPx(co.anchor_q ?? meta.origQ, co.anchor_r ?? meta.origR, hex, ox, oy);
     tx = Math.max(8, Math.min(w - 8, p.x)); ty = Math.max(8, Math.min(h - 8, p.y));
   }
@@ -2550,21 +3317,143 @@ function wrapCanvasText(str, maxW) {
 }
 
 // ==================== Interactive Canvas Events ====================
+function applyW2dCanvasToolAt(gx, gy, wx, wy, dragEndWx, dragEndWy) {
+  const st = scene.steps[selectedStepIdx];
+  if (!st) return;
+  pushUndoSnapshot(true);
+  st.world = st.world || {};
+  const tool = document.getElementById("w2dTool")?.value || "block";
+  const layer = Number(document.getElementById("w2dLayer")?.value || 0);
+  if (tool === "block") {
+    st.world.blocks = (st.world.blocks || []).filter(b => !(b.pos?.[0] === gx && b.pos?.[1] === gy && (b.layer ?? 0) === layer));
+    st.world.blocks.push({ pos: [gx, gy], layer, block: document.getElementById("w2dBlockId").value || "minecraft:stone", animate: "drop" });
+  } else if (tool === "erase") {
+    const { entities } = accumulateWorld2DUpTo(selectedStepIdx);
+    let removedEnt = null;
+    for (const e of entities.values()) {
+      if (Math.hypot((e.pos?.[0] ?? 0) - wx, (e.pos?.[1] ?? 0) + 0.6 - wy) < 0.75) { removedEnt = e.id; break; }
+    }
+    if (removedEnt) {
+      st.world.entities = (st.world.entities || []).filter(x => x.id !== removedEnt);
+      st.world.entities.push({ id: removedEnt, remove: true });
+    } else {
+      st.world.blocks = (st.world.blocks || []).filter(b => !(b.pos?.[0] === gx && b.pos?.[1] === gy && (b.layer ?? 0) === layer));
+      st.world.blocks.push({ pos: [gx, gy], layer, block: "minecraft:air" });
+    }
+  } else if (tool === "entity") {
+    const kind = document.getElementById("w2dEntityKind").value;
+    const facing = document.getElementById("w2dEntityFacing").value;
+    st.world.entities = st.world.entities || [];
+    const eid = kind === "player" ? "caster" : `${kind}_${gx}_${gy}`;
+    const idx = st.world.entities.findIndex(x => x.id === eid);
+    const ent = { id: eid, kind, pos: [gx + 0.5, gy], facing, hand_item: kind === "player" ? "hexcasting:staff/oak" : "" };
+    if (idx >= 0) st.world.entities[idx] = { ...st.world.entities[idx], ...ent }; else st.world.entities.push(ent);
+  } else if (tool === "highlight") {
+    st.world.highlights = st.world.highlights || [];
+    const hi = st.world.highlights.findIndex(h => h.pos?.[0] === gx && h.pos?.[1] === gy);
+    if (hi >= 0) st.world.highlights.splice(hi, 1);
+    else st.world.highlights.push({ pos: [gx, gy], color: "#FFD93D" });
+  } else if (tool === "ray") {
+    st.world.rays = st.world.rays || [];
+    if (dragEndWx !== undefined && Math.hypot(dragEndWx - wx, dragEndWy - wy) > 0.2) {
+      st.world.rays.push({ from: [Number(wx.toFixed(2)), Number(wy.toFixed(2))], to: [Number(dragEndWx.toFixed(2)), Number(dragEndWy.toFixed(2))], color: "#FECBE6", style: "dashed", animate: true });
+    } else {
+      const { entities } = accumulateWorld2DUpTo(selectedStepIdx);
+      const caster = entities.get("caster") || [...entities.values()][0];
+      const fx = caster ? caster.pos[0] : 1.5;
+      const fy = caster ? caster.pos[1] + 1.35 : 2.35;
+      st.world.rays.push({ from: [fx, fy], to: [gx + 0.5, gy + 0.5], color: "#FECBE6", style: "dashed", animate: true });
+    }
+  } else if (tool === "effect") {
+    const kind = document.getElementById("w2dEffectKind")?.value || "light";
+    const rad = Number(document.getElementById("w2dEffectRadius")?.value || 2.2);
+    st.world.effects = st.world.effects || [];
+    st.world.effects.push({ kind, pos: [gx + 0.5, gy + 0.5], radius: rad, color: kind === "explosion" ? "#FFB86C" : "#FFF5B0" });
+  } else if (tool === "area") {
+    const rad = Number(document.getElementById("w2dAreaRadius")?.value || 2.2);
+    const lbl = document.getElementById("w2dAreaLabel")?.value.trim() || "";
+    st.world.areas = st.world.areas || [];
+    const aObj = { shape: "circle", center: [gx + 0.5, gy + 0.5], radius: rad, color: "#FF6B6B" };
+    if (lbl) aObj.label = lbl;
+    st.world.areas.push(aObj);
+  }
+  setDirty(true); syncInspectorOnly(); syncAfterEdit();
+}
+
 canvas.addEventListener("contextmenu", e => e.preventDefault());
+canvas.addEventListener("wheel", e => {
+  const curMeta = scene.steps[selectedStepIdx] ? getEffectiveStepMeta(selectedStepIdx) : null;
+  if (curMeta?.stage === "world_2d" && stageMode !== "draw") {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 0.89;
+    w2dCamPan.zoom = Math.max(0.45, Math.min(2.8, (w2dCamPan.zoom || 1) * factor));
+    renderCanvas();
+  }
+}, { passive: false });
+canvas.addEventListener("dblclick", () => {
+  const curMeta = scene.steps[selectedStepIdx] ? getEffectiveStepMeta(selectedStepIdx) : null;
+  if (curMeta?.stage === "world_2d") {
+    w2dCamPan = { x: 0, y: 0, zoom: 1 };
+    renderCanvas();
+  }
+});
 canvas.addEventListener("mousedown", e => {
   const rect = canvas.getBoundingClientRect();
+  const lx = e.clientX - rect.left, ly = e.clientY - rect.top;
+  const curMeta = scene.steps[selectedStepIdx] ? getEffectiveStepMeta(selectedStepIdx) : null;
+  const isW2d = curMeta?.stage === "world_2d" && lastW2dViewport && stageMode !== "draw";
+
+  if (e.button === 2) {
+    if (stageMode === "draw") { clearDrawn(); return; }
+    if (isW2d) { isPanningW2d = true; w2dPanStart = { lx, ly, px: w2dCamPan.x, py: w2dCamPan.y }; return; }
+    return;
+  }
+
+  if (isW2d && stageMode === "world_2d" && scene.steps[selectedStepIdx]) {
+    const wx = lastW2dViewport.toWx(lx), wy = lastW2dViewport.toWy(ly);
+    const tool = document.getElementById("w2dTool")?.value || "block";
+    if (tool === "ray") { w2dRayStart = { wx, wy, gx: Math.floor(wx), gy: Math.floor(wy) }; return; }
+    applyW2dCanvasToolAt(Math.floor(wx), Math.floor(wy), wx, wy);
+    return;
+  }
+
+  if (isW2d && stageMode === "anchor" && scene.steps[selectedStepIdx]) {
+    const wx = lastW2dViewport.toWx(lx), wy = lastW2dViewport.toWy(ly);
+    const gx = Math.floor(wx), gy = Math.floor(wy);
+    const { entities } = accumulateWorld2DUpTo(selectedStepIdx);
+    let hitEnt = null;
+    for (const ent of entities.values()) {
+      if (Math.hypot((ent.pos?.[0] ?? 0) - wx, (ent.pos?.[1] ?? 0) + 0.8 - wy) < 0.85) { hitEnt = ent; break; }
+    }
+    pushUndoSnapshot(true);
+    const st = scene.steps[selectedStepIdx];
+    st.callout = st.callout || { anchor: "block", color: "#64C8FF", text: "" };
+    if (hitEnt) {
+      st.callout.anchor = `entity:${hitEnt.id}`;
+      delete st.callout.anchor_q; delete st.callout.anchor_r;
+      toast(`已锚定实体 (${hitEnt.id})`);
+    } else {
+      st.callout.anchor = "block";
+      st.callout.anchor_q = gx; st.callout.anchor_r = gy;
+      toast(`已锚定方块 (${gx}, ${gy})`);
+    }
+    setDirty(true); syncAllViews();
+    return;
+  }
+
   const { hex, ox, oy } = getViewportTransform();
-  const c = pxToCoord(e.clientX - rect.left, e.clientY - rect.top, hex, ox, oy);
-  if (e.button === 2) { if (stageMode === "draw") clearDrawn(); return; }
+  const c = pxToCoord(lx, ly, hex, ox, oy);
   if (stageMode === "draw") {
     isDrawingMouse = true;
     if (!drawnCoords.length) drawnCoords = [c];
     renderCanvas();
   } else if (stageMode === "drag" && scene.steps[selectedStepIdx]) {
+    pushUndoSnapshot(true);
     isDraggingOrigin = true; dragStartCoord = c;
     const m = getEffectiveStepMeta(selectedStepIdx);
     dragOrigStart = [m.origQ, m.origR];
   } else if (stageMode === "anchor" && scene.steps[selectedStepIdx]) {
+    pushUndoSnapshot(true);
     const st = scene.steps[selectedStepIdx];
     st.callout = st.callout || { anchor: "coord", color: "#64C8FF", text: "" };
     st.callout.anchor = "coord"; st.callout.anchor_q = c.q; st.callout.anchor_r = c.r;
@@ -2573,8 +3462,24 @@ canvas.addEventListener("mousedown", e => {
 });
 canvas.addEventListener("mousemove", e => {
   const rect = canvas.getBoundingClientRect();
+  const lx = e.clientX - rect.left, ly = e.clientY - rect.top;
+  const curMeta = scene.steps[selectedStepIdx] ? getEffectiveStepMeta(selectedStepIdx) : null;
+  const isW2d = curMeta?.stage === "world_2d" && lastW2dViewport && stageMode !== "draw";
+
+  if (isPanningW2d && w2dPanStart && lastW2dViewport) {
+    w2dCamPan.x = w2dPanStart.px + (lx - w2dPanStart.lx) / lastW2dViewport.tile;
+    w2dCamPan.y = w2dPanStart.py - (ly - w2dPanStart.ly) / lastW2dViewport.tile;
+    renderCanvas();
+    return;
+  }
+  if (isW2d) {
+    const wx = lastW2dViewport.toWx(lx), wy = lastW2dViewport.toWy(ly);
+    document.getElementById("coordReadout").textContent = `x: ${wx.toFixed(1)}, y: ${wy.toFixed(1)} (格 ${Math.floor(wx)}, ${Math.floor(wy)})`;
+    return;
+  }
+
   const { hex, ox, oy } = getViewportTransform();
-  const c = pxToCoord(e.clientX - rect.left, e.clientY - rect.top, hex, ox, oy);
+  const c = pxToCoord(lx, ly, hex, ox, oy);
   hoverCoord = c;
   document.getElementById("coordReadout").textContent = `q: ${c.q}, r: ${c.r}`;
   if (stageMode === "draw" && isDrawingMouse && drawnCoords.length > 0) {
@@ -2596,7 +3501,15 @@ canvas.addEventListener("mousemove", e => {
     setDirty(true); syncInspectorOnly(); refreshExports(); renderCanvas();
   }
 });
-window.addEventListener("mouseup", () => { isDrawingMouse = false; isDraggingOrigin = false; });
+window.addEventListener("mouseup", e => {
+  if (w2dRayStart && lastW2dViewport) {
+    const rect = canvas.getBoundingClientRect();
+    const wx = lastW2dViewport.toWx(e.clientX - rect.left), wy = lastW2dViewport.toWy(e.clientY - rect.top);
+    const rs = w2dRayStart; w2dRayStart = null;
+    applyW2dCanvasToolAt(rs.gx, rs.gy, rs.wx, rs.wy, wx, wy);
+  }
+  isDrawingMouse = false; isDraggingOrigin = false; isPanningW2d = false;
+});
 
 function extractDrawnSignature() {
   if (drawnCoords.length < 2) return null;
@@ -2622,6 +3535,7 @@ function updateDrawnBanner() {
 function clearDrawn() { drawnCoords = []; updateDrawnBanner(); renderCanvas(); }
 function applyDrawnToStep(insertNew) {
   const res = extractDrawnSignature(); if (!res) return;
+  pushUndoSnapshot(true);
   ensureSceneTextsSync();
   const hit = findMatchingActionBySig(res.pattern, res.start_dir);
   const patch = {
@@ -2645,9 +3559,12 @@ function applyDrawnToStep(insertNew) {
 }
 function setStageMode(mode) {
   stageMode = mode;
-  ["play", "draw", "drag", "anchor"].forEach(m => document.getElementById("mode" + m[0].toUpperCase() + m.slice(1)).classList.toggle("active", m === mode));
+  [["play", "modePlay"], ["draw", "modeDraw"], ["drag", "modeDrag"], ["anchor", "modeAnchor"], ["world_2d", "modeWorld2d"]].forEach(([m, bid]) => {
+    document.getElementById(bid)?.classList.toggle("active", m === mode);
+  });
   document.getElementById("drawBanner").style.display = mode === "draw" ? "flex" : "none";
-  if (mode === "draw") { playing = false; updatePlayButton(); updateDrawnBanner(); }
+  if (mode === "draw" || mode === "world_2d") { playing = false; updatePlayButton(); }
+  if (mode === "draw") updateDrawnBanner();
   renderCanvas();
 }
 
@@ -2829,6 +3746,7 @@ document.getElementById("catSearch").addEventListener("input", renderCatalog);
 
 function applyCatalog(id, insertNew) {
   const item = HEX_CATALOG.find(x => x.id === id); if (!item) return;
+  pushUndoSnapshot(true);
   ensureSceneTextsSync();
   if (insertNew || !scene.steps.length) {
     const at = scene.steps.length ? selectedStepIdx + 1 : 0;
@@ -2843,6 +3761,7 @@ function applyCatalog(id, insertNew) {
 }
 
 function addNewStep(type) {
+  pushUndoSnapshot(true);
   ensureSceneTextsSync();
   const s = { type };
   if (type === "execute") { s.action = "hexcasting:get_caster"; s.origin = [-1, 2]; }
@@ -2855,18 +3774,46 @@ function addNewStep(type) {
   selectedStepIdx = at; playTick = 0; setDirty(true); syncAllViews();
 }
 
+function duplicateStep(idx, e) {
+  if (e) e.stopPropagation();
+  if (!scene.steps[idx]) return;
+  pushUndoSnapshot(true);
+  ensureSceneTextsSync();
+  const cloneStep = JSON.parse(JSON.stringify(scene.steps[idx]));
+  const cloneText = JSON.parse(JSON.stringify(sceneTexts.steps[idx] || makeDefaultStepText()));
+  scene.steps.splice(idx + 1, 0, cloneStep);
+  sceneTexts.steps.splice(idx + 1, 0, cloneText);
+  selectedStepIdx = idx + 1;
+  playTick = 0; setDirty(true); syncAllViews();
+  toast(`已复制第 ${idx + 1} 步`);
+}
+
 function moveStep(idx, d, e) {
   e.stopPropagation();
   ensureSceneTextsSync();
   const ni = idx + d;
   if (ni < 0 || ni >= scene.steps.length) return;
+  pushUndoSnapshot(true);
   [scene.steps[idx], scene.steps[ni]] = [scene.steps[ni], scene.steps[idx]];
   [sceneTexts.steps[idx], sceneTexts.steps[ni]] = [sceneTexts.steps[ni], sceneTexts.steps[idx]];
   selectedStepIdx = ni; setDirty(true); syncAllViews();
 }
 
+function reorderStepDrop(fromIdx, toIdx) {
+  if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= scene.steps.length || toIdx >= scene.steps.length) return;
+  pushUndoSnapshot(true);
+  ensureSceneTextsSync();
+  const [st] = scene.steps.splice(fromIdx, 1);
+  const [tx] = sceneTexts.steps.splice(fromIdx, 1);
+  scene.steps.splice(toIdx, 0, st);
+  sceneTexts.steps.splice(toIdx, 0, tx);
+  selectedStepIdx = toIdx;
+  setDirty(true); syncAllViews();
+}
+
 function deleteStep(idx, e) {
   e.stopPropagation();
+  pushUndoSnapshot(true);
   ensureSceneTextsSync();
   scene.steps.splice(idx, 1);
   sceneTexts.steps.splice(idx, 1);
@@ -2886,19 +3833,31 @@ function renderSteps() {
   el.innerHTML = "";
   scene.steps.forEach((st, idx) => {
     const m = getEffectiveStepMeta(idx);
+    const sim = simulateUpTo(idx);
     const row = document.createElement("div");
     row.className = "step-row" + (idx === selectedStepIdx ? " selected" : "");
+    row.draggable = true;
     const coDot = (st.callout && m.calloutText) ? "💬" : (st.callout ? "🗨" : "");
     const chDot = m.hasExplicitChapter ? "📖" : "";
+    const errDot = sim.errored ? `<span title="此步栈推演发生事故" style="color:var(--err);font-weight:bold;">⚠</span>` : "";
     row.innerHTML = `
       <span class="step-badge ${esc(st.type || 'execute')}">${idx + 1} ${esc(st.type || 'exec')}</span>
-      <span class="step-title">${chDot}${coDot} ${esc(m.title)}</span>
+      <span class="step-title">${errDot}${chDot}${coDot} ${esc(m.title)}</span>
       <div class="step-ops">
+        <button title="复制此步" onclick="duplicateStep(${idx},event)">⧉</button>
         <button onclick="moveStep(${idx},-1,event)">▲</button>
         <button onclick="moveStep(${idx},1,event)">▼</button>
         <button class="danger" onclick="deleteStep(${idx},event)">✕</button>
       </div>`;
     row.onclick = () => { selectedStepIdx = idx; playTick = 0; syncAllViews(); };
+    row.ondragstart = ev => { dragStepIdx = idx; ev.dataTransfer.effectAllowed = "move"; };
+    row.ondragover = ev => { ev.preventDefault(); row.style.borderColor = "var(--gold)"; };
+    row.ondragleave = () => { row.style.borderColor = ""; };
+    row.ondrop = ev => {
+      ev.preventDefault(); row.style.borderColor = "";
+      if (dragStepIdx !== -1 && dragStepIdx !== idx) reorderStepDrop(dragStepIdx, idx);
+      dragStepIdx = -1;
+    };
     el.appendChild(row);
   });
 }
@@ -2954,6 +3913,7 @@ function syncInspectorOnly() {
     document.getElementById("fWorldJson").value = JSON.stringify(wd, null, 2);
     updateW2dToolUI();
     drawW2dEditorGrid();
+    renderW2dStructuredEditors();
   }
   if (effStage === "interaction_2d") {
     const inter = st.interaction || st.stage_data || { inputs: [], action_label: "", outputs: [], caption: "" };
@@ -2995,10 +3955,19 @@ function syncInspectorOnly() {
   document.getElementById("fCalloutOn").checked = !!co;
   document.getElementById("calloutFields").style.display = co ? "flex" : "none";
   if (co) {
-    document.getElementById("fCallAnchor").value = co.anchor || "canvas";
+    const rawAnc = String(co.anchor || "canvas");
+    const isEnt = rawAnc === "entity" || rawAnc.startsWith("entity:");
+    document.getElementById("fCallAnchor").value = isEnt ? "entity" : rawAnc;
     document.getElementById("fCallColor").value = co.color || "#64C8FF";
     document.getElementById("fCallIdx").value = co.anchor_index ?? 0;
     document.getElementById("fCallCoord").value = (co.anchor_q !== undefined && co.anchor_r !== undefined) ? `${co.anchor_q},${co.anchor_r}` : "";
+    document.getElementById("fCallEntityId").value = rawAnc.startsWith("entity:") ? rawAnc.split(":", 2)[1] : "";
+    syncCalloutAnchorVisibility(isEnt ? "entity" : rawAnc);
+    const dl = document.getElementById("w2dEntityIdList");
+    if (dl) {
+      const { entities } = accumulateWorld2DUpTo(selectedStepIdx);
+      dl.innerHTML = [...entities.keys()].map(id => `<option value="${esc(id)}"></option>`).join("");
+    }
     document.getElementById("fCallTextZh").value = tx.callout_zh || "";
     document.getElementById("fCallTextEn").value = tx.callout_en || "";
     document.getElementById("fCallKeyHint").textContent = `自动键: hexponder.scene.${activeSceneSlug}.s${selectedStepIdx}.tip`;
@@ -3087,6 +4056,7 @@ function updateSceneText(field, lang, v) {
   setDirty(true); renderStageHudOverlays(); refreshExports();
 }
 function updateStepText(k, v) {
+  pushUndoSnapshot(false);
   ensureSceneTextsSync();
   sceneTexts.steps[selectedStepIdx][k] = v;
   setDirty(true);
@@ -3098,6 +4068,7 @@ function updateStepText(k, v) {
   syncAfterEdit();
 }
 function updateStepTitleMode(mode) {
+  pushUndoSnapshot(true);
   ensureSceneTextsSync();
   sceneTexts.steps[selectedStepIdx].title_mode = mode;
   document.getElementById("fTitleCustomBox").style.display = mode === "custom" ? "flex" : "none";
@@ -3106,6 +4077,7 @@ function updateStepTitleMode(mode) {
 }
 function updateStepStage(v) {
   const st = scene.steps[selectedStepIdx]; if (!st) return;
+  pushUndoSnapshot(true);
   if (!v) delete st.stage;
   else {
     st.stage = v;
@@ -3116,12 +4088,196 @@ function updateStepStage(v) {
 function updateStepJsonObj(field, raw) {
   const st = scene.steps[selectedStepIdx]; if (!st) return;
   try {
-    st[field] = JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    pushUndoSnapshot(false);
+    st[field] = parsed;
     setDirty(true); refreshExports(); renderCanvas();
   } catch (_) {}
 }
+function populateWorldTemplatesSelect() {
+  const sel = document.getElementById("w2dTemplateSelect");
+  if (!sel) return;
+  const tpls = studioData?.world_templates || {};
+  sel.innerHTML = `<option value="">▾ 套用 2D 舞台模板...</option>`;
+  for (const [id, info] of Object.entries(tpls)) {
+    const opt = document.createElement("option");
+    opt.value = id;
+    opt.textContent = `${info.label || id} (${id})`;
+    sel.appendChild(opt);
+  }
+}
+function applySelectedWorldTemplate() {
+  const sel = document.getElementById("w2dTemplateSelect");
+  const tid = sel?.value;
+  if (!tid || !studioData?.world_templates?.[tid]) { toast("请先选择一个 2D 模板"); return; }
+  const st = scene.steps[selectedStepIdx]; if (!st) return;
+  pushUndoSnapshot(true);
+  st.stage = "world_2d";
+  st.world = JSON.parse(JSON.stringify(studioData.world_templates[tid].world));
+  sel.value = "";
+  setDirty(true); syncInspectorOnly(); syncAfterEdit();
+  toast(`已套用模板 ${tid}`);
+}
+function renderW2dStructuredEditors() {
+  const st = scene.steps[selectedStepIdx];
+  const eBox = document.getElementById("w2dEntitiesEditor");
+  const oBox = document.getElementById("w2dOverlaysEditor");
+  if (!st || !eBox || !oBox) return;
+  const wd = st.world || {};
+  const sl = sceneTexts.stage_labels || {};
+
+  // Entities editor
+  const ents = wd.entities || [];
+  eBox.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><span class="muted" style="font-size:11px;">实体小纸人 (${ents.length})</span><button class="mini" onclick="addW2dEntityRow()">+ 实体</button></div>`;
+  ents.forEach((e, idx) => {
+    const lblText = e.label ? (sl[e.label]?.zh || studioData?.zh_cn?.[e.label] || e.label) : "";
+    const row = document.createElement("div");
+    row.className = "card-box";
+    row.style.cssText = "padding:4px;gap:3px;";
+    row.innerHTML = `
+      <div style="display:flex;gap:3px;align-items:center;">
+        <input style="width:68px;" value="${esc(e.id || '')}" placeholder="id" title="实体 ID" oninput="mutateW2dEntity(${idx},'id',this.value)" />
+        <select style="width:74px;" onchange="mutateW2dEntity(${idx},'kind',this.value)">
+          ${["player","allay","arrow","villager","zombie","skeleton","slime","sentinel","wisp","item","tnt"].map(k => `<option value="${k}" ${e.kind===k?"selected":""}>${k}</option>`).join("")}
+        </select>
+        <select style="width:60px;" onchange="mutateW2dEntity(${idx},'pose',this.value)">
+          ${["idle","cast","hurt"].map(p => `<option value="${p}" ${(e.pose||"idle")===p?"selected":""}>${p}</option>`).join("")}
+        </select>
+        <select style="width:54px;" onchange="mutateW2dEntity(${idx},'facing',this.value)">
+          <option value="right" ${e.facing!=="left"?"selected":""}>右</option>
+          <option value="left" ${e.facing==="left"?"selected":""}>左</option>
+        </select>
+        <button class="danger mini" style="margin-left:auto;" onclick="removeW2dEntity(${idx})">✕</button>
+      </div>
+      <div style="display:flex;gap:3px;align-items:center;">
+        <input style="width:78px;" value="${esc((e.pos||[]).join(','))}" placeholder="pos x,y" title="位置 x,y" oninput="mutateW2dEntityVec(${idx},'pos',this.value)" />
+        <input style="width:78px;" value="${esc((e.from||[]).join(','))}" placeholder="from x,y" title="移动起点(可选)" oninput="mutateW2dEntityVec(${idx},'from',this.value)" />
+        <input style="flex:1;min-width:0;" value="${esc(lblText)}" placeholder="名称标签" oninput="mutateW2dEntityLabel(${idx},this.value)" />
+      </div>
+      <div style="display:flex;gap:3px;align-items:center;">
+        <input style="flex:1;min-width:0;" value="${esc(e.hand_item||'')}" placeholder="手持物品 ID" oninput="mutateW2dEntity(${idx},'hand_item',this.value)" />
+        <button class="mini" onclick="openIconPicker(id => mutateW2dEntity(${idx},'hand_item',id,true))">选</button>
+        <input style="width:64px;" value="${esc(e.highlight||'')}" placeholder="#高亮" oninput="mutateW2dEntity(${idx},'highlight',this.value)" />
+      </div>`;
+    eBox.appendChild(row);
+  });
+
+  // Rays / Effects / Areas compact editor
+  const rays = wd.rays || [], fxs = wd.effects || [], areas = wd.areas || [];
+  oBox.innerHTML = `<div class="muted" style="font-size:11px;">矢量叠加：射线(${rays.length}) · 特效(${fxs.length}) · 范围(${areas.length})</div>`;
+  rays.forEach((r, idx) => {
+    const d = document.createElement("div");
+    d.style.cssText = "display:flex;gap:3px;align-items:center;font-size:11px;";
+    d.innerHTML = `<span>射线</span><input style="width:70px;" value="${esc((r.from||[]).join(','))}" title="from" oninput="mutateW2dArrVec('rays',${idx},'from',this.value)" />→<input style="width:70px;" value="${esc((r.to||[]).join(','))}" title="to" oninput="mutateW2dArrVec('rays',${idx},'to',this.value)" /><input style="width:56px;" value="${esc((r.hit_normal||[]).join(','))}" placeholder="法向" title="hit_normal" oninput="mutateW2dArrVec('rays',${idx},'hit_normal',this.value)" /><button class="danger mini" style="margin-left:auto;" onclick="removeW2dArr('rays',${idx})">✕</button>`;
+    oBox.appendChild(d);
+  });
+  fxs.forEach((fx, idx) => {
+    const d = document.createElement("div");
+    d.style.cssText = "display:flex;gap:3px;align-items:center;font-size:11px;";
+    d.innerHTML = `<span>特效</span><select style="width:74px;" onchange="mutateW2dArrField('effects',${idx},'kind',this.value)">${["light","explosion","break"].map(k=>`<option value="${k}" ${fx.kind===k?"selected":""}>${k}</option>`).join("")}</select><input style="width:70px;" value="${esc((fx.pos||[]).join(','))}" oninput="mutateW2dArrVec('effects',${idx},'pos',this.value)" /><input style="width:44px;" type="number" step="0.1" value="${fx.radius ?? 1.5}" oninput="mutateW2dArrNum('effects',${idx},'radius',this.value)" /><button class="danger mini" style="margin-left:auto;" onclick="removeW2dArr('effects',${idx})">✕</button>`;
+    oBox.appendChild(d);
+  });
+  areas.forEach((ar, idx) => {
+    const albl = ar.label ? (sl[ar.label]?.zh || studioData?.zh_cn?.[ar.label] || ar.label) : "";
+    const d = document.createElement("div");
+    d.style.cssText = "display:flex;gap:3px;align-items:center;font-size:11px;";
+    d.innerHTML = `<span>范围</span><input style="width:70px;" value="${esc((ar.center||[]).join(','))}" placeholder="center" oninput="mutateW2dArrVec('areas',${idx},'center',this.value)" /><input style="width:44px;" type="number" step="0.1" value="${ar.radius ?? 2}" oninput="mutateW2dArrNum('areas',${idx},'radius',this.value)" /><input style="flex:1;min-width:0;" value="${esc(albl)}" placeholder="范围标签" oninput="mutateW2dAreaLabel(${idx},this.value)" /><button class="danger mini" style="margin-left:auto;" onclick="removeW2dArr('areas',${idx})">✕</button>`;
+    oBox.appendChild(d);
+  });
+}
+function addW2dEntityRow() {
+  const st = scene.steps[selectedStepIdx]; if (!st) return;
+  pushUndoSnapshot(true);
+  st.world = st.world || {}; st.world.entities = st.world.entities || [];
+  st.world.entities.push({ id: `ent_${st.world.entities.length + 1}`, kind: "zombie", pos: [4.5, 1], facing: "left", pose: "idle" });
+  setDirty(true); syncInspectorOnly(); syncAfterEdit();
+}
+function removeW2dEntity(idx) {
+  const st = scene.steps[selectedStepIdx]; if (!st?.world?.entities) return;
+  pushUndoSnapshot(true);
+  st.world.entities.splice(idx, 1);
+  setDirty(true); syncInspectorOnly(); syncAfterEdit();
+}
+function mutateW2dEntity(idx, k, v, reSync = false) {
+  const st = scene.steps[selectedStepIdx]; const ent = st?.world?.entities?.[idx]; if (!ent) return;
+  pushUndoSnapshot(false);
+  if (v === "" && k !== "hand_item") delete ent[k]; else ent[k] = v;
+  setDirty(true);
+  document.getElementById("fWorldJson").value = JSON.stringify(st.world, null, 2);
+  if (reSync) syncInspectorOnly();
+  syncAfterEdit();
+}
+function mutateW2dEntityVec(idx, k, raw) {
+  const st = scene.steps[selectedStepIdx]; const ent = st?.world?.entities?.[idx]; if (!ent) return;
+  const pts = raw.split(",").map(s => Number(s.trim())).filter(n => !Number.isNaN(n));
+  pushUndoSnapshot(false);
+  if (pts.length >= 2) ent[k] = [pts[0], pts[1]]; else if (k === "from") delete ent.from;
+  setDirty(true);
+  document.getElementById("fWorldJson").value = JSON.stringify(st.world, null, 2);
+  syncAfterEdit();
+}
+function mutateW2dEntityLabel(idx, v) {
+  const st = scene.steps[selectedStepIdx]; const ent = st?.world?.entities?.[idx]; if (!ent) return;
+  pushUndoSnapshot(false);
+  sceneTexts.stage_labels = sceneTexts.stage_labels || {};
+  if (!v.trim()) { delete ent.label; }
+  else if (ent.label && String(ent.label).startsWith("hexponder.scene.")) {
+    sceneTexts.stage_labels[ent.label] = { zh: v, en: sceneTexts.stage_labels[ent.label]?.en || "" };
+  } else {
+    ent.label = v;
+  }
+  setDirty(true);
+  document.getElementById("fWorldJson").value = JSON.stringify(st.world, null, 2);
+  syncAfterEdit();
+}
+function mutateW2dAreaLabel(idx, v) {
+  const st = scene.steps[selectedStepIdx]; const ar = st?.world?.areas?.[idx]; if (!ar) return;
+  pushUndoSnapshot(false);
+  sceneTexts.stage_labels = sceneTexts.stage_labels || {};
+  if (!v.trim()) { delete ar.label; }
+  else if (ar.label && String(ar.label).startsWith("hexponder.scene.")) {
+    sceneTexts.stage_labels[ar.label] = { zh: v, en: sceneTexts.stage_labels[ar.label]?.en || "" };
+  } else {
+    ar.label = v;
+  }
+  setDirty(true);
+  document.getElementById("fWorldJson").value = JSON.stringify(st.world, null, 2);
+  syncAfterEdit();
+}
+function removeW2dArr(arrKey, idx) {
+  const st = scene.steps[selectedStepIdx]; if (!st?.world?.[arrKey]) return;
+  pushUndoSnapshot(true);
+  st.world[arrKey].splice(idx, 1);
+  setDirty(true); syncInspectorOnly(); syncAfterEdit();
+}
+function mutateW2dArrField(arrKey, idx, k, v) {
+  const st = scene.steps[selectedStepIdx]; const obj = st?.world?.[arrKey]?.[idx]; if (!obj) return;
+  pushUndoSnapshot(false);
+  obj[k] = v;
+  setDirty(true);
+  document.getElementById("fWorldJson").value = JSON.stringify(st.world, null, 2);
+  syncAfterEdit();
+}
+function mutateW2dArrNum(arrKey, idx, k, v) {
+  const st = scene.steps[selectedStepIdx]; const obj = st?.world?.[arrKey]?.[idx]; if (!obj) return;
+  pushUndoSnapshot(false);
+  obj[k] = Number(v) || 0;
+  setDirty(true);
+  document.getElementById("fWorldJson").value = JSON.stringify(st.world, null, 2);
+  syncAfterEdit();
+}
+function mutateW2dArrVec(arrKey, idx, k, raw) {
+  const st = scene.steps[selectedStepIdx]; const obj = st?.world?.[arrKey]?.[idx]; if (!obj) return;
+  const pts = raw.split(",").map(s => Number(s.trim())).filter(n => !Number.isNaN(n));
+  pushUndoSnapshot(false);
+  if (pts.length >= 2) obj[k] = [pts[0], pts[1]]; else if (k === "hit_normal") delete obj.hit_normal;
+  setDirty(true);
+  document.getElementById("fWorldJson").value = JSON.stringify(st.world, null, 2);
+  syncAfterEdit();
+}
 function appendWorldBlock(blockId) {
   const st = scene.steps[selectedStepIdx]; if (!st) return;
+  pushUndoSnapshot(true);
   st.world = st.world || { blocks: [] };
   st.world.blocks = st.world.blocks || [];
   st.world.blocks.push({ pos: [st.world.blocks.length, 0], layer: Number(document.getElementById("w2dLayer")?.value || 0), block: blockId, animate: "drop" });
@@ -3129,6 +4285,7 @@ function appendWorldBlock(blockId) {
 }
 function toggleW2dShowStack(checked) {
   const st = scene.steps[selectedStepIdx]; if (!st) return;
+  pushUndoSnapshot(true);
   st.world = st.world || {};
   st.world.show_stack = !!checked;
   setDirty(true); syncInspectorOnly(); syncAfterEdit();
@@ -3137,8 +4294,12 @@ function updateW2dToolUI() {
   const t = document.getElementById("w2dTool")?.value || "block";
   const bRow = document.getElementById("w2dBlockRow");
   const eRow = document.getElementById("w2dEntityRow");
+  const fxRow = document.getElementById("w2dEffectRow");
+  const aRow = document.getElementById("w2dAreaRow");
   if (bRow) bRow.style.display = t === "block" ? "grid" : "none";
   if (eRow) eRow.style.display = t === "entity" ? "grid" : "none";
+  if (fxRow) fxRow.style.display = t === "effect" ? "grid" : "none";
+  if (aRow) aRow.style.display = t === "area" ? "grid" : "none";
 }
 function drawW2dEditorGrid() {
   const gc = document.getElementById("w2dGridCanvas");
@@ -3232,26 +4393,31 @@ function updateInterField(k, v) {
 
 function updateStepField(k, v, allowEmpty) {
   const st = scene.steps[selectedStepIdx]; if (!st) return;
+  pushUndoSnapshot(false);
   if (v === "" && !allowEmpty) delete st[k]; else st[k] = v;
   setDirty(true); syncAfterEdit();
 }
 function updateStepNum(k, v) {
   const st = scene.steps[selectedStepIdx]; if (!st) return;
+  pushUndoSnapshot(false);
   if (v === "") delete st[k]; else st[k] = Number(v);
   setDirty(true); syncAfterEdit();
 }
 function updateStepOrigin() {
   const st = scene.steps[selectedStepIdx]; if (!st) return;
+  pushUndoSnapshot(false);
   st.origin = [Number(document.getElementById("fOrigQ").value) || 0, Number(document.getElementById("fOrigR").value) || 0];
   setDirty(true); syncAfterEdit();
 }
 function updateStepClearBefore(v) {
   const st = scene.steps[selectedStepIdx]; if (!st) return;
+  pushUndoSnapshot(true);
   if (v === "inherit") delete st.clear_before; else st.clear_before = v === "true";
   setDirty(true); syncAfterEdit();
 }
 function updateStepPeek(v) {
   const st = scene.steps[selectedStepIdx]; if (!st) return;
+  pushUndoSnapshot(false);
   delete st.index; delete st.indices;
   const parts = v.split(",").map(s => s.trim()).filter(Boolean).map(Number).filter(n => !Number.isNaN(n));
   if (parts.length === 1) st.index = parts[0]; else if (parts.length > 1) st.indices = parts;
@@ -3259,27 +4425,59 @@ function updateStepPeek(v) {
 }
 function toggleCallout(on) {
   const st = scene.steps[selectedStepIdx]; if (!st) return;
+  pushUndoSnapshot(true);
   if (on && !st.callout) st.callout = { anchor: "canvas", color: "#64C8FF", text: "" };
   else if (!on) delete st.callout;
   setDirty(true); syncAllViews();
 }
+function syncCalloutAnchorVisibility(mode) {
+  const idxW = document.getElementById("fCallIdxWrap");
+  const coordW = document.getElementById("fCallCoordWrap");
+  const entRow = document.getElementById("fCallEntityRow");
+  if (idxW) idxW.style.display = mode === "stack" ? "grid" : "none";
+  if (coordW) coordW.style.display = (mode === "coord" || mode === "block") ? "grid" : "none";
+  if (entRow) entRow.style.display = mode === "entity" ? "grid" : "none";
+}
+function updateCalloutAnchorMode(mode) {
+  const st = scene.steps[selectedStepIdx]; if (!st?.callout) return;
+  pushUndoSnapshot(true);
+  if (mode === "entity") {
+    const eid = document.getElementById("fCallEntityId")?.value.trim();
+    st.callout.anchor = eid ? `entity:${eid}` : "entity";
+  } else {
+    st.callout.anchor = mode;
+  }
+  syncCalloutAnchorVisibility(mode);
+  setDirty(true); syncAfterEdit();
+}
+function updateCalloutEntityId(eid) {
+  const st = scene.steps[selectedStepIdx]; if (!st?.callout) return;
+  pushUndoSnapshot(false);
+  const clean = eid.trim();
+  st.callout.anchor = clean ? `entity:${clean}` : "entity";
+  setDirty(true); syncAfterEdit();
+}
 function updateCallout(k, v) {
   const st = scene.steps[selectedStepIdx]; if (!st?.callout) return;
+  pushUndoSnapshot(false);
   if (v === "" && k !== "text") delete st.callout[k]; else st.callout[k] = v;
   setDirty(true); syncAfterEdit();
 }
 function updateCalloutNum(k, v) {
   const st = scene.steps[selectedStepIdx]; if (!st?.callout) return;
+  pushUndoSnapshot(false);
   if (v === "") delete st.callout[k]; else st.callout[k] = Number(v);
   setDirty(true); syncAfterEdit();
 }
 function updateCalloutBool(k, v) {
   const st = scene.steps[selectedStepIdx]; if (!st?.callout) return;
+  pushUndoSnapshot(true);
   if (!v) delete st.callout[k]; else st.callout[k] = true;
   setDirty(true); syncAfterEdit();
 }
 function updateCalloutCoord(v) {
   const st = scene.steps[selectedStepIdx]; if (!st?.callout) return;
+  pushUndoSnapshot(false);
   const parts = v.split(",").map(s => Number(s.trim()));
   if (parts.length >= 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
     st.callout.anchor_q = parts[0]; st.callout.anchor_r = parts[1];
@@ -3288,7 +4486,8 @@ function updateCalloutCoord(v) {
 }
 function updateCalloutIotas(v) {
   const st = scene.steps[selectedStepIdx]; if (!st?.callout) return;
-  const arr = v.split(",").map(s => s.trim()).filter(Boolean);
+  pushUndoSnapshot(false);
+  const arr = splitTopLevel(v);
   if (arr.length) st.callout.inline_iotas = arr; else delete st.callout.inline_iotas;
   setDirty(true); syncAfterEdit();
 }
@@ -3326,7 +4525,8 @@ function updateCardText(i, k, v) {
   setDirty(true); refreshExports();
 }
 function updateCardIotas(i, v) {
-  const arr = v.split(",").map(s => s.trim()).filter(Boolean);
+  pushUndoSnapshot(false);
+  const arr = splitTopLevel(v);
   if (arr.length) scene.knowledge_cards[i].inline_iotas = arr; else delete scene.knowledge_cards[i].inline_iotas;
   setDirty(true); refreshExports();
 }
@@ -3474,6 +4674,14 @@ function esc(s) {
 window.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
     if (studioConnected) { e.preventDefault(); saveCurrentSceneToStudio(); }
+    return;
+  }
+  const tag = (document.activeElement?.tagName || "").toUpperCase();
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z") {
+    e.preventDefault(); undoEdit();
+  } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))) {
+    e.preventDefault(); redoEdit();
   }
 });
 

@@ -1,0 +1,281 @@
+{
+  "id": "abadoned_greatwork:riddle_vector_thinking",
+  "title": "hexponder.scene.riddle_vector_thinking.title",
+  "subtitle": "hexponder.scene.riddle_vector_thinking.subtitle",
+  "category": "greatwork",
+  "sort_order": 1,
+  "icon": "minecraft:compass",
+  "cursor_item": "hexcasting:staff/oak",
+  "requires_mod": "",
+  "hex_size": 22,
+  "interval": 54,
+  "stroke_ticks": 16,
+  "clear_before": false,
+  "start_dir": "NORTH_EAST",
+  "default_stage": "world_2d",
+  "triggers": {
+    "items": [
+      "abadoned_greatwork:item_truth_crystal_0",
+      "minecraft:compass"
+    ],
+    "actions": [
+      "hexcasting:add",
+      "hexcasting:div",
+      "hexcasting:sub",
+      "hexcasting:abs",
+      "hexcasting:number",
+      "hexcasting:mask"
+    ]
+  },
+  "knowledge_cards": [
+    {
+      "title": "hexponder.scene.riddle_vector_thinking.k0.title",
+      "body": "hexponder.scene.riddle_vector_thinking.k0.body",
+      "inline_iotas": [
+        "pattern:hexcasting:sub",
+        "pattern:hexcasting:abs"
+      ]
+    },
+    {
+      "title": "hexponder.scene.riddle_vector_thinking.k1.title",
+      "body": "hexponder.scene.riddle_vector_thinking.k1.body",
+      "inline_iotas": [
+        "pattern:hexcasting:add",
+        "pattern{SOUTH_EAST,aqaaww}",
+        "pattern:hexcasting:div"
+      ]
+    },
+    {
+      "title": "hexponder.scene.riddle_vector_thinking.k2.title",
+      "body": "hexponder.scene.riddle_vector_thinking.k2.body",
+      "inline_iotas": [
+        "pattern:hexcasting:mul",
+        "pattern:hexcasting:div"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "type": "note",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.riddle_vector_thinking.ch0",
+      "title": "hexponder.scene.riddle_vector_thinking.s0.title",
+      "hold_ticks": 56,
+      "world": {
+        "show_stack": true,
+        "blocks": [
+          {"pos": [-1, 0], "layer": 0, "block": "minecraft:deepslate_tiles"},
+          {"pos": [0, 0], "layer": 0, "block": "minecraft:deepslate_tiles"},
+          {"pos": [1, 0], "layer": 0, "block": "minecraft:deepslate_tiles"},
+          {"pos": [2, 0], "layer": 0, "block": "minecraft:deepslate_tiles"},
+          {"pos": [3, 0], "layer": 0, "block": "minecraft:deepslate_tiles"},
+          {"pos": [4, 0], "layer": 0, "block": "minecraft:deepslate_tiles"},
+          {"pos": [5, 0], "layer": 0, "block": "minecraft:deepslate_tiles"},
+          {"pos": [6, 0], "layer": 0, "block": "minecraft:deepslate_tiles"},
+          {"pos": [1, 1], "layer": 0, "block": "minecraft:amethyst_block"},
+          {"pos": [5, 3], "layer": 0, "block": "minecraft:budding_amethyst"}
+        ],
+        "rays": [
+          {
+            "from": [1.5, 1.5],
+            "to": [5.5, 3.5],
+            "color": "#64C8FF",
+            "style": "dashed",
+            "animate": true
+          }
+        ],
+        "caption": "hexponder.scene.riddle_vector_thinking.w_cap0"
+      },
+      "callout": {
+        "anchor": "block",
+        "anchor_q": 3,
+        "anchor_r": 2,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.riddle_vector_thinking.s0.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.riddle_vector_thinking.ch0",
+      "title": "hexponder.scene.riddle_vector_thinking.s1.title",
+      "push": "vec:{1, 1, 0}",
+      "world": {
+        "highlights": [
+          {"pos": [1, 1], "color": "#64C8FF"}
+        ]
+      },
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.riddle_vector_thinking.s1.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.riddle_vector_thinking.ch0",
+      "title": "hexponder.scene.riddle_vector_thinking.s2.title",
+      "push": "vec:{5, 3, 0}",
+      "world": {
+        "highlights": [
+          {"pos": [5, 3], "color": "#7385DE"}
+        ]
+      },
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#7385DE",
+        "text": "hexponder.scene.riddle_vector_thinking.s2.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.riddle_vector_thinking.ch0",
+      "title": "",
+      "action": "hexcasting:add",
+      "world": {
+        "rays": [
+          {
+            "from": [1.5, 1.5],
+            "to": [6.5, 4.5],
+            "color": "#B886FF",
+            "style": "arrow",
+            "animate": true
+          }
+        ]
+      },
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#B886FF",
+        "text": "hexponder.scene.riddle_vector_thinking.s3.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.riddle_vector_thinking.ch0",
+      "title": "hexcasting.action.book.hexcasting:number",
+      "pattern": "aqaaww",
+      "start_dir": "SOUTH_EAST",
+      "world": {},
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FFD93D",
+        "text": "hexponder.scene.riddle_vector_thinking.s4.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "world_2d",
+      "chapter": "hexponder.scene.riddle_vector_thinking.ch0",
+      "title": "",
+      "action": "hexcasting:div",
+      "world": {
+        "highlights": [
+          {"pos": [3, 2], "color": "#5CC47E"}
+        ],
+        "effects": [
+          {"kind": "light", "pos": [3.5, 2.5], "color": "#5CC47E"}
+        ],
+        "caption": "hexponder.scene.riddle_vector_thinking.w_cap1"
+      },
+      "callout": {
+        "anchor": "block",
+        "anchor_q": 3,
+        "anchor_r": 2,
+        "color": "#5CC47E",
+        "text": "hexponder.scene.riddle_vector_thinking.s5.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "hex_grid",
+      "clear_before": true,
+      "chapter": "hexponder.scene.riddle_vector_thinking.ch1",
+      "title": "hexcasting.action.book.hexcasting:mask",
+      "pattern": "a",
+      "start_dir": "SOUTH_EAST",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FF6B6B",
+        "text": "hexponder.scene.riddle_vector_thinking.s6.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "stage": "hex_grid",
+      "clear_before": true,
+      "chapter": "hexponder.scene.riddle_vector_thinking.ch1",
+      "title": "hexponder.scene.riddle_vector_thinking.s7.title",
+      "push": "vec:{1, 2, 0}",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.riddle_vector_thinking.s7.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "stage": "hex_grid",
+      "clear_before": true,
+      "chapter": "hexponder.scene.riddle_vector_thinking.ch1",
+      "title": "hexponder.scene.riddle_vector_thinking.s8.title",
+      "push": "vec:{4, 6, 0}",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#7385DE",
+        "text": "hexponder.scene.riddle_vector_thinking.s8.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "hex_grid",
+      "clear_before": true,
+      "chapter": "hexponder.scene.riddle_vector_thinking.ch1",
+      "title": "",
+      "action": "hexcasting:sub",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#B886FF",
+        "text": "hexponder.scene.riddle_vector_thinking.s9.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "hex_grid",
+      "clear_before": true,
+      "chapter": "hexponder.scene.riddle_vector_thinking.ch1",
+      "title": "",
+      "action": "hexcasting:abs",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#5CC47E",
+        "text": "hexponder.scene.riddle_vector_thinking.s10.tip",
+        "pause": false
+      }
+    }
+  ]
+}

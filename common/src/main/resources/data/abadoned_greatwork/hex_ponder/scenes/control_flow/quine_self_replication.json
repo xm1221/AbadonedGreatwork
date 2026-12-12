@@ -1,0 +1,156 @@
+{
+  "id": "abadoned_greatwork:quine_self_replication",
+  "title": "hexponder.scene.quine_self_replication.title",
+  "subtitle": "hexponder.scene.quine_self_replication.subtitle",
+  "category": "control_flow",
+  "sort_order": 5,
+  "icon": "hexcasting:spellbook",
+  "cursor_item": "hexcasting:staff/oak",
+  "requires_mod": "",
+  "hex_size": 22,
+  "interval": 54,
+  "stroke_ticks": 16,
+  "clear_before": true,
+  "start_dir": "NORTH_EAST",
+  "escaped_color": "#E8C547",
+  "triggers": {
+    "items": [
+      "hexcasting:spellbook",
+      "hexcasting:focus"
+    ],
+    "actions": [
+      "hexcasting:splat",
+      "hexcasting:over",
+      "hexcasting:replace",
+      "hexcasting:eval"
+    ]
+  },
+  "knowledge_cards": [
+    {
+      "title": "hexponder.scene.quine_self_replication.k0.title",
+      "body": "hexponder.scene.quine_self_replication.k0.body",
+      "inline_iotas": [
+        "iota:real_quine.json",
+        "iota:q_part.json"
+      ]
+    },
+    {
+      "title": "hexponder.scene.quine_self_replication.k1.title",
+      "body": "hexponder.scene.quine_self_replication.k1.body",
+      "inline_iotas": [
+        "iota:quine.json"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "type": "push",
+      "chapter": "hexponder.scene.quine_self_replication.ch0",
+      "title": "hexponder.scene.quine_self_replication.s0.title",
+      "push": "iota:[iota:[pattern:hexcasting:open_paren,pattern{EAST,},pattern:hexcasting:close_paren,pattern:hexcasting:splat,pattern{SOUTH_EAST,aqaaw},pattern:hexcasting:over,pattern:hexcasting:replace]]",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#E8C547",
+        "text": "hexponder.scene.quine_self_replication.s0.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.quine_self_replication.ch0",
+      "title": "",
+      "action": "hexcasting:splat",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.quine_self_replication.s1.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.quine_self_replication.ch0",
+      "title": "hexcasting.action.book.hexcasting:number",
+      "pattern": "aqaaw",
+      "start_dir": "SOUTH_EAST",
+      "origin": [
+        -1,
+        1
+      ],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#7385DE",
+        "text": "hexponder.scene.quine_self_replication.s2.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.quine_self_replication.ch0",
+      "title": "",
+      "action": "hexcasting:over",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.quine_self_replication.s3.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.quine_self_replication.ch0",
+      "action": "hexcasting:replace",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FECBE6",
+        "text": "hexponder.scene.quine_self_replication.s4.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.quine_self_replication.ch1",
+      "action": "hexcasting:duplicate",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.quine_self_replication.s5.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.quine_self_replication.ch1",
+      "action": "hexcasting:eval",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#E8C547",
+        "text": "hexponder.scene.quine_self_replication.s6.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.quine_self_replication.ch1",
+      "action": "hexcasting:equals",
+      "origin": [
+        0,
+        0
+      ],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#5AE68E",
+        "text": "hexponder.scene.quine_self_replication.s7.tip",
+        "pause": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "id": "abadoned_greatwork:stack_hygiene_and_limits",
+  "title": "hexponder.scene.stack_hygiene_and_limits.title",
+  "subtitle": "hexponder.scene.stack_hygiene_and_limits.subtitle",
+  "category": "basics",
+  "sort_order": 3,
+  "icon": "hexcasting:abacus",
+  "cursor_item": "hexcasting:staff/oak",
+  "requires_mod": "",
+  "hex_size": 22,
+  "interval": 52,
+  "stroke_ticks": 15,
+  "clear_before": true,
+  "start_dir": "NORTH_EAST",
+  "triggers": {
+    "items": [
+      "hexcasting:abacus",
+      "hexcasting:staff/oak"
+    ],
+    "actions": [
+      "hexcasting:duplicate",
+      "hexcasting:swap",
+      "hexcasting:rotate",
+      "hexcasting:over",
+      "hexcasting:mask",
+      "hexcasting:write/local",
+      "hexcasting:read/local",
+      "hexcasting:thanatos"
+    ]
+  },
+  "knowledge_cards": [
+    {
+      "title": "hexponder.scene.stack_hygiene_and_limits.k0.title",
+      "body": "hexponder.scene.stack_hygiene_and_limits.k0.body",
+      "inline_iotas": [
+        "pattern:hexcasting:duplicate",
+        "pattern:hexcasting:swap",
+        "pattern:hexcasting:rotate",
+        "pattern:hexcasting:over",
+        "pattern{SOUTH_EAST,ada}"
+      ]
+    },
+    {
+      "title": "hexponder.scene.stack_hygiene_and_limits.k1.title",
+      "body": "hexponder.scene.stack_hygiene_and_limits.k1.body"
+    },
+    {
+      "title": "hexponder.scene.stack_hygiene_and_limits.k2.title",
+      "body": "hexponder.scene.stack_hygiene_and_limits.k2.body",
+      "inline_iotas": [
+        "pattern:hexcasting:write/local",
+        "pattern:hexcasting:read/local",
+        "pattern:hexcasting:thanatos"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "type": "push",
+      "chapter": "hexponder.scene.stack_hygiene_and_limits.ch0",
+      "title": "hexponder.scene.stack_hygiene_and_limits.s0.title",
+      "push": "double:1",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.stack_hygiene_and_limits.s0.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.stack_hygiene_and_limits.ch0",
+      "title": "",
+      "action": "hexcasting:duplicate",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.stack_hygiene_and_limits.s1.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "chapter": "hexponder.scene.stack_hygiene_and_limits.ch0",
+      "title": "hexponder.scene.stack_hygiene_and_limits.s2.title",
+      "push": "double:2",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#7385DE",
+        "text": "hexponder.scene.stack_hygiene_and_limits.s2.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.stack_hygiene_and_limits.ch0",
+      "title": "",
+      "action": "hexcasting:add",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#7385DE",
+        "text": "hexponder.scene.stack_hygiene_and_limits.s3.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.stack_hygiene_and_limits.ch0",
+      "title": "",
+      "action": "hexcasting:swap",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FFD93D",
+        "text": "hexponder.scene.stack_hygiene_and_limits.s4.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.stack_hygiene_and_limits.ch0",
+      "title": "",
+      "action": "hexcasting:over",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#B886FF",
+        "text": "hexponder.scene.stack_hygiene_and_limits.s5.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "chapter": "hexponder.scene.stack_hygiene_and_limits.ch0",
+      "title": "hexponder.scene.stack_hygiene_and_limits.s6.title",
+      "push": "double:5",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.stack_hygiene_and_limits.s6.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.stack_hygiene_and_limits.ch0",
+      "title": "",
+      "action": "hexcasting:rotate",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FECBE6",
+        "text": "hexponder.scene.stack_hygiene_and_limits.s7.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.stack_hygiene_and_limits.ch0",
+      "title": "hexcasting.action.book.hexcasting:mask",
+      "pattern": "ada",
+      "start_dir": "SOUTH_EAST",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FF6B6B",
+        "text": "hexponder.scene.stack_hygiene_and_limits.s8.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.stack_hygiene_and_limits.ch1",
+      "title": "",
+      "action": "hexcasting:write/local",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "hud",
+        "color": "#B886FF",
+        "text": "hexponder.scene.stack_hygiene_and_limits.s9.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "chapter": "hexponder.scene.stack_hygiene_and_limits.ch1",
+      "title": "hexponder.scene.stack_hygiene_and_limits.s10.title",
+      "push": "double:4",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.stack_hygiene_and_limits.s10.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.stack_hygiene_and_limits.ch1",
+      "title": "",
+      "action": "hexcasting:mul",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#7385DE",
+        "text": "hexponder.scene.stack_hygiene_and_limits.s11.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.stack_hygiene_and_limits.ch1",
+      "title": "",
+      "action": "hexcasting:read/local",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#B886FF",
+        "text": "hexponder.scene.stack_hygiene_and_limits.s12.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.stack_hygiene_and_limits.ch2",
+      "title": "",
+      "action": "hexcasting:thanatos",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FFD93D",
+        "text": "hexponder.scene.stack_hygiene_and_limits.s13.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "chapter": "hexponder.scene.stack_hygiene_and_limits.ch2",
+      "title": "hexcasting.action.book.hexcasting:mask",
+      "pattern": "adada",
+      "start_dir": "SOUTH_EAST",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#5CC47E",
+        "text": "hexponder.scene.stack_hygiene_and_limits.s14.tip",
+        "pause": false
+      }
+    }
+  ]
+}

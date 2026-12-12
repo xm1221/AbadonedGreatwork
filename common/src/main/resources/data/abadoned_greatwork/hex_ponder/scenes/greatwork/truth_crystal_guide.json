@@ -1,0 +1,241 @@
+{
+  "id": "abadoned_greatwork:truth_crystal_guide",
+  "title": "hexponder.scene.truth_crystal_guide.title",
+  "subtitle": "hexponder.scene.truth_crystal_guide.subtitle",
+  "category": "greatwork",
+  "sort_order": 0,
+  "icon": "abadoned_greatwork:item_truth_crystal_0",
+  "cursor_item": "hexcasting:staff/oak",
+  "requires_mod": "",
+  "hex_size": 22,
+  "interval": 56,
+  "stroke_ticks": 16,
+  "clear_before": true,
+  "start_dir": "NORTH_EAST",
+  "default_stage": "interaction_2d",
+  "triggers": {
+    "items": [
+      "abadoned_greatwork:item_truth_crystal_0",
+      "abadoned_greatwork:item_truth_crystal_1",
+      "abadoned_greatwork:item_truth_crystal_2",
+      "abadoned_greatwork:truth_crystal",
+      "hexcasting:focus"
+    ],
+    "actions": [
+      "abadoned_greatwork:check",
+      "hexcasting:open_paren",
+      "hexcasting:add",
+      "hexcasting:close_paren",
+      "hexcasting:write"
+    ]
+  },
+  "knowledge_cards": [
+    {
+      "title": "hexponder.scene.truth_crystal_guide.k0.title",
+      "body": "hexponder.scene.truth_crystal_guide.k0.body"
+    },
+    {
+      "title": "hexponder.scene.truth_crystal_guide.k1.title",
+      "body": "hexponder.scene.truth_crystal_guide.k1.body"
+    },
+    {
+      "title": "hexponder.scene.truth_crystal_guide.k2.title",
+      "body": "hexponder.scene.truth_crystal_guide.k2.body",
+      "inline_iotas": [
+        "pattern:abadoned_greatwork:check",
+        "pattern:hexcasting:write"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "type": "note",
+      "stage": "interaction_2d",
+      "chapter": "hexponder.scene.truth_crystal_guide.ch0",
+      "title": "hexponder.scene.truth_crystal_guide.s0.title",
+      "hold_ticks": 60,
+      "interaction": {
+        "inputs": [
+          {
+            "item": "abadoned_greatwork:item_truth_crystal_0",
+            "count": 1,
+            "label": "hexponder.scene.truth_crystal_guide.i0.crystal"
+          },
+          {
+            "item": "hexcasting:staff/oak",
+            "count": 1,
+            "label": "hexponder.scene.truth_crystal_guide.i0.staff"
+          }
+        ],
+        "outputs": [
+          {
+            "item": "hexcasting:scroll",
+            "count": 1,
+            "label": "hexponder.scene.truth_crystal_guide.o0.riddle"
+          }
+        ],
+        "action_label": "hexponder.scene.truth_crystal_guide.a0",
+        "caption": "hexponder.scene.truth_crystal_guide.c0"
+      },
+      "callout": {
+        "anchor": "canvas",
+        "color": "#64C8FF",
+        "text": "hexponder.scene.truth_crystal_guide.s0.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "peek",
+      "stage": "hex_grid",
+      "chapter": "hexponder.scene.truth_crystal_guide.ch0",
+      "title": "",
+      "action": "abadoned_greatwork:check",
+      "origin": [-1, 1],
+      "cursor_item": "abadoned_greatwork:item_truth_crystal_0",
+      "callout": {
+        "anchor": "canvas",
+        "color": "#64C8FF",
+        "text": "hexponder.scene.truth_crystal_guide.s1.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "hex_grid",
+      "chapter": "hexponder.scene.truth_crystal_guide.ch0",
+      "title": "",
+      "action": "hexcasting:open_paren",
+      "origin": [-1, 1],
+      "cursor_item": "hexcasting:staff/oak",
+      "callout": {
+        "anchor": "hud",
+        "color": "#DDCC73",
+        "text": "hexponder.scene.truth_crystal_guide.s2.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "hex_grid",
+      "chapter": "hexponder.scene.truth_crystal_guide.ch0",
+      "title": "",
+      "action": "hexcasting:add",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "hud",
+        "color": "#DDCC73",
+        "text": "hexponder.scene.truth_crystal_guide.s3.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "hex_grid",
+      "chapter": "hexponder.scene.truth_crystal_guide.ch0",
+      "title": "",
+      "action": "hexcasting:close_paren",
+      "origin": [-1, 1],
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FECBE6",
+        "text": "hexponder.scene.truth_crystal_guide.s4.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "peek",
+      "stage": "hex_grid",
+      "chapter": "hexponder.scene.truth_crystal_guide.ch0",
+      "title": "",
+      "action": "hexcasting:write",
+      "index": 0,
+      "origin": [-1, 1],
+      "cursor_item": "hexcasting:focus",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#B886FF",
+        "text": "hexponder.scene.truth_crystal_guide.s5.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "note",
+      "stage": "interaction_2d",
+      "chapter": "hexponder.scene.truth_crystal_guide.ch1",
+      "title": "hexponder.scene.truth_crystal_guide.s6.title",
+      "hold_ticks": 64,
+      "interaction": {
+        "inputs": [
+          {
+            "item": "abadoned_greatwork:item_truth_crystal_0",
+            "count": 1,
+            "label": "hexponder.scene.truth_crystal_guide.i6.crystal"
+          },
+          {
+            "item": "abadoned_greatwork:truth_crystal",
+            "count": 1,
+            "label": "hexponder.scene.truth_crystal_guide.i6.base"
+          },
+          {
+            "item": "hexcasting:focus",
+            "count": 1,
+            "label": "hexponder.scene.truth_crystal_guide.i6.focus"
+          }
+        ],
+        "outputs": [
+          {
+            "item": "hexcasting:charged_amethyst",
+            "count": 1,
+            "label": "hexponder.scene.truth_crystal_guide.o6.reward"
+          }
+        ],
+        "action_label": "hexponder.scene.truth_crystal_guide.a6",
+        "caption": "hexponder.scene.truth_crystal_guide.c6"
+      },
+      "callout": {
+        "anchor": "canvas",
+        "color": "#5CC47E",
+        "text": "hexponder.scene.truth_crystal_guide.s6.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "note",
+      "stage": "interaction_2d",
+      "chapter": "hexponder.scene.truth_crystal_guide.ch1",
+      "title": "hexponder.scene.truth_crystal_guide.s7.title",
+      "hold_ticks": 64,
+      "interaction": {
+        "inputs": [
+          {
+            "item": "hexcasting:focus",
+            "count": 1,
+            "label": "hexponder.scene.truth_crystal_guide.i7.focus"
+          },
+          {
+            "item": "hexcasting:amethyst_dust",
+            "count": 4,
+            "label": "hexponder.scene.truth_crystal_guide.i7.dust"
+          }
+        ],
+        "outputs": [
+          {
+            "item": "abadoned_greatwork:item_truth_crystal_0",
+            "count": 1,
+            "label": "hexponder.scene.truth_crystal_guide.o7.practice"
+          }
+        ],
+        "action_label": "hexponder.scene.truth_crystal_guide.a7",
+        "caption": "hexponder.scene.truth_crystal_guide.c7"
+      },
+      "callout": {
+        "anchor": "canvas",
+        "color": "#FFD93D",
+        "text": "hexponder.scene.truth_crystal_guide.s7.tip",
+        "pause": false
+      }
+    }
+  ]
+}

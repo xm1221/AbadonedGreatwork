@@ -17,6 +17,7 @@ import io
 import json
 import os
 import re
+import socket
 import struct
 import subprocess
 import sys
@@ -28,6 +29,11 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+
+try:
+    import tianwen_storyboard as sb
+except ImportError:
+    from tools import tianwen_storyboard as sb
 
 try:
     from PIL import Image  # Optional: only used to crop animated vertical sprite strips
@@ -1149,6 +1155,7 @@ def load_workspace_payload() -> dict[str, Any]:
         "iotas": iotas,
         "iota_details": iota_details,
         "items": RESOLVER.list_items(),
+        "world_templates": sb.get_world_templates(),
     }
 
 
@@ -1264,6 +1271,13 @@ def save_scene(body: dict[str, Any]) -> dict[str, Any]:
 
     scene["id"] = f"abadoned_greatwork:{slug}"
     prefix = f"hexponder.scene.{slug}."
+    old_prefix = f"hexponder.scene.{old_slug}." if old_slug and SLUG_RE.match(old_slug) else ""
+    zh_orig: dict[str, str] = read_json(LANG_ZH) if LANG_ZH.is_file() else {}
+    en_orig: dict[str, str] = read_json(LANG_EN) if LANG_EN.is_file() else {}
+    stage_labels = raw_texts.get("stage_labels") or {}
+    if not isinstance(stage_labels, dict):
+        stage_labels = {}
+
     new_zh: dict[str, str] = {}
     new_en: dict[str, str] = {}
 
@@ -1273,6 +1287,29 @@ def save_scene(body: dict[str, Any]) -> dict[str, Any]:
         new_zh[key] = zh_c
         new_en[key] = en_c
         return key
+
+    def resolve_stage_label(raw_val: Any, default_key: str) -> str:
+        val = str(raw_val or "").strip()
+        if not val:
+            return ""
+        ov = stage_labels.get(val)
+        oz = str(ov.get("zh") or "").strip() if isinstance(ov, dict) else (str(ov).strip() if isinstance(ov, str) else "")
+        oe = str(ov.get("en") or "").strip() if isinstance(ov, dict) else ""
+        if val.startswith("hexponder.scene."):
+            if val.startswith(prefix):
+                tkey = val
+            elif old_prefix and val.startswith(old_prefix):
+                tkey = prefix + val[len(old_prefix):]
+            else:
+                tkey = default_key
+            zh_v = oz or zh_orig.get(val) or en_orig.get(val) or val
+            en_v = oe or en_orig.get(val) or zh_v
+            return put_pair(tkey, zh_v, en_v)
+        if val.startswith("hexponder."):
+            return val
+        zh_v = oz or val
+        en_v = oe or zh_v
+        return put_pair(default_key, zh_v, en_v)
 
     # Title & subtitle
     t_obj = raw_texts.get("title") or {}
@@ -1383,6 +1420,33 @@ def save_scene(body: dict[str, Any]) -> dict[str, Any]:
                 st_out["callout"] = co_out
             else:
                 st_out.pop("callout", None)
+
+        # Preserve & manage world_2d / interaction_2d stage labels
+        for stage_key in ("world", "interaction", "stage_data"):
+            sd = st_out.get(stage_key)
+            if not isinstance(sd, dict):
+                continue
+            sd_out = json.loads(json.dumps(sd))
+            if str(sd_out.get("caption") or "").strip():
+                sd_out["caption"] = resolve_stage_label(sd_out["caption"], f"{prefix}s{idx}.caption")
+            if str(sd_out.get("action_label") or "").strip():
+                sd_out["action_label"] = resolve_stage_label(sd_out["action_label"], f"{prefix}s{idx}.action_label")
+            for eidx, ent in enumerate(sd_out.get("entities") or []):
+                if isinstance(ent, dict) and str(ent.get("label") or "").strip():
+                    eid_clean = re.sub(r"[^a-z0-9_]", "_", str(ent.get("id") or f"e{eidx}").lower()) or f"e{eidx}"
+                    ent["label"] = resolve_stage_label(ent["label"], f"{prefix}ent_{eid_clean}")
+            for aidx, area in enumerate(sd_out.get("areas") or []):
+                if isinstance(area, dict) and str(area.get("label") or "").strip():
+                    area["label"] = resolve_stage_label(area["label"], f"{prefix}s{idx}.area_{aidx}")
+            for arr_k, slot_pref in (("inputs", "in"), ("outputs", "out")):
+                for j, slot in enumerate(sd_out.get(arr_k) or []):
+                    if isinstance(slot, dict) and str(slot.get("label") or "").strip():
+                        lv = str(slot["label"]).strip()
+                        # Keep plain short non-Chinese identifier or localize natural text
+                        if lv.startswith("hexponder.") or re.search(r"[\u4e00-\u9fff\s]", lv):
+                            slot["label"] = resolve_stage_label(lv, f"{prefix}s{idx}.{slot_pref}{j}")
+            st_out[stage_key] = sd_out
+
         clean_steps.append(st_out)
     scene["steps"] = clean_steps
 
@@ -1478,7 +1542,18 @@ def reorder_items(body: dict[str, Any]) -> dict[str, Any]:
     raise ValueError(f"未知的排序类型: {kind}")
 
 
-def run_validation() -> dict[str, Any]:
+def _valid_action_ids() -> set[str]:
+    ids = set(_get_catalog_by_id().keys())
+    az, ae = RESOLVER.get_action_dicts()
+    for k in list(az.keys()) + list(ae.keys()):
+        if k.startswith("hexcasting.action.") and not k.startswith("hexcasting.action.book."):
+            ids.add(k[len("hexcasting.action."):])
+    ids.discard("hexcasting:mask")
+    ids.discard("hexcasting:number")
+    return ids
+
+
+def _collect_tianwen_state() -> dict[str, Any]:
     errors: list[str] = []
     warnings: list[str] = []
 
@@ -1492,6 +1567,8 @@ def run_validation() -> dict[str, Any]:
     if only_en:
         errors.append(f"en_us.json 多出 {len(only_en)} 条键: {only_en[:6]}")
 
+    valid_actions = _valid_action_ids()
+    valid_anchors = {"canvas", "stack", "hud", "coord", "block", "entity"}
     referenced_hp_keys: set[str] = set()
     cat_ids: set[str] = set()
     if CATS_DIR.is_dir():
@@ -1509,6 +1586,31 @@ def run_validation() -> dict[str, Any]:
             except Exception as e:
                 errors.append(f"分类 {cf.name} JSON 解析失败: {e}")
 
+    def check_hp_key(key_str: str, label: str, rel: str) -> None:
+        if not key_str.startswith("hexponder."):
+            return
+        referenced_hp_keys.add(key_str)
+        if key_str not in zh_cn or key_str not in en_us:
+            errors.append(f"场景 {rel} {label}缺少翻译键: {key_str}")
+
+    def check_iota_expr(expr: Any, where: str, rel: str) -> None:
+        if isinstance(expr, dict):
+            return
+        s = str(expr or "").strip()
+        if not s:
+            return
+        if s.startswith("iota:") and s.endswith(".json"):
+            fname = s[5:]
+            if not fname.endswith(".json"):
+                fname += ".json"
+            if not (IOTAS_DIR / fname).is_file():
+                errors.append(f"场景 {rel} {where}引用不存在的预设 iota: {s}")
+                return
+        try:
+            parse_iota_input_to_nbt(s)
+        except Exception as e:
+            errors.append(f"场景 {rel} {where} Iota 表达式无效 '{s}': {e}")
+
     scene_count = 0
     if SCENES_DIR.is_dir():
         for sf in sorted(SCENES_DIR.rglob("*.json")):
@@ -1523,83 +1625,119 @@ def run_validation() -> dict[str, Any]:
             if cat not in cat_ids:
                 errors.append(f"场景 {rel} 引用不存在的分类: '{cat}'")
             for f in ("title", "subtitle"):
-                val = str(sc.get(f) or "")
-                if val.startswith("hexponder."):
-                    referenced_hp_keys.add(val)
-                    if val not in zh_cn or val not in en_us:
-                        errors.append(f"场景 {rel} 缺少翻译键: {val}")
+                check_hp_key(str(sc.get(f) or ""), "", rel)
             unlock_obj = sc.get("unlock")
             if isinstance(unlock_obj, dict):
-                hint_val = str(unlock_obj.get("hint") or "")
-                if hint_val.startswith("hexponder."):
-                    referenced_hp_keys.add(hint_val)
-                    if hint_val not in zh_cn or hint_val not in en_us:
-                        errors.append(f"场景 {rel} 锁定提示缺少翻译键: {hint_val}")
-            for card in sc.get("knowledge_cards") or []:
+                check_hp_key(str(unlock_obj.get("hint") or ""), "锁定提示", rel)
+            for cidx, card in enumerate(sc.get("knowledge_cards") or []):
                 for f in ("title", "body"):
-                    val = str(card.get(f) or "")
-                    if val.startswith("hexponder."):
-                        referenced_hp_keys.add(val)
-                        if val not in zh_cn or val not in en_us:
-                            errors.append(f"场景 {rel} 札记缺少翻译键: {val}")
+                    check_hp_key(str(card.get(f) or ""), "札记", rel)
                 for iota_ref in card.get("inline_iotas") or []:
-                    if isinstance(iota_ref, str) and iota_ref.startswith("iota:"):
-                        fname = iota_ref[5:]
-                        if not fname.endswith(".json"):
-                            fname += ".json"
-                        if not (IOTAS_DIR / fname).is_file():
-                            errors.append(f"场景 {rel} 引用不存在的预设 iota: {iota_ref}")
-            for st in sc.get("steps") or []:
+                    check_iota_expr(iota_ref, f"札记 #{cidx + 1}", rel)
+
+            default_stage = str(sc.get("default_stage") or "hex_grid")
+            default_clear = bool(sc.get("clear_before", True))
+            cur_stage = default_stage
+            world_entities: set[str] = set()
+
+            for sidx, st in enumerate(sc.get("steps") or []):
+                if not isinstance(st, dict):
+                    continue
+                if st.get("stage"):
+                    cur_stage = str(st["stage"])
+                step_clear = st.get("clear_before") if "clear_before" in st else default_clear
+                if st.get("type") == "clear" or step_clear or cur_stage != "world_2d":
+                    world_entities.clear()
+
+                if "iota" in st:
+                    errors.append(f"场景 {rel} 第 {sidx + 1} 步包含废弃字段 'iota'，请改用 'push'")
+                if "custom_pattern" in st:
+                    errors.append(f"场景 {rel} 第 {sidx + 1} 步包含无效字段 'custom_pattern'，请改用 'pattern' + 'start_dir'")
+
+                stype = str(st.get("type") or "execute")
+                act = str(st.get("action") or "").strip()
+                pat = str(st.get("pattern") or "").strip()
+                if act:
+                    if act in ("hexcasting:mask", "hexcasting:number") or act.startswith("hexcasting:mask_"):
+                        errors.append(
+                            f"场景 {rel} 第 {sidx + 1} 步 '{act}' 不可直接作为注册动作，请改用 pattern + start_dir"
+                        )
+                    elif act not in valid_actions:
+                        errors.append(f"场景 {rel} 第 {sidx + 1} 步引用未知动作 ID: '{act}'")
+                if stype == "execute" and not act and not pat:
+                    warnings.append(f"场景 {rel} 第 {sidx + 1} 步为 execute 但既无 action 也无 pattern")
+                if stype == "peek" and "push" in st:
+                    warnings.append(f"场景 {rel} 第 {sidx + 1} 步为 peek 却包含无效的 push 字段（服务端预模拟会忽略）")
+
                 for f in ("chapter", "title"):
-                    val = str(st.get(f) or "")
-                    if val.startswith("hexponder."):
-                        referenced_hp_keys.add(val)
-                        if val not in zh_cn or val not in en_us:
-                            errors.append(f"场景 {rel} 步骤缺少翻译键: {val}")
-                co = st.get("callout")
-                if isinstance(co, dict):
-                    tip = str(co.get("text") or "")
-                    if tip.startswith("hexponder."):
-                        referenced_hp_keys.add(tip)
-                        if tip not in zh_cn or tip not in en_us:
-                            errors.append(f"场景 {rel} 浮窗提示缺少翻译键: {tip}")
-                    for iota_ref in co.get("inline_iotas") or []:
-                        if isinstance(iota_ref, str) and iota_ref.startswith("iota:"):
-                            fname = iota_ref[5:]
-                            if not fname.endswith(".json"):
-                                fname += ".json"
-                            if not (IOTAS_DIR / fname).is_file():
-                                errors.append(f"场景 {rel} 引用不存在的预设 iota: {iota_ref}")
-                push_val = str(st.get("push") or "")
-                if push_val.startswith("iota:"):
-                    fname = push_val[5:]
-                    if not fname.endswith(".json"):
-                        fname += ".json"
-                    if not (IOTAS_DIR / fname).is_file():
-                        errors.append(f"场景 {rel} 压栈引用不存在的预设 iota: {push_val}")
+                    check_hp_key(str(st.get(f) or ""), "步骤", rel)
+
+                if "push" in st and st.get("push") is not None:
+                    check_iota_expr(st.get("push"), f"第 {sidx + 1} 步压栈", rel)
+
                 for stage_key in ("interaction", "world", "stage_data"):
                     sd = st.get(stage_key)
                     if isinstance(sd, dict):
                         for fld in ("action_label", "caption"):
-                            v = str(sd.get(fld) or "")
-                            if v.startswith("hexponder."):
-                                referenced_hp_keys.add(v)
-                                if v not in zh_cn or v not in en_us:
-                                    errors.append(f"场景 {rel} 舞台文案缺少翻译键: {v}")
+                            check_hp_key(str(sd.get(fld) or ""), "舞台文案", rel)
                         for arr_k in ("inputs", "outputs"):
                             for slot in sd.get(arr_k) or []:
                                 if isinstance(slot, dict):
-                                    lv = str(slot.get("label") or "")
-                                    if lv.startswith("hexponder."):
-                                        referenced_hp_keys.add(lv)
-                                        if lv not in zh_cn or lv not in en_us:
-                                            errors.append(f"场景 {rel} 物品标签缺少翻译键: {lv}")
+                                    check_hp_key(str(slot.get("label") or ""), "物品标签", rel)
+                        for eidx, ent in enumerate(sd.get("entities") or []):
+                            if isinstance(ent, dict):
+                                eid = str(ent.get("id") or f"entity_{eidx}")
+                                if ent.get("remove"):
+                                    world_entities.discard(eid)
+                                else:
+                                    world_entities.add(eid)
+                                check_hp_key(str(ent.get("label") or ""), "实体标签", rel)
+                        for area in sd.get("areas") or []:
+                            if isinstance(area, dict):
+                                check_hp_key(str(area.get("label") or ""), "区域标签", rel)
+
+                co = st.get("callout")
+                if isinstance(co, dict):
+                    check_hp_key(str(co.get("text") or ""), "浮窗提示", rel)
+                    for iota_ref in co.get("inline_iotas") or []:
+                        check_iota_expr(iota_ref, f"第 {sidx + 1} 步浮窗", rel)
+                    anc = str(co.get("anchor") or "canvas")
+                    if anc.startswith("entity:"):
+                        tid = anc.split(":", 1)[1]
+                        if cur_stage == "world_2d" and tid and tid not in world_entities:
+                            warnings.append(f"场景 {rel} 第 {sidx + 1} 步浮窗锚定实体 '{tid}' 当前不在舞台中")
+                    elif anc not in valid_anchors:
+                        warnings.append(f"场景 {rel} 第 {sidx + 1} 步浮窗使用未知锚点 '{anc}'")
+
+    cjk_re = re.compile(r"[\u4e00-\u9fff]")
+    untranslated_en = [
+        k for k in sorted(referenced_hp_keys)
+        if k.startswith("hexponder.scene.") and k in zh_cn and k in en_us and zh_cn[k] == en_us[k] and cjk_re.search(en_us[k])
+    ]
+    if untranslated_en:
+        warnings.append(f"发现 {len(untranslated_en)} 条英文待译场景键（en_us 仍与中文相同）: {untranslated_en[:5]}")
 
     orphan_scene_keys = sorted(
         k for k in zh_cn.keys() if k.startswith("hexponder.scene.") and k not in referenced_hp_keys
     )
     if orphan_scene_keys:
         warnings.append(f"发现 {len(orphan_scene_keys)} 条未被引用的场景翻译键: {orphan_scene_keys[:6]}")
+
+    return {
+        "errors": errors,
+        "warnings": warnings,
+        "cat_count": len(cat_ids),
+        "scene_count": scene_count,
+        "zh_count": len(zh_cn),
+        "en_count": len(en_us),
+        "orphan_scene_keys": orphan_scene_keys,
+    }
+
+
+def run_validation() -> dict[str, Any]:
+    state = _collect_tianwen_state()
+    errors: list[str] = state["errors"]
+    warnings: list[str] = state["warnings"]
 
     script_exit = -1
     script_output = ""
@@ -1617,14 +1755,178 @@ def run_validation() -> dict[str, Any]:
         if script_exit != 0:
             errors.append(f"validate_truth_crystals.py 退出码 {script_exit}")
 
+    orphans = state["orphan_scene_keys"]
     return {
         "ok": len(errors) == 0,
         "errors": errors,
         "warnings": warnings,
+        "orphan_scene_keys": orphans,
+        "orphan_count": len(orphans),
         "script_exit_code": script_exit,
         "script_output": script_output,
-        "summary": f"分类 {len(cat_ids)} · 章节 {scene_count} · 语言键 {len(zh_cn)}/{len(en_us)}",
+        "summary": f"分类 {state['cat_count']} · 章节 {state['scene_count']} · 语言键 {state['zh_count']}/{state['en_count']}",
     }
+
+
+def prune_orphan_lang_keys() -> dict[str, Any]:
+    state = _collect_tianwen_state()
+    orphans: list[str] = state["orphan_scene_keys"]
+    if not orphans:
+        return {"ok": True, "removed_count": 0, "removed": [], "zh_count": state["zh_count"], "en_count": state["en_count"]}
+    lang_res = update_lang_files(remove_exact=orphans)
+    return {"ok": True, "removed_count": len(orphans), "removed": orphans, **lang_res}
+
+
+def compile_storyboard_endpoint(body: dict[str, Any]) -> dict[str, Any]:
+    mode = str(body.get("mode") or "hexparse").strip().lower()
+    text = str(body.get("text") or "")
+    catalog = list(_get_catalog_by_id().values())
+    if mode == "markdown":
+        res = sb.parse_storyboard_md(text, catalog)
+    else:
+        res = sb.parse_hexparse_to_steps(text, catalog)
+    return {"ok": True, "mode": mode, **res}
+
+
+def export_storyboard_endpoint(body: dict[str, Any]) -> dict[str, Any]:
+    raw_scene = body.get("scene")
+    raw_texts = body.get("texts") or {}
+    if not isinstance(raw_scene, dict):
+        raise ValueError("缺少 scene 对象")
+    catalog = list(_get_catalog_by_id().values())
+    md = sb.scene_to_storyboard_md(raw_scene, raw_texts, catalog)
+    return {"ok": True, "markdown": md}
+
+
+def _find_hexcli_endpoint(custom_dir: str = "") -> tuple[Path, dict[str, Any]] | None:
+    candidates: list[Path] = []
+    if custom_dir:
+        p = Path(custom_dir)
+        candidates.extend([p / "client.json", p / "hexcli/client.json"])
+    env_dir = os.environ.get("HEXCLI_DIR", "").strip()
+    if env_dir:
+        ep = Path(env_dir)
+        candidates.extend([ep / "client.json", ep / "hexcli/client.json"])
+    for base in (
+        ROOT / "run/hexcli",
+        ROOT / "fabric/run/hexcli",
+        ROOT / "forge/run/hexcli",
+        Path("e:/miemod/MieLib/fabric/run/hexcli"),
+        Path("e:/miemod/MieLib/forge/run/hexcli"),
+    ):
+        candidates.append(base / "client.json")
+    for cand in candidates:
+        if cand.is_file():
+            try:
+                data = read_json(cand)
+                if isinstance(data, dict) and data.get("host") and data.get("port") and data.get("token"):
+                    return cand, data
+            except Exception:
+                continue
+    return None
+
+
+def _step_to_hexcli_code(step: dict[str, Any]) -> str | None:
+    stype = str(step.get("type") or "execute")
+    if stype in ("clear", "note", "stage"):
+        return None
+    if stype == "push":
+        raw = str(step.get("push") or "").strip()
+        if raw == "null":
+            return "null"
+        if raw.startswith("double:"):
+            return raw[7:].strip()
+        if raw.startswith("vec:{") and raw.endswith("}"):
+            parts = [p.strip() for p in raw[5:-1].split(",")]
+            if len(parts) == 3:
+                return f"({parts[0]}, {parts[1]}, {parts[2]})"
+        if raw.startswith("pattern:"):
+            return f"\\ {raw[8:].strip().split(':', 1)[-1]}"
+        return None
+    if stype == "peek":
+        act = str(step.get("action") or "").strip()
+        if act:
+            return act.split(":", 1)[-1]
+        return None
+    act = str(step.get("action") or "").strip()
+    if act == "hexcasting:open_paren":
+        return "{"
+    if act == "hexcasting:close_paren":
+        return "}"
+    if act == "hexcasting:escape":
+        return "\\"
+    if act:
+        return act.split(":", 1)[-1]
+    pat = str(step.get("pattern") or "").strip()
+    sdir = str(step.get("start_dir") or "NORTH_EAST").upper()
+    if pat:
+        # Handle Bookkeeper's Gambit or custom patterns via raw angle signature if supported
+        return f"<{sdir},{pat}>"
+    return None
+
+
+def hexcli_simulate_endpoint(body: dict[str, Any]) -> dict[str, Any]:
+    found = _find_hexcli_endpoint(str(body.get("hexcli_dir") or ""))
+    if found is None:
+        return {
+            "ok": False,
+            "available": False,
+            "message": "未检测到运行中的 HexCLI 服务（可先在 MieLib 启动 :fabric:runHexcliServer）",
+        }
+    cpath, ep = found
+    steps = body.get("steps") or []
+    try:
+        with socket.create_connection((str(ep["host"]), int(ep["port"])), timeout=3.0) as sock:
+            sock.settimeout(5.0)
+            f = sock.makefile("r", encoding="utf-8", errors="replace")
+
+            def send_obj(obj: dict[str, Any]) -> None:
+                sock.sendall((json.dumps(obj, ensure_ascii=False) + "\n").encode("utf-8"))
+
+            def read_reply(req_id: int) -> dict[str, Any]:
+                while True:
+                    line = f.readline()
+                    if not line:
+                        raise ConnectionError("HexCLI 连接提前关闭")
+                    msg = json.loads(line)
+                    if msg.get("type") == "reply" and msg.get("id") == req_id:
+                        return msg
+
+            send_obj({"type": "hello", "token": str(ep["token"])})
+            hello_line = f.readline()
+            if not hello_line:
+                raise ConnectionError("HexCLI 握手无响应")
+            hello = json.loads(hello_line)
+            if not hello.get("ok"):
+                return {"ok": False, "available": False, "message": f"HexCLI 拒绝连接: {hello.get('error')}"}
+
+            req_seq = 1
+            send_obj({"id": req_seq, "type": "reset"})
+            read_reply(req_seq)
+
+            trace: list[dict[str, Any]] = []
+            for idx, st in enumerate(steps):
+                code = _step_to_hexcli_code(st) if isinstance(st, dict) else None
+                if not code:
+                    trace.append({"step": idx + 1, "skipped": True})
+                    continue
+                req_seq += 1
+                send_obj({"id": req_seq, "type": "run", "code": code})
+                rep = read_reply(req_seq)
+                trace.append({
+                    "step": idx + 1,
+                    "code": code,
+                    "ok": bool(rep.get("ok")),
+                    "data": rep.get("data"),
+                    "error": rep.get("error"),
+                })
+            return {"ok": True, "available": True, "endpoint": str(cpath), "trace": trace}
+    except Exception as e:
+        return {
+            "ok": False,
+            "available": False,
+            "message": f"连接 HexCLI ({cpath}) 失败: {e}",
+        }
 
 
 class StudioHandler(BaseHTTPRequestHandler):
@@ -1691,7 +1993,7 @@ class StudioHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
         try:
-            body = self._read_json_body() if parsed.path != "/api/validate" else {}
+            body = self._read_json_body() if parsed.path not in ("/api/validate", "/api/lang/prune-orphans") else {}
             if parsed.path == "/api/category/save":
                 self._send_json(HTTPStatus.OK, save_category(body))
             elif parsed.path == "/api/category/delete":
@@ -1710,6 +2012,14 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.OK, delete_iota_preset(body))
             elif parsed.path == "/api/validate":
                 self._send_json(HTTPStatus.OK, run_validation())
+            elif parsed.path == "/api/lang/prune-orphans":
+                self._send_json(HTTPStatus.OK, prune_orphan_lang_keys())
+            elif parsed.path == "/api/storyboard/compile":
+                self._send_json(HTTPStatus.OK, compile_storyboard_endpoint(body))
+            elif parsed.path == "/api/storyboard/export":
+                self._send_json(HTTPStatus.OK, export_storyboard_endpoint(body))
+            elif parsed.path == "/api/hexcli/simulate":
+                self._send_json(HTTPStatus.OK, hexcli_simulate_endpoint(body))
             else:
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "Unknown API endpoint"})
         except ValueError as e:

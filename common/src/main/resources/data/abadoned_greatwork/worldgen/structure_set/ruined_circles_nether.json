@@ -1,14 +1,14 @@
 {
-    "structures": [
-        {
-            "structure": "abadoned_greatwork:ruined_circles_nether",
-            "weight": 1
-        }
-    ],
-    "placement": {
-        "type": "minecraft:random_spread",
-        "spacing": 32,
-        "separation": 8,
-        "salt": 1024
+  "structures": [
+    {
+      "structure": "abadoned_greatwork:ruined_circles_nether",
+      "weight": 1
     }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 26,
+    "separation": 10,
+    "salt": 74219081
+  }
 }

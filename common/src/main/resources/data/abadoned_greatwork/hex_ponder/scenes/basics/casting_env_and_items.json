@@ -1,0 +1,235 @@
+{
+  "id": "abadoned_greatwork:casting_env_and_items",
+  "title": "hexponder.scene.casting_env_and_items.title",
+  "subtitle": "hexponder.scene.casting_env_and_items.subtitle",
+  "category": "basics",
+  "sort_order": 2,
+  "icon": "hexcasting:cypher",
+  "cursor_item": "hexcasting:staff/oak",
+  "requires_mod": "",
+  "hex_size": 22,
+  "interval": 56,
+  "stroke_ticks": 16,
+  "clear_before": true,
+  "start_dir": "NORTH_EAST",
+  "default_stage": "interaction_2d",
+  "triggers": {
+    "items": [
+      "hexcasting:staff/oak",
+      "hexcasting:cypher",
+      "hexcasting:trinket",
+      "hexcasting:artifact",
+      "hexcasting:focus",
+      "hexcasting:spellbook"
+    ],
+    "actions": [
+      "hexcasting:read",
+      "hexcasting:write",
+      "hexcasting:eval"
+    ]
+  },
+  "knowledge_cards": [
+    {
+      "title": "hexponder.scene.casting_env_and_items.k0.title",
+      "body": "hexponder.scene.casting_env_and_items.k0.body"
+    },
+    {
+      "title": "hexponder.scene.casting_env_and_items.k1.title",
+      "body": "hexponder.scene.casting_env_and_items.k1.body",
+      "inline_iotas": [
+        "pattern:hexcasting:read",
+        "pattern:hexcasting:write",
+        "pattern:hexcasting:eval"
+      ]
+    },
+    {
+      "title": "hexponder.scene.casting_env_and_items.k2.title",
+      "body": "hexponder.scene.casting_env_and_items.k2.body"
+    }
+  ],
+  "steps": [
+    {
+      "type": "note",
+      "stage": "interaction_2d",
+      "chapter": "hexponder.scene.casting_env_and_items.ch0",
+      "title": "hexponder.scene.casting_env_and_items.s0.title",
+      "hold_ticks": 60,
+      "interaction": {
+        "inputs": [
+          {
+            "item": "hexcasting:staff/oak",
+            "count": 1,
+            "label": "hexponder.scene.casting_env_and_items.i0.staff"
+          },
+          {
+            "item": "hexcasting:amethyst_dust",
+            "count": 1,
+            "label": "hexponder.scene.casting_env_and_items.i0.media"
+          }
+        ],
+        "outputs": [
+          {
+            "item": "hexcasting:staff/oak",
+            "count": 1,
+            "label": "hexponder.scene.casting_env_and_items.o0.persist"
+          }
+        ],
+        "action_label": "hexponder.scene.casting_env_and_items.a0",
+        "caption": "hexponder.scene.casting_env_and_items.c0"
+      },
+      "callout": {
+        "anchor": "canvas",
+        "color": "#64C8FF",
+        "text": "hexponder.scene.casting_env_and_items.s0.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "note",
+      "stage": "interaction_2d",
+      "chapter": "hexponder.scene.casting_env_and_items.ch0",
+      "title": "hexponder.scene.casting_env_and_items.s1.title",
+      "hold_ticks": 64,
+      "interaction": {
+        "inputs": [
+          {
+            "item": "hexcasting:cypher",
+            "count": 1,
+            "label": "hexponder.scene.casting_env_and_items.i1.cypher"
+          },
+          {
+            "item": "hexcasting:trinket",
+            "count": 1,
+            "label": "hexponder.scene.casting_env_and_items.i1.trinket"
+          },
+          {
+            "item": "hexcasting:artifact",
+            "count": 1,
+            "label": "hexponder.scene.casting_env_and_items.i1.artifact"
+          }
+        ],
+        "outputs": [
+          {
+            "item": "hexcasting:charged_amethyst",
+            "count": 1,
+            "label": "hexponder.scene.casting_env_and_items.o1.fresh"
+          }
+        ],
+        "action_label": "hexponder.scene.casting_env_and_items.a1",
+        "caption": "hexponder.scene.casting_env_and_items.c1"
+      },
+      "callout": {
+        "anchor": "canvas",
+        "color": "#FFD93D",
+        "text": "hexponder.scene.casting_env_and_items.s1.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "note",
+      "stage": "interaction_2d",
+      "chapter": "hexponder.scene.casting_env_and_items.ch0",
+      "title": "hexponder.scene.casting_env_and_items.s2.title",
+      "hold_ticks": 60,
+      "interaction": {
+        "inputs": [
+          {
+            "item": "hexcasting:focus",
+            "count": 1,
+            "label": "hexponder.scene.casting_env_and_items.i2.focus"
+          },
+          {
+            "item": "hexcasting:spellbook",
+            "count": 1,
+            "label": "hexponder.scene.casting_env_and_items.i2.spellbook"
+          }
+        ],
+        "outputs": [
+          {
+            "item": "hexcasting:staff/oak",
+            "count": 1,
+            "label": "hexponder.scene.casting_env_and_items.o2.cast"
+          }
+        ],
+        "action_label": "hexponder.scene.casting_env_and_items.a2",
+        "caption": "hexponder.scene.casting_env_and_items.c2"
+      },
+      "callout": {
+        "anchor": "canvas",
+        "color": "#B886FF",
+        "text": "hexponder.scene.casting_env_and_items.s2.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "stage": "hex_grid",
+      "chapter": "hexponder.scene.casting_env_and_items.ch1",
+      "title": "hexcasting.action.hexcasting:read",
+      "action": "hexcasting:read",
+      "origin": [-1, 1],
+      "color": "#64C8FF",
+      "cursor_item": "hexcasting:focus",
+      "push": "iota:[pattern:hexcasting:get_caster,pattern:hexcasting:entity_pos/eye]",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.casting_env_and_items.s3.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "hex_grid",
+      "chapter": "hexponder.scene.casting_env_and_items.ch1",
+      "title": "",
+      "action": "hexcasting:eval",
+      "origin": [0, 1],
+      "color": "",
+      "cursor_item": "hexcasting:staff/oak",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#7385DE",
+        "text": "hexponder.scene.casting_env_and_items.s4.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "push",
+      "stage": "hex_grid",
+      "chapter": "hexponder.scene.casting_env_and_items.ch1",
+      "title": "hexcasting.action.hexcasting:read",
+      "action": "hexcasting:read",
+      "origin": [-1, 1],
+      "color": "#64C8FF",
+      "cursor_item": "hexcasting:spellbook",
+      "push": "iota:[pattern:hexcasting:get_caster,pattern:hexcasting:get_entity_look]",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#64C8FF",
+        "text": "hexponder.scene.casting_env_and_items.s5.tip",
+        "pause": false
+      }
+    },
+    {
+      "type": "execute",
+      "stage": "hex_grid",
+      "chapter": "hexponder.scene.casting_env_and_items.ch1",
+      "title": "",
+      "action": "hexcasting:eval",
+      "origin": [0, 1],
+      "color": "",
+      "cursor_item": "hexcasting:staff/oak",
+      "callout": {
+        "anchor": "stack",
+        "anchor_index": 0,
+        "color": "#FECBE6",
+        "text": "hexponder.scene.casting_env_and_items.s6.tip",
+        "pause": false
+      }
+    }
+  ]
+}
