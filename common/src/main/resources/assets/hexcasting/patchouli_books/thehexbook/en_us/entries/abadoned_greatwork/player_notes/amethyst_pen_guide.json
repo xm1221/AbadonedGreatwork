@@ -31,7 +31,8 @@
       "anchor": "abadoned_greatwork:note/list",
       "input": "",
       "output": "[note]",
-      "text": "abadoned_greatwork.page.player_notes.guide.note_list"
+      "text": "abadoned_greatwork.page.player_notes.guide.note_list",
+      "anchor": "abadoned_greatwork:note/list"
     },
     {
       "type": "hexcasting:pattern",
@@ -39,7 +40,8 @@
       "anchor": "abadoned_greatwork:note/get",
       "input": "number",
       "output": "note",
-      "text": "abadoned_greatwork.page.player_notes.guide.note_get"
+      "text": "abadoned_greatwork.page.player_notes.guide.note_get",
+      "anchor": "abadoned_greatwork:note/get"
     },
     {
       "type": "hexcasting:pattern",
@@ -47,7 +49,8 @@
       "anchor": "abadoned_greatwork:note/import",
       "input": "note | [note]",
       "output": "",
-      "text": "abadoned_greatwork.page.player_notes.guide.note_import"
+      "text": "abadoned_greatwork.page.player_notes.guide.note_import",
+      "anchor": "abadoned_greatwork:note/import"
     },
     {
       "type": "hexcasting:pattern",
@@ -55,7 +58,8 @@
       "anchor": "abadoned_greatwork:note/delete",
       "input": "number",
       "output": "",
-      "text": "abadoned_greatwork.page.player_notes.guide.note_delete"
+      "text": "abadoned_greatwork.page.player_notes.guide.note_delete",
+      "anchor": "abadoned_greatwork:note/delete"
     }
   ]
 }
