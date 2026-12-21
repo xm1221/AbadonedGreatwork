@@ -29,8 +29,7 @@
 				"east": {"uv": [0, 15, 7, 16], "texture": "#0"},
 				"south": {"uv": [0, 15, 7, 16], "texture": "#0"},
 				"west": {"uv": [0, 15, 7, 16], "texture": "#0"},
-				"up": {"uv": [0, 0, 7, 7], "texture": "#0"},
-				"down": {"uv": [0, 0, 7, 7], "texture": "#0"}
+				"up": {"uv": [0, 0, 7, 7], "texture": "#0"}
 			}
 		},
 		{
@@ -47,9 +46,9 @@
 			}
 		},
 		{
-			"name": "wall_north",
-			"from": [1, 5, 1],
-			"to": [3, 12, 15],
+			"name": "wall_west",
+			"from": [1, 5, 3],
+			"to": [3, 12, 13],
 			"rotation": {"angle": 0, "axis": "y", "origin": [0, 0, 16]},
 			"faces": {
 				"north": {"uv": [0, 8, 1, 11.5], "texture": "#0"},
@@ -61,9 +60,9 @@
 			}
 		},
 		{
-			"name": "wall_north",
-			"from": [13, 5, 1],
-			"to": [15, 12, 15],
+			"name": "wall_east",
+			"from": [13, 5, 3],
+			"to": [15, 12, 13],
 			"rotation": {"angle": 0, "axis": "y", "origin": [14, 8.5, 8]},
 			"faces": {
 				"north": {"uv": [0, 8, 1, 11.5], "texture": "#0"},

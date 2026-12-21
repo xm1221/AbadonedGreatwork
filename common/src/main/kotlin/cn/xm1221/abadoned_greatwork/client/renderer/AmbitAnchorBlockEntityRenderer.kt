@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.texture.TextureAtlasSprite
+import net.minecraft.core.Direction
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.Mth
 import net.minecraft.world.inventory.InventoryMenu
@@ -56,6 +57,7 @@ class AmbitAnchorBlockEntityRenderer(
             4f, 0f, 4f, 12f, 2f, 12f,
             sideUv = UvRect(0f, 0f, 16f, 2f),
             capUv = UvRect(2f, 2f, 14f, 14f),
+            skipFaces = setOf(Direction.DOWN),
         )
         // slate_step
         renderBox(
@@ -63,6 +65,7 @@ class AmbitAnchorBlockEntityRenderer(
             5f, 2f, 5f, 11f, 3f, 11f,
             sideUv = UvRect(0f, 14f, 16f, 16f),
             capUv = UvRect(2f, 2f, 14f, 14f),
+            skipFaces = setOf(Direction.DOWN),
         )
         // iron_foot_collar
         renderBox(
@@ -70,6 +73,7 @@ class AmbitAnchorBlockEntityRenderer(
             6f, 3f, 6f, 10f, 4f, 10f,
             sideUv = UvRect(8f, 6f, 16f, 8f),
             capUv = UvRect(8f, 0f, 16f, 8f),
+            skipFaces = setOf(Direction.DOWN),
         )
         // pylon_shaft
         renderBox(
@@ -77,6 +81,7 @@ class AmbitAnchorBlockEntityRenderer(
             7f, 4f, 7f, 9f, 9f, 9f,
             sideUv = UvRect(8f, 8f, 16f, 16f),
             capUv = UvRect(8f, 8f, 16f, 16f),
+            skipFaces = setOf(Direction.DOWN, Direction.UP),
         )
         // iron_mid_band
         renderBox(
@@ -166,6 +171,7 @@ class AmbitAnchorBlockEntityRenderer(
         g: Int = 255,
         b: Int = 255,
         inverted: Boolean = false,
+        skipFaces: Set<Direction> = emptySet(),
     ) {
         val x0 = minPxX / 16f
         val y0 = minPxY / 16f
@@ -189,59 +195,71 @@ class AmbitAnchorBlockEntityRenderer(
         val cv1 = sprite.getV(capUv.v1.toDouble())
 
         // Up (+Y)
-        quad(
-            vc, poseMat, normMat, light, overlay, r, g, b, inverted,
-            x0, y1, z0, cu0, cv0,
-            x0, y1, z1, cu0, cv1,
-            x1, y1, z1, cu1, cv1,
-            x1, y1, z0, cu1, cv0,
-            0f, 1f, 0f,
-        )
+        if (Direction.UP !in skipFaces) {
+            quad(
+                vc, poseMat, normMat, light, overlay, r, g, b, inverted,
+                x0, y1, z0, cu0, cv0,
+                x0, y1, z1, cu0, cv1,
+                x1, y1, z1, cu1, cv1,
+                x1, y1, z0, cu1, cv0,
+                0f, 1f, 0f,
+            )
+        }
         // Down (-Y)
-        quad(
-            vc, poseMat, normMat, light, overlay, r, g, b, inverted,
-            x0, y0, z1, cu0, cv0,
-            x0, y0, z0, cu0, cv1,
-            x1, y0, z0, cu1, cv1,
-            x1, y0, z1, cu1, cv0,
-            0f, -1f, 0f,
-        )
+        if (Direction.DOWN !in skipFaces) {
+            quad(
+                vc, poseMat, normMat, light, overlay, r, g, b, inverted,
+                x0, y0, z1, cu0, cv0,
+                x0, y0, z0, cu0, cv1,
+                x1, y0, z0, cu1, cv1,
+                x1, y0, z1, cu1, cv0,
+                0f, -1f, 0f,
+            )
+        }
         // North (-Z)
-        quad(
-            vc, poseMat, normMat, light, overlay, r, g, b, inverted,
-            x1, y1, z0, su0, sv0,
-            x1, y0, z0, su0, sv1,
-            x0, y0, z0, su1, sv1,
-            x0, y1, z0, su1, sv0,
-            0f, 0f, -1f,
-        )
+        if (Direction.NORTH !in skipFaces) {
+            quad(
+                vc, poseMat, normMat, light, overlay, r, g, b, inverted,
+                x1, y1, z0, su0, sv0,
+                x1, y0, z0, su0, sv1,
+                x0, y0, z0, su1, sv1,
+                x0, y1, z0, su1, sv0,
+                0f, 0f, -1f,
+            )
+        }
         // South (+Z)
-        quad(
-            vc, poseMat, normMat, light, overlay, r, g, b, inverted,
-            x0, y1, z1, su0, sv0,
-            x0, y0, z1, su0, sv1,
-            x1, y0, z1, su1, sv1,
-            x1, y1, z1, su1, sv0,
-            0f, 0f, 1f,
-        )
+        if (Direction.SOUTH !in skipFaces) {
+            quad(
+                vc, poseMat, normMat, light, overlay, r, g, b, inverted,
+                x0, y1, z1, su0, sv0,
+                x0, y0, z1, su0, sv1,
+                x1, y0, z1, su1, sv1,
+                x1, y1, z1, su1, sv0,
+                0f, 0f, 1f,
+            )
+        }
         // West (-X)
-        quad(
-            vc, poseMat, normMat, light, overlay, r, g, b, inverted,
-            x0, y1, z0, su0, sv0,
-            x0, y0, z0, su0, sv1,
-            x0, y0, z1, su1, sv1,
-            x0, y1, z1, su1, sv0,
-            -1f, 0f, 0f,
-        )
+        if (Direction.WEST !in skipFaces) {
+            quad(
+                vc, poseMat, normMat, light, overlay, r, g, b, inverted,
+                x0, y1, z0, su0, sv0,
+                x0, y0, z0, su0, sv1,
+                x0, y0, z1, su1, sv1,
+                x0, y1, z1, su1, sv0,
+                -1f, 0f, 0f,
+            )
+        }
         // East (+X)
-        quad(
-            vc, poseMat, normMat, light, overlay, r, g, b, inverted,
-            x1, y1, z1, su0, sv0,
-            x1, y0, z1, su0, sv1,
-            x1, y0, z0, su1, sv1,
-            x1, y1, z0, su1, sv0,
-            1f, 0f, 0f,
-        )
+        if (Direction.EAST !in skipFaces) {
+            quad(
+                vc, poseMat, normMat, light, overlay, r, g, b, inverted,
+                x1, y1, z1, su0, sv0,
+                x1, y0, z1, su0, sv1,
+                x1, y0, z0, su1, sv1,
+                x1, y1, z0, su1, sv0,
+                1f, 0f, 0f,
+            )
+        }
     }
 
     private fun quad(

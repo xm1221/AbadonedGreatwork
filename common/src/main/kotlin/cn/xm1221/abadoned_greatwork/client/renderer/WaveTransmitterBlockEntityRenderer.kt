@@ -68,18 +68,19 @@ class WaveTransmitterBlockEntityRenderer(
 
         val texId = if (active || be.clientRaiseProgress > 0.15f) TEX_ENERGIZED else TEX_IDLE
         val sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(texId)
-        val vc = bufferSource.getBuffer(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS))
+        val vc = bufferSource.getBuffer(RenderType.entityCutout(InventoryMenu.BLOCK_ATLAS))
 
         poseStack.pushPose()
         applyBlockStateRotation(poseStack, facing, flagRot)
 
-        // 1. 伸缩桅杆随举旗高度动态拉长，避免底座与旗杆脱节
+        // 1. 伸缩桅杆随举旗高度动态拉长，避免底座与旗杆脱节（从 y=11 起算避免与静态 mast_pole_base [7,3,7]..[9,11,9] 重叠）
         if (liftPx > 0.05f) {
             renderBox(
                 poseStack, vc, sprite, packedLight, packedOverlay,
-                7f, 10f, 7f, 9f, 14f + liftPx, 9f,
+                7f, 11f, 7f, 9f, 14f + liftPx, 9f,
                 UvRect(0f, 9f, 1f, 14.5f),
                 UvRect(0f, 9f, 1f, 10f),
+                skipFaces = setOf(Direction.DOWN, Direction.UP),
             )
         } else {
             renderBox(
@@ -87,6 +88,7 @@ class WaveTransmitterBlockEntityRenderer(
                 7f, 11f, 7f, 9f, 14f, 9f,
                 UvRect(0f, 9f, 1f, 10.5f),
                 UvRect(0f, 9f, 1f, 10f),
+                skipFaces = setOf(Direction.DOWN, Direction.UP),
             )
         }
 
@@ -103,6 +105,7 @@ class WaveTransmitterBlockEntityRenderer(
             west = UvRect(1f, 9f, 1.5f, 9.5f),
             up = UvRect(1f, 9f, 2f, 9.5f),
             down = UvRect(1f, 9f, 2f, 9.5f),
+            skipFaces = setOf(Direction.SOUTH, Direction.NORTH, Direction.UP),
         )
 
         // banner_crossbar
@@ -139,6 +142,7 @@ class WaveTransmitterBlockEntityRenderer(
             west = UvRect(1f, 11f, 2f, 11.5f),
             up = UvRect(1f, 11f, 2f, 12f),
             down = UvRect(1f, 11f, 2f, 12f),
+            skipFaces = setOf(Direction.DOWN),
         )
 
         // captain_banner：举起后绕横杆边缘微幅迎风摆动
@@ -158,6 +162,7 @@ class WaveTransmitterBlockEntityRenderer(
             west = UvRect(15.5f, 7f, 16f, 11f),
             up = UvRect(12f, 7f, 16f, 7.5f),
             down = UvRect(12f, 10.5f, 16f, 11f),
+            skipFaces = if (eased <= 0.02f) setOf(Direction.UP) else emptySet(),
         )
         poseStack.popPose()
 
@@ -203,10 +208,12 @@ class WaveTransmitterBlockEntityRenderer(
         z2: Float,
         side: UvRect,
         cap: UvRect,
+        skipFaces: Set<Direction> = emptySet(),
     ) = renderBoxUniform(
         poseStack, vc, sprite, light, overlay,
         x1, y1, z1, x2, y2, z2,
         north = side, east = side, south = side, west = side, up = cap, down = cap,
+        skipFaces = skipFaces,
     )
 
     private fun renderBoxUniform(
@@ -227,6 +234,7 @@ class WaveTransmitterBlockEntityRenderer(
         west: UvRect,
         up: UvRect,
         down: UvRect,
+        skipFaces: Set<Direction> = emptySet(),
     ) {
         val x1 = px1 / 16f
         val y1 = py1 / 16f
@@ -240,47 +248,59 @@ class WaveTransmitterBlockEntityRenderer(
         val nMat = pose.normal()
 
         // NORTH (-Z)
-        emitQuad(mat, nMat, vc, sprite, light, overlay, 0f, 0f, -1f,
-            x2, y2, z1, north.u1, north.v1,
-            x2, y1, z1, north.u1, north.v2,
-            x1, y1, z1, north.u2, north.v2,
-            x1, y2, z1, north.u2, north.v1,
-        )
+        if (Direction.NORTH !in skipFaces) {
+            emitQuad(mat, nMat, vc, sprite, light, overlay, 0f, 0f, -1f,
+                x2, y2, z1, north.u1, north.v1,
+                x2, y1, z1, north.u1, north.v2,
+                x1, y1, z1, north.u2, north.v2,
+                x1, y2, z1, north.u2, north.v1,
+            )
+        }
         // SOUTH (+Z)
-        emitQuad(mat, nMat, vc, sprite, light, overlay, 0f, 0f, 1f,
-            x1, y2, z2, south.u1, south.v1,
-            x1, y1, z2, south.u1, south.v2,
-            x2, y1, z2, south.u2, south.v2,
-            x2, y2, z2, south.u2, south.v1,
-        )
+        if (Direction.SOUTH !in skipFaces) {
+            emitQuad(mat, nMat, vc, sprite, light, overlay, 0f, 0f, 1f,
+                x1, y2, z2, south.u1, south.v1,
+                x1, y1, z2, south.u1, south.v2,
+                x2, y1, z2, south.u2, south.v2,
+                x2, y2, z2, south.u2, south.v1,
+            )
+        }
         // EAST (+X)
-        emitQuad(mat, nMat, vc, sprite, light, overlay, 1f, 0f, 0f,
-            x2, y2, z2, east.u1, east.v1,
-            x2, y1, z2, east.u1, east.v2,
-            x2, y1, z1, east.u2, east.v2,
-            x2, y2, z1, east.u2, east.v1,
-        )
+        if (Direction.EAST !in skipFaces) {
+            emitQuad(mat, nMat, vc, sprite, light, overlay, 1f, 0f, 0f,
+                x2, y2, z2, east.u1, east.v1,
+                x2, y1, z2, east.u1, east.v2,
+                x2, y1, z1, east.u2, east.v2,
+                x2, y2, z1, east.u2, east.v1,
+            )
+        }
         // WEST (-X)
-        emitQuad(mat, nMat, vc, sprite, light, overlay, -1f, 0f, 0f,
-            x1, y2, z1, west.u1, west.v1,
-            x1, y1, z1, west.u1, west.v2,
-            x1, y1, z2, west.u2, west.v2,
-            x1, y2, z2, west.u2, west.v1,
-        )
+        if (Direction.WEST !in skipFaces) {
+            emitQuad(mat, nMat, vc, sprite, light, overlay, -1f, 0f, 0f,
+                x1, y2, z1, west.u1, west.v1,
+                x1, y1, z1, west.u1, west.v2,
+                x1, y1, z2, west.u2, west.v2,
+                x1, y2, z2, west.u2, west.v1,
+            )
+        }
         // UP (+Y)
-        emitQuad(mat, nMat, vc, sprite, light, overlay, 0f, 1f, 0f,
-            x1, y2, z1, up.u1, up.v1,
-            x1, y2, z2, up.u1, up.v2,
-            x2, y2, z2, up.u2, up.v2,
-            x2, y2, z1, up.u2, up.v1,
-        )
+        if (Direction.UP !in skipFaces) {
+            emitQuad(mat, nMat, vc, sprite, light, overlay, 0f, 1f, 0f,
+                x1, y2, z1, up.u1, up.v1,
+                x1, y2, z2, up.u1, up.v2,
+                x2, y2, z2, up.u2, up.v2,
+                x2, y2, z1, up.u2, up.v1,
+            )
+        }
         // DOWN (-Y)
-        emitQuad(mat, nMat, vc, sprite, light, overlay, 0f, -1f, 0f,
-            x1, y1, z2, down.u1, down.v1,
-            x1, y1, z1, down.u1, down.v2,
-            x2, y1, z1, down.u2, down.v2,
-            x2, y1, z2, down.u2, down.v1,
-        )
+        if (Direction.DOWN !in skipFaces) {
+            emitQuad(mat, nMat, vc, sprite, light, overlay, 0f, -1f, 0f,
+                x1, y1, z2, down.u1, down.v1,
+                x1, y1, z1, down.u1, down.v2,
+                x2, y1, z1, down.u2, down.v2,
+                x2, y1, z2, down.u2, down.v1,
+            )
+        }
     }
 
     private fun emitQuad(

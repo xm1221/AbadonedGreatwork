@@ -55,15 +55,15 @@ class MediaPoolBlockEntityRenderer(
 
         val texId = if (energized) TEX_ENERGIZED else TEX_IDLE
         val sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(texId)
-        val vc = bufferSource.getBuffer(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS))
+        val vc = bufferSource.getBuffer(RenderType.entityTranslucentCull(InventoryMenu.BLOCK_ATLAS))
         val light = if (energized) LightTexture.FULL_BRIGHT else packedLight
 
-        val x0 = 3.005f / 16f
-        val x1 = 12.995f / 16f
-        val z0 = 3.005f / 16f
-        val z1 = 12.995f / 16f
-        val y0 = 5.002f / 16f
-        val y1 = (5.05f + 6.90f * displayedFill) / 16f
+        val x0 = 3.08f / 16f
+        val x1 = 12.92f / 16f
+        val z0 = 3.08f / 16f
+        val z1 = 12.92f / 16f
+        val y0 = 5.06f / 16f
+        val y1 = (5.10f + 6.85f * displayedFill) / 16f
 
         val pose = poseStack.last()
         val poseMat = pose.pose()
