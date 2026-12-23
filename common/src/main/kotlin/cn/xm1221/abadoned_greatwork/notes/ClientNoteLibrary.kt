@@ -1,5 +1,7 @@
 package cn.xm1221.abadoned_greatwork.notes
 
+import cn.xm1221.abadoned_greatwork.networking.msg.MsgNoteLibrarySyncS2C
+import cn.xm1221.abadoned_greatwork.ponder.data.PonderChunkHelper
 import net.minecraft.network.chat.Component
 
 /**
@@ -23,6 +25,7 @@ object ClientNoteLibrary {
 
     private val listeners = mutableListOf<() -> Unit>()
     private val resultListeners = mutableListOf<(Boolean, String, List<String>) -> Unit>()
+    private val syncReassembler = PonderChunkHelper.Reassembler()
 
     /** 由客户端初始化时注册：打开笔记库 / 残页预览（隔离 Screen 引用以保证专用服务器安全） */
     var openLibraryScreenHook: (() -> Unit)? = null
@@ -44,6 +47,17 @@ object ClientNoteLibrary {
         resultListeners.remove(listener)
     }
 
+    fun onSyncChunk(sessionId: Int, chunkIndex: Int, lastChunk: Boolean, data: ByteArray) {
+        val full = syncReassembler.accept(sessionId, chunkIndex, lastChunk, data) ?: return
+        val (tags, excluded) = try {
+            MsgNoteLibrarySyncS2C.decodePayload(full)
+        } catch (_: Exception) {
+            return
+        }
+        val parsed = tags.mapNotNull { NoteEntry.fromTag(it) }
+        applySync(parsed, excluded)
+    }
+
     fun applySync(newEntries: List<NoteEntry>, newExcludedActions: Collection<String>) {
         entries = newEntries
         excludedActions = newExcludedActions.toSet()
@@ -63,6 +77,7 @@ object ClientNoteLibrary {
     }
 
     fun clearOnDisconnect() {
+        syncReassembler.reset()
         entries = emptyList()
         excludedActions = emptySet()
         lastResultMessage = null

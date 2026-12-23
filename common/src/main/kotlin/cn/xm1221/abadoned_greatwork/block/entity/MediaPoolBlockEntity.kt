@@ -83,14 +83,10 @@ class MediaPoolBlockEntity(
      */
     fun dispenseToImpetuses(amount: Long, impetuses: List<BlockEntityAbstractImpetus>): Boolean {
         if (amount <= 0L) return true
+        if (impetuses.isEmpty()) return false
         if (storedMedia >= 0L && storedMedia < amount) return false
 
-        if (storedMedia >= 0L) {
-            storedMedia -= amount
-            markDirtyAndSync()
-        }
-
-        val addedMap = HashMap<BlockEntityAbstractImpetus, Long>(impetuses.size)
+        val addedMap = LinkedHashMap<BlockEntityAbstractImpetus, Long>(impetuses.size)
         var left = amount
         while (left > 0L) {
             val eligible = impetuses.filter { imp ->
@@ -118,7 +114,12 @@ class MediaPoolBlockEntity(
             if (roundMoved <= 0L) break
             left -= roundMoved
         }
+        if (left > 0L) return false
 
+        if (storedMedia >= 0L) {
+            storedMedia -= amount
+            markDirtyAndSync()
+        }
         for ((imp, added) in addedMap) {
             if (added > 0L) {
                 imp.setMedia(imp.getMedia() + added)
@@ -135,6 +136,10 @@ class MediaPoolBlockEntity(
     fun chargeFromImpetuses(amount: Long, impetuses: List<BlockEntityAbstractImpetus>): Boolean {
         if (amount <= 0L) return true
         if (impetuses.isEmpty()) return false
+        if (storedMedia < 0L) return true
+
+        val accepted = minOf(amount, (MAX_MEDIA - storedMedia).coerceAtLeast(0L))
+        if (accepted <= 0L) return true
 
         val hasUnlimitedImpetus = impetuses.any { it.getMedia() < 0L }
         if (!hasUnlimitedImpetus) {
@@ -142,12 +147,12 @@ class MediaPoolBlockEntity(
             for (imp in impetuses) {
                 val cur = imp.getMedia().coerceAtLeast(0L)
                 available = if (Long.MAX_VALUE - available < cur) Long.MAX_VALUE else available + cur
-                if (available >= amount) break
+                if (available >= accepted) break
             }
-            if (available < amount) return false
+            if (available < accepted) return false
 
-            val takenMap = HashMap<BlockEntityAbstractImpetus, Long>(impetuses.size)
-            var left = amount
+            val takenMap = LinkedHashMap<BlockEntityAbstractImpetus, Long>(impetuses.size)
+            var left = accepted
             while (left > 0L) {
                 val contributors = impetuses.filter { imp ->
                     val already = takenMap[imp] ?: 0L
@@ -172,6 +177,7 @@ class MediaPoolBlockEntity(
                 if (roundTaken <= 0L) break
                 left -= roundTaken
             }
+            if (left > 0L) return false
 
             for ((imp, taken) in takenMap) {
                 if (taken > 0L) {
@@ -181,12 +187,10 @@ class MediaPoolBlockEntity(
             }
         }
 
-        if (storedMedia >= 0L) {
-            val next = if (Long.MAX_VALUE - storedMedia < amount) MAX_MEDIA else (storedMedia + amount).coerceAtMost(MAX_MEDIA)
-            if (next != storedMedia) {
-                storedMedia = next
-                markDirtyAndSync()
-            }
+        val next = storedMedia + accepted
+        if (next != storedMedia) {
+            storedMedia = next
+            markDirtyAndSync()
         }
         return true
     }

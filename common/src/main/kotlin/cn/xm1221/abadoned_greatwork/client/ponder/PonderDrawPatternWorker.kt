@@ -4,7 +4,7 @@ import cn.xm1221.MieLib.worker.DrawPatternWorker
 import kotlin.math.roundToInt
 
 /**
- * 思索界面的图案颜色覆盖状态，仅在 [HexPonderScreen] 渲染当前演示/沙盒画布期间激活。
+ * 思索界面的图案颜色覆盖状态，仅在 [HexPonderScreen] 渲染当前演示画布期间激活。
  * 通过 MieLib 的 [cn.xm1221.MieLib.registry.DrawPatternHook] 注入颜色，避免重复 Mixin `GuiSpellcasting.render`。
  */
 object PonderPatternColorState {

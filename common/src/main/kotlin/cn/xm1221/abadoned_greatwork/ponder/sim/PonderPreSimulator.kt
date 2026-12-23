@@ -33,13 +33,6 @@ object PonderPreSimulator {
     const val COLOR_EVALUATED = 0xFF64C8FF.toInt()
     const val COLOR_ERRORED = 0xFFFF6B6B.toInt()
 
-    data class SandboxExecResult(
-        val imageNbt: CompoundTag,
-        val resolutionType: String,
-        val consoleLines: List<Component>,
-        val mishapText: Component?,
-    )
-
     fun simulate(scene: PonderSceneDef, player: ServerPlayer): PonderPlaybackBundle {
         val world = player.serverLevel()
         val presets = PonderSceneLoader.presetIotas
@@ -209,29 +202,6 @@ object PonderPreSimulator {
             defaultCursorItemId = scene.cursorItem,
             knowledgeCards = resolvedCards,
             snapshots = snapshots,
-        )
-    }
-
-    fun executeSandbox(player: ServerPlayer, pattern: HexPattern, imageNbt: CompoundTag): SandboxExecResult {
-        val world = player.serverLevel()
-        val image = try {
-            CastingImage.loadFromNbt(imageNbt, world)
-        } catch (_: Exception) {
-            CastingImage()
-        }
-        val env = PonderCastEnv(world, player)
-        val vm = CastingVM(image, env)
-        val res = vm.queueExecuteAndWrapIota(PatternIota(pattern), world)
-        val resolutionName = res.resolutionType.name
-        val isErrored = res.resolutionType == ResolvedPatternType.ERRORED
-        val captured = env.capturedMessages.toList()
-        val mishapText = if (isErrored) captured.lastOrNull() else null
-        val consoleLines = if (isErrored && captured.isNotEmpty()) captured.dropLast(1) else captured
-        return SandboxExecResult(
-            imageNbt = vm.image.serializeToNbt(),
-            resolutionType = resolutionName,
-            consoleLines = consoleLines,
-            mishapText = mishapText,
         )
     }
 

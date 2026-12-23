@@ -44,7 +44,6 @@ class World2DStageRenderer : TianwenStageRenderer {
 
     override val id: String = TianwenApi.STAGE_WORLD_2D
     override val hasLeftPanel: Boolean = true
-    override val supportsSandbox: Boolean = true
 
     private var innerX = 0
     private var innerY = 0

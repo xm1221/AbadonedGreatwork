@@ -60,6 +60,10 @@ object Abadoned_greatwork {
         }
         dev.architectury.event.events.common.LifecycleEvent.SERVER_STOPPED.register { _ ->
             PonderSceneLoader.latestServer = null
+            cn.xm1221.abadoned_greatwork.networking.handler.ServerPacketRateLimits.clearAll()
+        }
+        dev.architectury.event.events.common.PlayerEvent.PLAYER_QUIT.register { player ->
+            cn.xm1221.abadoned_greatwork.networking.handler.ServerPacketRateLimits.onPlayerQuit(player.uuid)
         }
         dev.architectury.event.events.common.PlayerEvent.PLAYER_JOIN.register { player ->
             PonderSceneLoader.syncIndexTo(player)

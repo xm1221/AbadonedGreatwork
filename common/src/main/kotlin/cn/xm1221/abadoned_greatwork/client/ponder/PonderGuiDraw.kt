@@ -38,7 +38,6 @@ object PonderGuiDraw {
 
     const val AMETHYST_BRIGHT = 0xFFB886FF.toInt()
     const val AMETHYST_DARK = 0xFF6A3FB5.toInt()
-    const val SANDBOX_ACCENT = 0xFF5CC47E.toInt()
 
     const val TEXT_MAIN = 0xFFF2EEFA.toInt()
     const val TEXT_BODY = 0xFFD4CBE8.toInt()
@@ -99,7 +98,7 @@ object PonderGuiDraw {
     }
 
     /** 绘制带边框与石板斜面的独立演示施法舞台框，清晰区隔画布区与周围控件。 */
-    fun drawCastingStageFrame(g: GuiGraphics, x: Int, y: Int, w: Int, h: Int, sandboxMode: Boolean) {
+    fun drawCastingStageFrame(g: GuiGraphics, x: Int, y: Int, w: Int, h: Int) {
         if (w < 16 || h < 16) return
         // 内部深邃暗紫板岩渐变底衬
         g.fillGradient(x + 4, y + 4, x + w - 4, y + h - 4, STAGE_BG_TOP, STAGE_BG_BOTTOM)
@@ -122,15 +121,15 @@ object PonderGuiDraw {
         g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, STAGE_FRAME_DARK)
         g.fill(x + w - 2, y + 1, x + w - 1, y + h - 1, STAGE_FRAME_DARK)
 
-        // 内凹镶边（沙盒模式微泛绿意以示可交互）
-        val innerAccent = if (sandboxMode) SANDBOX_ACCENT else AMETHYST_DARK
+        // 内凹镶边
+        val innerAccent = AMETHYST_DARK
         g.fill(x + 3, y + 3, x + w - 3, y + 4, innerAccent)
         g.fill(x + 3, y + h - 4, x + w - 3, y + h - 3, innerAccent)
         g.fill(x + 3, y + 3, x + 4, y + h - 3, innerAccent)
         g.fill(x + w - 4, y + 3, x + w - 3, y + h - 3, innerAccent)
 
         // 四角 3×3 紫水晶铆钉装饰
-        val rivet = if (sandboxMode) SANDBOX_ACCENT else AMETHYST_BRIGHT
+        val rivet = AMETHYST_BRIGHT
         drawRivet(g, x + 1, y + 1, rivet)
         drawRivet(g, x + w - 4, y + 1, rivet)
         drawRivet(g, x + 1, y + h - 4, rivet)

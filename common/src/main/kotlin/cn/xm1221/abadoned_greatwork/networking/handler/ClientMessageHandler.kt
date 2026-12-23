@@ -30,13 +30,8 @@ fun Abadoned_greatworkMessageS2C.applyOnClient(ctx: PacketContext) = ctx.queue {
             PonderClientState.onOpenIndexPacket()
         }
 
-        is MsgPonderSandboxExecS2C -> {
-            PonderClientState.onSandboxResult(this)
-        }
-
         is MsgNoteLibrarySyncS2C -> {
-            val parsed = entries.mapNotNull { NoteEntry.fromTag(it) }
-            ClientNoteLibrary.applySync(parsed, excludedActions)
+            ClientNoteLibrary.onSyncChunk(sessionId, chunkIndex, lastChunk, data)
         }
 
         is MsgNoteResultS2C -> {

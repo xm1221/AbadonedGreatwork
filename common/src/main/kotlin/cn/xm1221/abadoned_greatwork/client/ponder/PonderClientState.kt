@@ -6,7 +6,6 @@ import at.petrak.hexcasting.api.casting.math.HexPattern
 import at.petrak.hexcasting.api.mod.HexTags
 import at.petrak.hexcasting.common.lib.hex.HexActions
 import cn.xm1221.abadoned_greatwork.networking.msg.MsgPonderLoadC2S
-import cn.xm1221.abadoned_greatwork.networking.msg.MsgPonderSandboxExecS2C
 import cn.xm1221.abadoned_greatwork.ponder.data.PonderCategory
 import cn.xm1221.abadoned_greatwork.ponder.data.PonderChunkHelper
 import cn.xm1221.abadoned_greatwork.ponder.data.PonderIndexEntry
@@ -91,15 +90,6 @@ object PonderClientState {
                 mc.setScreen(HexPonderScreen(bundle, pendingReturnScreen ?: cur))
             }
             pendingReturnScreen = null
-        }
-    }
-
-    fun onSandboxResult(msg: MsgPonderSandboxExecS2C) {
-        Minecraft.getInstance().execute {
-            val screen = Minecraft.getInstance().screen
-            if (screen is HexPonderScreen) {
-                screen.onSandboxResult(msg)
-            }
         }
     }
 

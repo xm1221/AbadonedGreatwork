@@ -21,7 +21,6 @@ class Interaction2DStageRenderer : TianwenStageRenderer {
 
     override val id: String = TianwenApi.STAGE_INTERACTION_2D
     override val hasLeftPanel: Boolean = false
-    override val supportsSandbox: Boolean = false
 
     private data class SlotEntry(
         val itemId: String,

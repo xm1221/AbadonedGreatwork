@@ -3,6 +3,10 @@ package cn.xm1221.abadoned_greatwork.casting.circles
 import at.petrak.hexcasting.api.casting.circles.CircleExecutionState
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.ListTag
+import net.minecraft.nbt.Tag
+import net.minecraft.server.level.ServerLevel
 
 /**
  * 一个合并点的「到达登记表」。
@@ -48,5 +52,42 @@ class MergeBuffer(val pos: BlockPos, val outDir: Direction) {
             enteredFrom = outDir,
             image = merged,
         )
+    }
+
+    fun save(): CompoundTag {
+        val tag = CompoundTag()
+        tag.putLong(TAG_POS, pos.asLong())
+        tag.putString(TAG_OUT_DIR, outDir.name)
+        val list = ListTag()
+        for (arrival in arrivals) {
+            list.add(arrival.save())
+        }
+        tag.put(TAG_ARRIVALS, list)
+        return tag
+    }
+
+    companion object {
+        private const val TAG_POS = "pos"
+        private const val TAG_OUT_DIR = "out_dir"
+        private const val TAG_ARRIVALS = "arrivals"
+
+        @JvmStatic
+        fun load(tag: CompoundTag, level: ServerLevel): MergeBuffer? {
+            if (!tag.contains(TAG_POS, Tag.TAG_LONG.toInt())) return null
+            val pos = BlockPos.of(tag.getLong(TAG_POS))
+            val dirName = tag.getString(TAG_OUT_DIR)
+            val outDir = Direction.values().firstOrNull { it.name == dirName } ?: return null
+            val list = tag.getList(TAG_ARRIVALS, Tag.TAG_COMPOUND.toInt())
+            val buffer = MergeBuffer(pos, outDir)
+            for (index in 0 until list.size) {
+                val arrival = try {
+                    CircleExecutionState.load(list.getCompound(index), level)
+                } catch (_: Exception) {
+                    null
+                } ?: continue
+                buffer.arrivals.add(arrival)
+            }
+            return if (buffer.arrivals.isEmpty()) null else buffer
+        }
     }
 }

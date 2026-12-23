@@ -11,6 +11,12 @@ object PonderChunkHelper {
     internal const val CHUNK_SIZE = 18_000
     private val NEXT_SESSION = AtomicInteger(1)
 
+    /** 客户端重组单个负载的总字节上限（防止异常/恶意分块流无限追加）。 */
+    const val MAX_TOTAL_BYTES = 32 * 1024 * 1024
+
+    /** 与 [MAX_TOTAL_BYTES] 对应的最大分块数。 */
+    const val MAX_CHUNKS = (MAX_TOTAL_BYTES + CHUNK_SIZE - 1) / CHUNK_SIZE
+
     fun nextSessionId(): Int = NEXT_SESSION.getAndIncrement()
 
     inline fun sendChunks(
@@ -47,14 +53,23 @@ object PonderChunkHelper {
             }
             if (chunkIndex != expectedChunk) {
                 // 失序或丢包则重置会话
-                currentSession = -1
+                reset()
+                return null
+            }
+            if (data.size > CHUNK_SIZE
+                || chunkIndex >= MAX_CHUNKS
+                || buffer.size().toLong() + data.size > MAX_TOTAL_BYTES
+            ) {
+                // 超出单片/总量上限：丢弃整个会话，后续同会话分块也会因序号不匹配被拒
+                reset()
                 return null
             }
             buffer.write(data)
             expectedChunk++
             if (!lastChunk) return null
-            currentSession = -1
-            return buffer.toByteArray()
+            val out = buffer.toByteArray()
+            reset()
+            return out
         }
 
         fun reset() {

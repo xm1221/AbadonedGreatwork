@@ -23,9 +23,6 @@ interface TianwenStageRenderer {
     /** 按当前步骤动态决定是否展示左侧「施法栈与映像态」侧边栏（默认沿用 [hasLeftPanel]）。 */
     fun shouldShowLeftPanel(snapshots: List<StepSnapshot>, currentStepIndex: Int): Boolean = hasLeftPanel
 
-    /** 是否支持右下角「试绘」沙盒模式（仅咒术网格舞台需要）。 */
-    val supportsSandbox: Boolean get() = false
-
     /** 每次切换到该舞台或窗口尺寸变化时重置/初始化视口区域。 */
     fun onLayout(innerX: Int, innerY: Int, innerW: Int, innerH: Int) {}
 

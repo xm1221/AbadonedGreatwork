@@ -20,6 +20,7 @@ import cn.xm1221.abadoned_greatwork.casting.circles.DirectrixConflictTracker
 import cn.xm1221.abadoned_greatwork.casting.circles.ForkedExecutionState
 import cn.xm1221.abadoned_greatwork.casting.circles.ImpetusBranchHost
 import cn.xm1221.abadoned_greatwork.casting.circles.MishapConflictingImpetus
+import cn.xm1221.abadoned_greatwork.casting.circles.MishapTooManyBranches
 import cn.xm1221.abadoned_greatwork.casting.circles.forkImage
 import cn.xm1221.abadoned_greatwork.registry.Abadoned_greatworkBlockEntities
 import net.minecraft.core.BlockPos
@@ -277,6 +278,10 @@ class MultiDirectrixPBlock(properties: Properties) : BlockCircleComponent(proper
             }
         }
         if (perExit.isEmpty()) return ICircleComponent.ControlFlow.Stop()
+        if (host != null && !host.abwCanAddBranches(perExit.size - 1)) {
+            MishapTooManyBranches(pos).triggerInCircle(perExit.first().second, env, bs)
+            return ICircleComponent.ControlFlow.Stop()
+        }
 
         // 染色跟着主出口那条波的栈顶走
         be?.setTint(iotaTintOf(perExit.first().second.stack.lastOrNull()))

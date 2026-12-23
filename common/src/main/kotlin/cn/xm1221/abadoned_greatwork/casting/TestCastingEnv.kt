@@ -44,12 +44,14 @@ class TestCastingEnv(world: ServerLevel, val caster: LivingEntity?, val vec: Vec
         return InteractionHand.MAIN_HAND
     }
 
-    override fun getUsableStacks(mode: StackDiscoveryMode?): List<ItemStack?>? {
-        return null
+    // 上游契约要求非空 List（queryForMatchingStack / getHeldItemToOperateOn / withdrawItem 会直接遍历）；
+    // 验证环境不持有任何物品，返回空表。
+    override fun getUsableStacks(mode: StackDiscoveryMode?): List<ItemStack> {
+        return emptyList()
     }
 
-    override fun getPrimaryStacks(): List<HeldItemInfo?>? {
-        return null
+    override fun getPrimaryStacks(): List<HeldItemInfo> {
+        return emptyList()
     }
 
     override fun replaceItem(

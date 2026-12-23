@@ -427,12 +427,16 @@ object AmbitNetwork {
         wb.ownerByPos.remove(pos)
         wb.orderByPos.remove(pos)
         var visualsChanged = false
-        wb.holdersByAnchor.remove(pos)?.forEach { impPos ->
+        val affectedImpetuses = wb.holdersByAnchor.remove(pos)?.toList().orEmpty()
+        affectedImpetuses.forEach { impPos ->
             val oldVisual = wb.activeVisualsByImpetus[impPos]
             if (oldVisual != null) {
                 val remaining = oldVisual.orderedAnchors.filter { it != pos }
                 if (remaining.size < 2) {
                     wb.activeVisualsByImpetus.remove(impPos)
+                    for (remainingAnchor in remaining) {
+                        removeHolderAndMaybeExtinguish(level, wb, remainingAnchor, impPos)
+                    }
                 } else {
                     wb.activeVisualsByImpetus[impPos] = oldVisual.copy(
                         orderedAnchors = remaining,

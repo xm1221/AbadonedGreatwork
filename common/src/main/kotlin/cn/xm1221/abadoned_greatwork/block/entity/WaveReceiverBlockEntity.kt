@@ -68,7 +68,7 @@ class WaveReceiverBlockEntity(
     fun canReceiveWave(gameTime: Long): Boolean {
         if (executionState != null) return false
         val host = this as? ImpetusBranchHost
-        if (host != null && (host.abwBranches().isNotEmpty() || host.abwMergeBuffers().isNotEmpty())) {
+        if (host != null && host.abwHasPendingWork()) {
             return false
         }
         // 首帧未收波或 /time 回退时直接放行，避免负数差值/溢出误判冷却

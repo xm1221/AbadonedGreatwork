@@ -23,11 +23,28 @@ import java.util.List;
  */
 public interface ImpetusBranchHost {
 
+    /** 单颗促动石同时存活的分支波上限，防止回环内误接分合石导致指数级分叉。 */
+    int MAX_ACTIVE_BRANCHES = 64;
+
     /** 活着（还没走完）的分支波。**可能为空表，不要缓存引用**。 */
     List<CircleExecutionState> abwBranches();
 
-    /** 挂一条新分支上去，下一 tick 开始跟着走。 */
-    void abwAddBranch(CircleExecutionState branch);
+    /** 当前分支表还能否再容纳 {@code count} 条新分支（含读档后尚未物化的分支）。 */
+    boolean abwCanAddBranches(int count);
+
+    /**
+     * 挂一条新分支上去，下一 tick 开始跟着走。
+     *
+     * @return 已达 {@link #MAX_ACTIVE_BRANCHES} 时返回 {@code false} 且不加入；调用方应先用
+     *         {@link #abwCanAddBranches(int)} 校验并触发事故，而不是依赖这里的返回值。
+     */
+    boolean abwAddBranch(CircleExecutionState branch);
+
+    /**
+     * 是否还有未跑完的分支 / 合并点，**包括读档后首个 tick 前尚未反序列化的暂存状态**。
+     * 冲突检测与无线接收判定应使用它，而不是只看 {@link #abwBranches()} / {@link #abwMergeBuffers()}。
+     */
+    boolean abwHasPendingWork();
 
     /**
      * 取（必要时新建）某个合并点的登记表。

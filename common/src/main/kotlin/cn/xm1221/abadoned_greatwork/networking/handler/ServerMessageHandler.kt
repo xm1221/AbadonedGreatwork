@@ -1,7 +1,5 @@
 package cn.xm1221.abadoned_greatwork.networking.handler
 
-import at.petrak.hexcasting.api.casting.math.HexDir
-import at.petrak.hexcasting.api.casting.math.HexPattern
 import cn.xm1221.abadoned_greatwork.config.Abadoned_greatworkServerConfig
 import cn.xm1221.abadoned_greatwork.item.ItemAmethystPen
 import cn.xm1221.abadoned_greatwork.item.ItemNoteScrap
@@ -14,8 +12,6 @@ import cn.xm1221.abadoned_greatwork.networking.msg.MsgNoteUpsertC2S
 import cn.xm1221.abadoned_greatwork.networking.msg.MsgNoteWriteScrapC2S
 import cn.xm1221.abadoned_greatwork.networking.msg.MsgPonderLoadC2S
 import cn.xm1221.abadoned_greatwork.networking.msg.MsgPonderLoadS2C
-import cn.xm1221.abadoned_greatwork.networking.msg.MsgPonderSandboxExecC2S
-import cn.xm1221.abadoned_greatwork.networking.msg.MsgPonderSandboxExecS2C
 import cn.xm1221.abadoned_greatwork.notes.NoteEntry
 import cn.xm1221.abadoned_greatwork.notes.NoteLibrary
 import cn.xm1221.abadoned_greatwork.notes.NoteSync
@@ -32,18 +28,45 @@ import net.minecraft.world.item.ItemStack
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-private object NotePacketRateLimiter {
+/** 按玩家、按 gameTime 计的简单冷却限速表。 */
+private class PlayerTickRateLimiter(private val minIntervalTicks: Long) {
     private val lastTickByPlayer = ConcurrentHashMap<UUID, Long>()
-    private const val MIN_INTERVAL_TICKS = 3L
 
     fun allow(player: ServerPlayer): Boolean {
         val now = player.server.overworld().gameTime
         val prev = lastTickByPlayer[player.uuid]
-        if (prev != null && now - prev < MIN_INTERVAL_TICKS) {
+        // now < prev：/time 回退等情况，直接放行并重置
+        if (prev != null && now >= prev && now - prev < minIntervalTicks) {
             return false
         }
         lastTickByPlayer[player.uuid] = now
         return true
+    }
+
+    fun forget(uuid: UUID) {
+        lastTickByPlayer.remove(uuid)
+    }
+
+    fun clear() {
+        lastTickByPlayer.clear()
+    }
+}
+
+private val NotePacketRateLimiter = PlayerTickRateLimiter(3L)
+
+/** 思索加载会跑完整预模拟并分块下发整个 bundle，冷却放宽到 1 秒。 */
+private val PonderLoadRateLimiter = PlayerTickRateLimiter(20L)
+
+/** 服务端限速表的生命周期管理：玩家退出 / 服务器停止时清掉记录，避免离线玩家条目无限累积。 */
+object ServerPacketRateLimits {
+    fun onPlayerQuit(uuid: UUID) {
+        NotePacketRateLimiter.forget(uuid)
+        PonderLoadRateLimiter.forget(uuid)
+    }
+
+    fun clearAll() {
+        NotePacketRateLimiter.clear()
+        PonderLoadRateLimiter.clear()
     }
 }
 
@@ -51,6 +74,10 @@ fun Abadoned_greatworkMessageC2S.applyOnServer(ctx: PacketContext) = ctx.queue {
     when (this) {
         is MsgPonderLoadC2S -> {
             val player = ctx.player as? ServerPlayer ?: return@queue
+            if (!PonderLoadRateLimiter.allow(player)) {
+                player.displayClientMessage(Component.translatable("hexponder.ui.rate_limited"), true)
+                return@queue
+            }
             val scene = PonderSceneLoader.getScene(sceneId) ?: return@queue
             if (!PonderUnlockManager.isUnlocked(player, scene)) {
                 player.displayClientMessage(Component.translatable("hexponder.ui.locked_deny"), true)
@@ -62,26 +89,12 @@ fun Abadoned_greatworkMessageC2S.applyOnServer(ctx: PacketContext) = ctx.queue {
             MsgPonderLoadS2C.sendChunked(player, bundle)
         }
 
-        is MsgPonderSandboxExecC2S -> {
-            val player = ctx.player as? ServerPlayer ?: return@queue
-            val pattern = try {
-                HexPattern.fromAngles(sig, HexDir.valueOf(startDir.uppercase()))
-            } catch (_: Exception) {
-                return@queue
-            }
-            val result = PonderPreSimulator.executeSandbox(player, pattern, imageNbt)
-            MsgPonderSandboxExecS2C(
-                sessionId = sessionId,
-                imageNbt = result.imageNbt,
-                resolutionType = result.resolutionType,
-                consoleLines = result.consoleLines,
-                mishapText = result.mishapText,
-            ).sendToPlayer(player)
-        }
-
         is MsgNoteUpsertC2S -> {
             val player = ctx.player as? ServerPlayer ?: return@queue
-            if (!NotePacketRateLimiter.allow(player)) return@queue
+            if (!NotePacketRateLimiter.allow(player)) {
+                sendNoteRateLimited(player)
+                return@queue
+            }
             if (!ItemAmethystPen.hasPen(player)) {
                 MsgNoteResultS2C(false, "abadoned_greatwork.notes.error.need_pen").sendToPlayer(player)
                 return@queue
@@ -118,7 +131,10 @@ fun Abadoned_greatworkMessageC2S.applyOnServer(ctx: PacketContext) = ctx.queue {
 
         is MsgNoteDeleteC2S -> {
             val player = ctx.player as? ServerPlayer ?: return@queue
-            if (!NotePacketRateLimiter.allow(player)) return@queue
+            if (!NotePacketRateLimiter.allow(player)) {
+                sendNoteRateLimited(player)
+                return@queue
+            }
             if (!ItemAmethystPen.hasPen(player)) {
                 MsgNoteResultS2C(false, "abadoned_greatwork.notes.error.need_pen").sendToPlayer(player)
                 return@queue
@@ -132,7 +148,10 @@ fun Abadoned_greatworkMessageC2S.applyOnServer(ctx: PacketContext) = ctx.queue {
 
         is MsgNoteReorderC2S -> {
             val player = ctx.player as? ServerPlayer ?: return@queue
-            if (!NotePacketRateLimiter.allow(player)) return@queue
+            if (!NotePacketRateLimiter.allow(player)) {
+                sendNoteRateLimited(player)
+                return@queue
+            }
             if (!ItemAmethystPen.hasPen(player)) {
                 MsgNoteResultS2C(false, "abadoned_greatwork.notes.error.need_pen").sendToPlayer(player)
                 return@queue
@@ -145,7 +164,10 @@ fun Abadoned_greatworkMessageC2S.applyOnServer(ctx: PacketContext) = ctx.queue {
 
         is MsgNoteWriteScrapC2S -> {
             val player = ctx.player as? ServerPlayer ?: return@queue
-            if (!NotePacketRateLimiter.allow(player)) return@queue
+            if (!NotePacketRateLimiter.allow(player)) {
+                sendNoteRateLimited(player)
+                return@queue
+            }
             if (!ItemAmethystPen.hasPen(player)) {
                 MsgNoteResultS2C(false, "abadoned_greatwork.notes.error.need_pen").sendToPlayer(player)
                 return@queue
@@ -175,7 +197,10 @@ fun Abadoned_greatworkMessageC2S.applyOnServer(ctx: PacketContext) = ctx.queue {
 
         is MsgNoteImportScrapC2S -> {
             val player = ctx.player as? ServerPlayer ?: return@queue
-            if (!NotePacketRateLimiter.allow(player)) return@queue
+            if (!NotePacketRateLimiter.allow(player)) {
+                sendNoteRateLimited(player)
+                return@queue
+            }
             val hand = if (offhand) InteractionHand.OFF_HAND else InteractionHand.MAIN_HAND
             val stack = player.getItemInHand(hand)
             if (!stack.`is`(Abadoned_greatworkItems.NOTE_SCRAP.value)) {
@@ -210,4 +235,8 @@ fun Abadoned_greatworkMessageC2S.applyOnServer(ctx: PacketContext) = ctx.queue {
             }
         }
     }
+}
+
+private fun sendNoteRateLimited(player: ServerPlayer) {
+    MsgNoteResultS2C(false, "abadoned_greatwork.notes.error.rate_limited").sendToPlayer(player)
 }

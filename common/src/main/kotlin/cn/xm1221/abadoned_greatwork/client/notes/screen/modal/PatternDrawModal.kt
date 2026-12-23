@@ -92,7 +92,7 @@ class PatternDrawModal(
     }
 
     override fun tick() {
-        // 沙盒模式下跳过原版 GuiSpellcasting.tick() 的法杖手持检测
+        // 跳过原版 GuiSpellcasting.tick() 的法杖手持检测
     }
 
     override fun renderContent(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTicks: Float) {

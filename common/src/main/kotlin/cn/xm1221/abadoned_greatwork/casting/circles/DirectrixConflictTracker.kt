@@ -94,6 +94,6 @@ object DirectrixConflictTracker {
         val be = level.getBlockEntity(impetusPos) as? BlockEntityAbstractImpetus ?: return false
         if (be.executionState != null) return true
         val host = be as? ImpetusBranchHost ?: return false
-        return host.abwBranches().isNotEmpty() || host.abwMergeBuffers().isNotEmpty()
+        return host.abwHasPendingWork()
     }
 }

@@ -1,26 +1,20 @@
 package cn.xm1221.abadoned_greatwork.client.ponder
 
-import at.petrak.hexcasting.api.HexAPI
 import at.petrak.hexcasting.api.casting.eval.ResolvedPatternType
-import at.petrak.hexcasting.api.casting.eval.vm.CastingImage
 import at.petrak.hexcasting.api.casting.iota.IotaType
 import at.petrak.hexcasting.api.casting.math.HexCoord
 import at.petrak.hexcasting.api.casting.math.HexDir
 import at.petrak.hexcasting.api.casting.math.HexPattern
 import at.petrak.hexcasting.api.utils.coordToPx
 import at.petrak.hexcasting.api.utils.pxToCoord
-import at.petrak.hexcasting.client.gui.GuiSpellcasting
 import at.petrak.hexcasting.client.render.drawPatternFromPoints
 import at.petrak.hexcasting.client.render.drawSpot
 import at.petrak.hexcasting.client.render.findDupIndices
 import at.petrak.hexcasting.common.lib.HexSounds
-import cn.xm1221.MieLib.client.mielib
 import cn.xm1221.MieLib.registry.DrawPatternHook
 import cn.xm1221.abadoned_greatwork.api.tianwen.TianwenApi
 import cn.xm1221.abadoned_greatwork.api.tianwen.TianwenStageRegistry
 import cn.xm1221.abadoned_greatwork.api.tianwen.TianwenStageRenderer
-import cn.xm1221.abadoned_greatwork.networking.msg.MsgPonderSandboxExecC2S
-import cn.xm1221.abadoned_greatwork.networking.msg.MsgPonderSandboxExecS2C
 import cn.xm1221.abadoned_greatwork.ponder.data.PonderPlaybackBundle
 import cn.xm1221.abadoned_greatwork.ponder.data.StepSnapshot
 import com.mojang.blaze3d.systems.RenderSystem
@@ -31,12 +25,10 @@ import net.minecraft.client.renderer.GameRenderer
 import net.minecraft.client.resources.language.I18n
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.Tag
 import net.minecraft.network.chat.Component
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.util.Mth
-import net.minecraft.world.InteractionHand
 import net.minecraft.world.phys.Vec2
 import org.lwjgl.glfw.GLFW
 import kotlin.math.floor
@@ -53,7 +45,7 @@ import kotlin.math.roundToInt
  * - 通过 MieLib 的 [DrawPatternHook] 注入演示图案颜色；
  * - 左侧 Tag-Only 施法栈、CastingImage 映像态与输出/事故台；
  * - 锚定到画布/栈槽/映像的像素引线浮动提示气泡；
- * - 时间轴跳转、单步前后、倍速、可折叠知识点抽屉与「亲自一试」交互沙盒。
+ * - 时间轴跳转、单步前后、倍速、可折叠知识点抽屉。
  */
 class HexPonderScreen(
     initialBundle: PonderPlaybackBundle,
@@ -77,20 +69,7 @@ class HexPonderScreen(
     private var knowledgeOpen: Boolean = false
     private var hoveredStackTag: CompoundTag? = null
 
-    // 沙盒模式（「亲自一试」）状态
-    private var sandboxMode: Boolean = false
     private val stageRenderers = HashMap<String, TianwenStageRenderer>()
-    private var sandboxSpellcasting: GuiSpellcasting? = null
-    private var sandboxImageNbt: CompoundTag = CompoundTag()
-    private var sandboxStackTags: List<CompoundTag> = emptyList()
-    private var sandboxRavenmindTag: CompoundTag? = null
-    private var sandboxOpenParens: Int = 0
-    private var sandboxParenthesizedTags: List<CompoundTag> = emptyList()
-    private var sandboxEscapeNext: Boolean = false
-    private var sandboxConsoleLines: List<Component> = emptyList()
-    private var sandboxMishap: Component? = null
-    private var sandboxColorMap: MutableMap<Int, Pair<Int, Int>> = HashMap()
-    private var sandboxSessionSeq: Int = 1
 
     // 布局缓存（全部整数像素网格对齐）
     private var pad = 8
@@ -147,9 +126,6 @@ class HexPonderScreen(
     override fun init() {
         super.init()
         computeLayout()
-        if (sandboxMode) {
-            setupSandboxWidget()
-        }
     }
 
     fun reloadBundle(newBundle: PonderPlaybackBundle) {
@@ -161,7 +137,6 @@ class HexPonderScreen(
         this.stepFinishedTriggered = false
         this.stackScroll = 0
         this.knowledgeScroll = 0
-        if (sandboxMode) exitSandbox()
         computeLayout()
     }
 
@@ -177,15 +152,9 @@ class HexPonderScreen(
     }
 
     private fun isCurrentLeftPanelVisible(): Boolean {
-        if (sandboxMode) return true
         val sid = currentStageId()
         if (sid == TianwenApi.STAGE_HEX_GRID) return true
         return activeStageRenderer()?.shouldShowLeftPanel(bundle.snapshots, currentStepIndex) == true
-    }
-
-    private fun currentStageSupportsSandbox(): Boolean {
-        val sid = currentStageId()
-        return sid == TianwenApi.STAGE_HEX_GRID || activeStageRenderer()?.supportsSandbox == true
     }
 
     private fun computeLayout() {
@@ -275,34 +244,18 @@ class HexPonderScreen(
             addBtn(22, "2x", active = speed == 2.0f) { speed = 2.0f; rebuildButtons() }
         }
 
-        // 右对齐功能开关：[亲自一试] & [知识点]
+        // 右对齐功能开关：[知识点]
         val kwW = if (compact) 42 else 54
-        val sbW = if (compact) 48 else 62
         val rightEdge = width - pad - 5
         val kwX = rightEdge - kwW
-        val sbX = kwX - (if (compact) 2 else 4) - sbW
-        buttons.add(BtnBox(sbX, by, sbW, bh, text("hexponder.ui.sandbox"), active = sandboxMode, enabled = total > 0 && currentStageSupportsSandbox()) {
-            toggleSandbox()
-        })
         buttons.add(BtnBox(kwX, by, kwW, bh, text("hexponder.ui.knowledge"), active = knowledgeOpen, enabled = bundle.knowledgeCards.isNotEmpty()) {
             knowledgeOpen = !knowledgeOpen
             computeLayout()
         })
-
-        // 沙盒内清空按键
-        if (sandboxMode) {
-            buttons.add(BtnBox(innerX + innerW - 46, innerY + 4, 42, 16, text("hexponder.ui.clear")) {
-                clearSandboxPatterns()
-            })
-        }
     }
 
     override fun tick() {
         super.tick()
-        if (sandboxMode) {
-            sandboxSpellcasting?.tick()
-            return
-        }
         val snap = currentSnapshot() ?: return
 
         val strokeTicks = snap.strokeTicks.coerceAtLeast(1)
@@ -381,7 +334,6 @@ class HexPonderScreen(
     }
 
     private fun togglePlay() {
-        if (sandboxMode) exitSandbox()
         if (!playing && currentStepIndex >= bundle.snapshots.lastIndex &&
             stepTicks >= (currentSnapshot()?.let { it.strokeTicks + it.holdTicks } ?: 0)
         ) {
@@ -393,7 +345,6 @@ class HexPonderScreen(
     }
 
     private fun restart() {
-        if (sandboxMode) exitSandbox()
         currentStepIndex = 0
         stepTicks = 0f
         lastSegmentSounded = -1
@@ -404,7 +355,6 @@ class HexPonderScreen(
     }
 
     private fun stepTo(targetIdx: Int, autoPlay: Boolean) {
-        if (sandboxMode) exitSandbox()
         if (bundle.snapshots.isEmpty()) return
         val prevShowLeft = isCurrentLeftPanelVisible()
         currentStepIndex = targetIdx.coerceIn(0, bundle.snapshots.lastIndex)
@@ -418,112 +368,6 @@ class HexPonderScreen(
         } else {
             activeStageRenderer()?.onLayout(innerX, innerY, innerW, innerH)
             rebuildButtons()
-        }
-    }
-
-    private fun toggleSandbox() {
-        if (sandboxMode) {
-            exitSandbox()
-        } else {
-            enterSandbox()
-        }
-    }
-
-    private fun enterSandbox() {
-        sandboxMode = true
-        playing = false
-        val stateSnap = effectiveStateSnapshot()
-        sandboxImageNbt = stateSnap?.imageNbt?.copy() ?: CompoundTag()
-        sandboxStackTags = stateSnap?.stackTags?.toList() ?: emptyList()
-        sandboxRavenmindTag = stateSnap?.ravenmindTag?.copy()
-        sandboxOpenParens = stateSnap?.openParens ?: 0
-        sandboxParenthesizedTags = stateSnap?.parenthesizedTags?.toList()
-            ?: extractParenthesizedTags(sandboxImageNbt)
-        sandboxEscapeNext = stateSnap?.escapeNext ?: false
-        sandboxConsoleLines = emptyList()
-        sandboxMishap = null
-        sandboxColorMap.clear()
-        setupSandboxWidget()
-        rebuildButtons()
-    }
-
-    private fun extractParenthesizedTags(imageNbt: CompoundTag): List<CompoundTag> {
-        if (!imageNbt.contains(CastingImage.TAG_PARENTHESIZED, Tag.TAG_COMPOUND.toInt())) {
-            return emptyList()
-        }
-        val parenObj = imageNbt.getCompound(CastingImage.TAG_PARENTHESIZED)
-        val iotas = parenObj.getList(CastingImage.ParenthesizedIota.TAG_IOTAS, Tag.TAG_COMPOUND.toInt())
-        val out = ArrayList<CompoundTag>(iotas.size)
-        for (i in 0 until iotas.size) {
-            out.add(iotas.getCompound(i))
-        }
-        return out
-    }
-
-    private fun exitSandbox() {
-        sandboxMode = false
-        sandboxSpellcasting = null
-        Minecraft.getInstance().soundManager.stop(HexSounds.CASTING_AMBIANCE.location, null)
-        rebuildButtons()
-    }
-
-    private fun setupSandboxWidget() {
-        val mc = Minecraft.getInstance()
-        val sc = GuiSpellcasting(InteractionHand.MAIN_HAND, ArrayList(), emptyList(), null, 0)
-        sc.init(mc, width, height)
-        mc.soundManager.stop(HexSounds.CASTING_AMBIANCE.location, null)
-
-        val access = sc.mielib()
-        access.setTickEnabled(false)
-        access.setSendPatternPackets(false)
-        access.setHexSizeOverride(bundle.hexSize.coerceIn(14f, 24f))
-        access.setCoordsOffsetOverride(Vec2(innerX + innerW / 2f, innerY + innerH / 2f + 4f))
-        access.setOnDrawPattern { pattern ->
-            sandboxSessionSeq++
-            val seq = sandboxSessionSeq
-            MsgPonderSandboxExecC2S(seq, pattern.anglesSignature(), pattern.startDir.name, sandboxImageNbt).sendToServer()
-        }
-        sandboxSpellcasting = sc
-    }
-
-    private fun clearSandboxPatterns() {
-        val sc = sandboxSpellcasting ?: return
-        sc.mielib().clearPatterns()
-        sandboxColorMap.clear()
-        playUiSound(HexSounds.STAFF_RESET)
-    }
-
-    fun onSandboxResult(msg: MsgPonderSandboxExecS2C) {
-        if (!sandboxMode) return
-        sandboxImageNbt = msg.imageNbt
-        val stackList = msg.imageNbt.getList("stack", Tag.TAG_COMPOUND.toInt())
-        val tags = ArrayList<CompoundTag>(stackList.size)
-        for (i in 0 until stackList.size) {
-            tags.add(stackList.getCompound(i))
-        }
-        sandboxStackTags = tags
-        val userdata = msg.imageNbt.getCompound("userdata")
-        sandboxRavenmindTag = if (userdata.contains(HexAPI.RAVENMIND_USERDATA, Tag.TAG_COMPOUND.toInt())) {
-            userdata.getCompound(HexAPI.RAVENMIND_USERDATA)
-        } else {
-            null
-        }
-        sandboxOpenParens = msg.imageNbt.getInt("open_parens")
-        sandboxParenthesizedTags = extractParenthesizedTags(msg.imageNbt)
-        sandboxEscapeNext = msg.imageNbt.getBoolean("escape_next")
-        sandboxConsoleLines = msg.consoleLines
-        sandboxMishap = msg.mishapText
-
-        val sc = sandboxSpellcasting
-        if (sc != null) {
-            val type = runCatching { ResolvedPatternType.valueOf(msg.resolutionType) }
-                .getOrDefault(ResolvedPatternType.EVALUATED)
-            sc.mielib().setLastPatternType(type)
-        }
-        when (msg.resolutionType) {
-            "ERRORED" -> playUiSound(HexSounds.CAST_FAILURE)
-            "ESCAPED" -> playUiSound(HexSounds.CAST_NORMAL)
-            else -> playUiSound(HexSounds.CAST_SPELL)
         }
     }
 
@@ -560,9 +404,7 @@ class HexPonderScreen(
         }
 
         // 演示提示文本（Z = 310，低于弹出式札记弹窗 Z = 360）
-        if (!sandboxMode) {
-            renderCalloutIfPresent(graphics)
-        }
+        renderCalloutIfPresent(graphics)
         if (knowledgeOpen && knowledgeW == 0) {
             // 小屏 / GUI Scale 4x 弹出式知识点浮层（最高内容图层 Z = 360，盖过提示文本与引导线）
             val (ox, oy, ow, oh) = popupBounds()
@@ -584,9 +426,7 @@ class HexPonderScreen(
             hoveredStackTag?.let { tag ->
                 graphics.renderTooltip(font, IotaType.getDisplay(tag), mouseX, mouseY)
             }
-            if (!sandboxMode) {
-                activeStageRenderer()?.renderOverlayTooltip(minecraft!!, font, graphics, mouseX, mouseY)
-            }
+            activeStageRenderer()?.renderOverlayTooltip(minecraft!!, font, graphics, mouseX, mouseY)
         }
         renderTimelineTooltip(graphics, mouseX, mouseY)
     }
@@ -603,9 +443,7 @@ class HexPonderScreen(
         g.drawString(font, titleStr, titleX, topBarY + 4, PonderGuiDraw.TEXT_MAIN, true)
 
         val snap = currentSnapshot()
-        val subLine = if (sandboxMode) {
-            text("hexponder.ui.sandbox_badge")
-        } else if (snap != null && snap.title.isNotEmpty()) {
+        val subLine = if (snap != null && snap.title.isNotEmpty()) {
             localize(snap.title)
         } else {
             localize(bundle.subtitle)
@@ -614,32 +452,29 @@ class HexPonderScreen(
         val trimmedSub = font.plainSubstrByWidth(subLine, maxSubW)
         g.drawString(font, trimmedSub, titleX, topBarY + 14, PonderGuiDraw.TEXT_MUTED, false)
 
-        // 右侧步骤与模式徽章
-        val stepStr = if (sandboxMode) {
-            text("hexponder.ui.sandbox_badge")
-        } else if (bundle.snapshots.isNotEmpty()) {
+        // 右侧步骤徽章
+        val stepStr = if (bundle.snapshots.isNotEmpty()) {
             "${currentStepIndex + 1}/${bundle.snapshots.size}"
         } else {
             "0/0"
         }
-        val badgeColor = if (sandboxMode) PonderGuiDraw.SANDBOX_ACCENT else PonderGuiDraw.TEXT_CYAN
         val badgeX = width - pad - 68 - font.width(stepStr) - 8
-        g.drawString(font, stepStr, badgeX, topBarY + 9, badgeColor, true)
+        g.drawString(font, stepStr, badgeX, topBarY + 9, PonderGuiDraw.TEXT_CYAN, true)
     }
 
     private fun renderLeftPanel(g: GuiGraphics, mouseX: Int, mouseY: Int) {
         hoveredStackTag = null
         PonderGuiDraw.drawBeveledPanel(g, leftX, bodyY, leftW, bodyH)
 
-        val snap = if (sandboxMode) null else effectiveStateSnapshot()
-        val stackTags = if (sandboxMode) sandboxStackTags else (snap?.stackTags ?: emptyList())
-        val openParens = if (sandboxMode) sandboxOpenParens else (snap?.openParens ?: 0)
-        val escapeNext = if (sandboxMode) sandboxEscapeNext else (snap?.escapeNext ?: false)
-        val ravenTag = if (sandboxMode) sandboxRavenmindTag else snap?.ravenmindTag
-        val consoleLines = if (sandboxMode) sandboxConsoleLines else (snap?.consoleLines ?: emptyList())
-        val mishapText = if (sandboxMode) sandboxMishap else snap?.mishapText
-        val poppedCount = if (sandboxMode) 0 else (snap?.poppedCount ?: 0)
-        val pushedCount = if (sandboxMode) 0 else (snap?.pushedCount ?: 0)
+        val snap = effectiveStateSnapshot()
+        val stackTags = snap?.stackTags ?: emptyList()
+        val openParens = snap?.openParens ?: 0
+        val escapeNext = snap?.escapeNext ?: false
+        val ravenTag = snap?.ravenmindTag
+        val consoleLines = snap?.consoleLines ?: emptyList()
+        val mishapText = snap?.mishapText
+        val poppedCount = snap?.poppedCount ?: 0
+        val pushedCount = snap?.pushedCount ?: 0
 
         // 标题行：施法栈
         g.drawString(font, text("hexponder.ui.stack_header"), leftX + 6, bodyY + 5, PonderGuiDraw.AMETHYST_BRIGHT, true)
@@ -677,7 +512,7 @@ class HexPonderScreen(
                     hoveredStackTag = tag
                 }
 
-                val isNewlyPushed = !sandboxMode && pushedCount > 0 && realIdx >= stackTags.size - pushedCount
+                val isNewlyPushed = pushedCount > 0 && realIdx >= stackTags.size - pushedCount
                 val iotaCol = 0xFF000000.toInt() or (IotaType.getColor(tag) and 0xFFFFFF)
 
                 PonderGuiDraw.drawRecessedBox(
@@ -707,7 +542,7 @@ class HexPonderScreen(
         g.disableScissor()
 
         // 弹出提示条（如果有消费）
-        if (poppedCount > 0 && !sandboxMode) {
+        if (poppedCount > 0) {
             val popTxt = I18n.get("hexponder.ui.popped_hint", poppedCount)
             g.drawString(font, font.plainSubstrByWidth(popTxt, leftW - 14), leftX + 6, stackBoxY + stackBoxH + 2, PonderGuiDraw.TEXT_ERR, false)
         }
@@ -754,46 +589,42 @@ class HexPonderScreen(
 
     private fun renderStagePanel(g: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         // 明确区分带有石板边框与紫晶角钉的施法演示区
-        PonderGuiDraw.drawCastingStageFrame(g, stageX, stageY, stageW, stageH, sandboxMode)
+        PonderGuiDraw.drawCastingStageFrame(g, stageX, stageY, stageW, stageH)
 
         val snap = currentSnapshot()
-        val labelTitle = if (!sandboxMode && snap != null) {
+        val labelTitle = if (snap != null) {
             if (snap.title.isNotEmpty()) localize(snap.title) else snap.stepType
         } else {
             ""
         }
 
         g.enableScissor(innerX, innerY, innerX + innerW, innerY + innerH)
-        if (sandboxMode) {
-            renderSandboxStage(g, mouseX, mouseY, partialTick)
-        } else {
-            val customStage = activeStageRenderer()
-            if (customStage != null) {
-                customStage.renderStage(
-                    mc = minecraft!!,
-                    font = font,
-                    g = g,
-                    innerX = innerX,
-                    innerY = innerY,
-                    innerW = innerW,
-                    innerH = innerH,
-                    snapshots = bundle.snapshots,
-                    currentStepIndex = currentStepIndex,
-                    stepTicks = stepTicks,
-                    partialTick = partialTick,
-                    playing = playing,
-                    speed = speed,
-                    mouseX = mouseX,
-                    mouseY = mouseY,
-                )
-                if (snap != null && snap.hasDisplayPattern) {
-                    renderCornerMiniHexCard(g, snap, partialTick, topOffset = if (labelTitle.isNotEmpty()) 24 else 6)
-                }
-                renderParenthesizedTray(g, mouseX, mouseY)
-            } else {
-                renderPlaybackStage(g, partialTick)
-                renderParenthesizedTray(g, mouseX, mouseY)
+        val customStage = activeStageRenderer()
+        if (customStage != null) {
+            customStage.renderStage(
+                mc = minecraft!!,
+                font = font,
+                g = g,
+                innerX = innerX,
+                innerY = innerY,
+                innerW = innerW,
+                innerH = innerH,
+                snapshots = bundle.snapshots,
+                currentStepIndex = currentStepIndex,
+                stepTicks = stepTicks,
+                partialTick = partialTick,
+                playing = playing,
+                speed = speed,
+                mouseX = mouseX,
+                mouseY = mouseY,
+            )
+            if (snap != null && snap.hasDisplayPattern) {
+                renderCornerMiniHexCard(g, snap, partialTick, topOffset = if (labelTitle.isNotEmpty()) 24 else 6)
             }
+            renderParenthesizedTray(g, mouseX, mouseY)
+        } else {
+            renderPlaybackStage(g, partialTick)
+            renderParenthesizedTray(g, mouseX, mouseY)
         }
         g.disableScissor()
 
@@ -814,24 +645,10 @@ class HexPonderScreen(
         }
     }
 
-    private fun renderSandboxStage(g: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
-        val sc = sandboxSpellcasting ?: return
-        val hexSize = bundle.hexSize.coerceIn(14f, 24f)
-        val offset = Vec2(innerX + innerW / 2f, innerY + innerH / 2f + 4f)
-        renderLatticeDots(g, hexSize, offset)
-
-        PonderPatternColorState.begin(sandboxColorMap)
-        try {
-            sc.render(g, mouseX, mouseY, partialTick)
-        } finally {
-            PonderPatternColorState.end()
-        }
-    }
-
     private fun renderParenthesizedTray(g: GuiGraphics, mouseX: Int, mouseY: Int) {
         val stateSnap = effectiveStateSnapshot()
-        val openParens = if (sandboxMode) sandboxOpenParens else (stateSnap?.openParens ?: 0)
-        val parenTags = if (sandboxMode) sandboxParenthesizedTags else (stateSnap?.parenthesizedTags ?: emptyList())
+        val openParens = stateSnap?.openParens ?: 0
+        val parenTags = stateSnap?.parenthesizedTags ?: emptyList()
         if (openParens <= 0 && parenTags.isEmpty()) return
 
         val boxW = (innerW * 0.44f).roundToInt().coerceIn(96, 172)
@@ -1405,7 +1222,7 @@ class HexPonderScreen(
         g.renderTooltip(font, Component.literal("${idx + 1}/$total · $label"), mouseX, mouseY)
     }
 
-    // ==================== 输入转发与沙盒隔离 ====================
+    // ==================== 输入转发 ====================
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         for (btn in buttons) {
@@ -1442,19 +1259,13 @@ class HexPonderScreen(
             return true
         }
 
-        if (sandboxMode && mouseX >= innerX && mouseX <= innerX + innerW && mouseY >= innerY && mouseY <= innerY + innerH) {
-            return sandboxSpellcasting?.mouseClicked(mouseX, mouseY, button) ?: false
-        }
-        if (!sandboxMode && activeStageRenderer()?.mouseClicked(mouseX, mouseY, button) == true) {
+        if (activeStageRenderer()?.mouseClicked(mouseX, mouseY, button) == true) {
             return true
         }
         return super.mouseClicked(mouseX, mouseY, button)
     }
 
     override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean {
-        if (sandboxMode) {
-            return sandboxSpellcasting?.mouseDragged(mouseX, mouseY, button, dragX, dragY) ?: false
-        }
         if (activeStageRenderer()?.mouseDragged(mouseX, mouseY, button, dragX, dragY) == true) {
             return true
         }
@@ -1462,9 +1273,6 @@ class HexPonderScreen(
     }
 
     override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        if (sandboxMode) {
-            return sandboxSpellcasting?.mouseReleased(mouseX, mouseY, button) ?: false
-        }
         if (activeStageRenderer()?.mouseReleased(mouseX, mouseY, button) == true) {
             return true
         }
@@ -1472,9 +1280,6 @@ class HexPonderScreen(
     }
 
     override fun mouseMoved(mouseX: Double, mouseY: Double) {
-        if (sandboxMode) {
-            sandboxSpellcasting?.mouseMoved(mouseX, mouseY)
-        }
         super.mouseMoved(mouseX, mouseY)
     }
 
@@ -1488,36 +1293,27 @@ class HexPonderScreen(
             knowledgeScroll = (knowledgeScroll + dir * 14).coerceAtLeast(0)
             return true
         }
-        if (!sandboxMode && activeStageRenderer()?.mouseScrolled(mouseX, mouseY, delta) == true) {
+        if (activeStageRenderer()?.mouseScrolled(mouseX, mouseY, delta) == true) {
             return true
         }
         return super.mouseScrolled(mouseX, mouseY, delta)
     }
 
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-        // 按 hex-gui-writer 规范必须由本屏拦截 ESC，防止内嵌 GuiSpellcasting 直接 closeForReal()
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
             if (knowledgeOpen && knowledgeW == 0) {
                 knowledgeOpen = false
                 computeLayout()
                 return true
             }
-            if (sandboxMode) {
-                exitSandbox()
-                return true
-            }
             onClose()
             return true
         }
-        if (sandboxMode) {
-            if (sandboxSpellcasting?.keyPressed(keyCode, scanCode, modifiers) == true) return true
-        } else {
-            when (keyCode) {
-                GLFW.GLFW_KEY_SPACE -> { togglePlay(); return true }
-                GLFW.GLFW_KEY_LEFT -> { stepTo(currentStepIndex - 1, autoPlay = false); return true }
-                GLFW.GLFW_KEY_RIGHT -> { stepTo(currentStepIndex + 1, autoPlay = false); return true }
-                GLFW.GLFW_KEY_R -> { restart(); return true }
-            }
+        when (keyCode) {
+            GLFW.GLFW_KEY_SPACE -> { togglePlay(); return true }
+            GLFW.GLFW_KEY_LEFT -> { stepTo(currentStepIndex - 1, autoPlay = false); return true }
+            GLFW.GLFW_KEY_RIGHT -> { stepTo(currentStepIndex + 1, autoPlay = false); return true }
+            GLFW.GLFW_KEY_R -> { restart(); return true }
         }
         return super.keyPressed(keyCode, scanCode, modifiers)
     }
@@ -1525,7 +1321,6 @@ class HexPonderScreen(
     override fun onClose() {
         // 禁止调用 super.onClose() 覆盖父界面返回逻辑
         Minecraft.getInstance().soundManager.stop(HexSounds.CASTING_AMBIANCE.location, null)
-        sandboxSpellcasting = null
         Minecraft.getInstance().setScreen(parentScreen)
     }
 

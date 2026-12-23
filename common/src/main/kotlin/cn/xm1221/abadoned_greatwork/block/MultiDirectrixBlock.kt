@@ -9,6 +9,7 @@ import cn.xm1221.abadoned_greatwork.casting.circles.DirectrixConflictTracker
 import cn.xm1221.abadoned_greatwork.casting.circles.ForkedExecutionState
 import cn.xm1221.abadoned_greatwork.casting.circles.ImpetusBranchHost
 import cn.xm1221.abadoned_greatwork.casting.circles.MishapConflictingImpetus
+import cn.xm1221.abadoned_greatwork.casting.circles.MishapTooManyBranches
 import cn.xm1221.abadoned_greatwork.casting.circles.forkImage
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -278,6 +279,10 @@ class MultiDirectrixBlock(properties: Properties) : BlockCircleComponent(propert
 
         // ===== 二、分流 / 直通 =====
         if (viable.size > 1) {
+            if (host != null && !host.abwCanAddBranches(viable.size - 1)) {
+                MishapTooManyBranches(pos).triggerInCircle(baseImage, env, bs)
+                return ICircleComponent.ControlFlow.Stop()
+            }
             // imageIn 本身不可变，engine 之后会自己 withOverriddenUsedOps(0)，所以主波不用动
             val parent = env.circleState()
             for (dir in viable.subList(1, viable.size)) {

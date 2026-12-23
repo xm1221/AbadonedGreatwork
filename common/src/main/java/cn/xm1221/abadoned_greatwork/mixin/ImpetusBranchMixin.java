@@ -94,6 +94,9 @@ public abstract class ImpetusBranchMixin implements ImpetusBranchHost {
     @Unique
     private static final String ABW_TAG_BRANCHES = "abw_branches";
 
+    @Unique
+    private static final String ABW_TAG_MERGE_BUFFERS = "abw_merge_buffers";
+
     @Shadow(remap = false)
     @Nullable
     protected CircleExecutionState executionState;
@@ -128,6 +131,10 @@ public abstract class ImpetusBranchMixin implements ImpetusBranchHost {
     private ListTag abw$lazyBranches;
 
     @Unique
+    @Nullable
+    private ListTag abw$lazyMergeBuffers;
+
+    @Unique
     private boolean abw$inTickExecution;
 
     @Unique
@@ -145,16 +152,37 @@ public abstract class ImpetusBranchMixin implements ImpetusBranchHost {
     }
 
     @Unique
-    private static final int ABW_MAX_ACTIVE_BRANCHES = 64;
+    @Override
+    public boolean abwCanAddBranches(int count) {
+        int current = this.abw$branches == null ? 0 : this.abw$branches.size();
+        if (this.abw$lazyBranches != null) {
+            current += this.abw$lazyBranches.size();
+        }
+        return count <= 0 || current + count <= ImpetusBranchHost.MAX_ACTIVE_BRANCHES;
+    }
 
     @Unique
     @Override
-    public void abwAddBranch(CircleExecutionState branch) {
-        List<CircleExecutionState> list = this.abwBranches();
-        // 防止孤立导向石回环内误接分合石导致指数级分叉波炸服
-        if (list.size() < ABW_MAX_ACTIVE_BRANCHES) {
-            list.add(branch);
+    public boolean abwAddBranch(CircleExecutionState branch) {
+        // 防止孤立导向石回环内误接分合石导致指数级分叉波炸服。
+        // 分流器会先用 abwCanAddBranches 校验并触发事故，这里只是兜底，不再静默吃掉。
+        if (!this.abwCanAddBranches(1)) {
+            return false;
         }
+        this.abwBranches().add(branch);
+        return true;
+    }
+
+    /** 内部恢复路径（读档物化、栅栏放行合并点）：这些波已存在，不再截断。 */
+    @Unique
+    private void abw$addBranchUnchecked(CircleExecutionState branch) {
+        this.abwBranches().add(branch);
+    }
+
+    @Unique
+    @Override
+    public boolean abwHasPendingWork() {
+        return this.abw$hasActiveWork();
     }
 
     @Unique
@@ -195,6 +223,7 @@ public abstract class ImpetusBranchMixin implements ImpetusBranchHost {
     @Unique
     private boolean abw$hasActiveWork() {
         return this.abw$lazyBranches != null
+            || this.abw$lazyMergeBuffers != null
             || (this.abw$branches != null && !this.abw$branches.isEmpty())
             || (this.abw$mergeBuffers != null && !this.abw$mergeBuffers.isEmpty());
     }
@@ -280,6 +309,7 @@ public abstract class ImpetusBranchMixin implements ImpetusBranchHost {
         }
         this.abw$last = null;
         this.abw$lazyBranches = null;
+        this.abw$lazyMergeBuffers = null;
     }
 
     @Inject(method = "tickExecution", at = @At("RETURN"), remap = false)
@@ -293,7 +323,7 @@ public abstract class ImpetusBranchMixin implements ImpetusBranchHost {
                 return;
             }
 
-            var hasLazy = this.abw$lazyBranches != null;
+            var hasLazy = this.abw$lazyBranches != null || this.abw$lazyMergeBuffers != null;
             var branches = this.abw$branches;
             var buffers = this.abw$mergeBuffers;
             if (branches == null && !hasLazy && (buffers == null || buffers.isEmpty())) {
@@ -314,9 +344,25 @@ public abstract class ImpetusBranchMixin implements ImpetusBranchHost {
                 for (int i = 0; i < lazy.size(); i++) {
                     var loaded = CircleExecutionState.load(lazy.getCompound(i), level);
                     this.abw$recordReached(loaded);
-                    this.abwAddBranch(loaded);
+                    this.abw$addBranchUnchecked(loaded);
                 }
                 branches = this.abw$branches;
+            }
+            if (this.abw$lazyMergeBuffers != null) {
+                var lazyMerges = this.abw$lazyMergeBuffers;
+                this.abw$lazyMergeBuffers = null;
+                for (int i = 0; i < lazyMerges.size(); i++) {
+                    var loaded = MergeBuffer.load(lazyMerges.getCompound(i), level);
+                    if (loaded == null) {
+                        continue;
+                    }
+                    var target = this.abwMergeBuffer(loaded.getPos(), loaded.getOutDir());
+                    for (var arrival : loaded.getArrivals()) {
+                        this.abw$recordReached(arrival);
+                        target.getArrivals().add(arrival);
+                    }
+                }
+                buffers = this.abw$mergeBuffers;
             }
 
             // ① 推进分支。走快照：分支自己路过另一个分流器时会往这张表里加新分支，
@@ -358,7 +404,7 @@ public abstract class ImpetusBranchMixin implements ImpetusBranchHost {
                     if (spawned != null) {
                         this.abw$last = spawned;
                         this.abw$recordReached(spawned);
-                        this.abwAddBranch(spawned);
+                        this.abw$addBranchUnchecked(spawned);
                     }
                 }
                 this.abw$mergeBuffers.clear();
@@ -441,6 +487,7 @@ public abstract class ImpetusBranchMixin implements ImpetusBranchHost {
         }
         this.abw$last = null;
         this.abw$lazyBranches = null;
+        this.abw$lazyMergeBuffers = null;
         this.lazyExecutionState = null;
         var self = (BlockEntityAbstractImpetus) (Object) this;
         if (self.getLevel() instanceof ServerLevel srv) {
@@ -467,6 +514,23 @@ public abstract class ImpetusBranchMixin implements ImpetusBranchHost {
         if (!list.isEmpty()) {
             tag.put(ABW_TAG_BRANCHES, list);
         }
+
+        ListTag mergeList;
+        if (this.abw$lazyMergeBuffers != null) {
+            mergeList = this.abw$lazyMergeBuffers;
+        } else {
+            mergeList = new ListTag();
+            if (this.abw$mergeBuffers != null) {
+                for (var buf : this.abw$mergeBuffers.values()) {
+                    if (!buf.getArrivals().isEmpty()) {
+                        mergeList.add(buf.save());
+                    }
+                }
+            }
+        }
+        if (!mergeList.isEmpty()) {
+            tag.put(ABW_TAG_MERGE_BUFFERS, mergeList);
+        }
     }
 
     @Inject(method = "loadModData", at = @At("TAIL"), remap = false)
@@ -474,10 +538,12 @@ public abstract class ImpetusBranchMixin implements ImpetusBranchHost {
         this.abw$lazyBranches = tag.contains(ABW_TAG_BRANCHES, Tag.TAG_LIST)
             ? tag.getList(ABW_TAG_BRANCHES, Tag.TAG_COMPOUND)
             : null;
+        this.abw$lazyMergeBuffers = tag.contains(ABW_TAG_MERGE_BUFFERS, Tag.TAG_LIST)
+            ? tag.getList(ABW_TAG_MERGE_BUFFERS, Tag.TAG_COMPOUND)
+            : null;
         if (this.abw$branches != null) {
             this.abw$branches.clear();
         }
-        // 合并点里攒的是已经 Stop() 掉的波，没有对应的活波可以存盘，直接丢
         if (this.abw$mergeBuffers != null) {
             this.abw$mergeBuffers.clear();
         }

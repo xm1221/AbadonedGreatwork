@@ -278,11 +278,11 @@ data class PonderIndexPayload(
     companion object {
         fun fromByteArray(bytes: ByteArray): PonderIndexPayload {
             val buf = FriendlyByteBuf(Unpooled.wrappedBuffer(bytes))
-            val catCount = buf.readInt()
-            val cats = ArrayList<PonderCategory>(catCount)
+            val catCount = readCount(buf)
+            val cats = ArrayList<PonderCategory>(initialCapacity(catCount))
             repeat(catCount) { cats.add(PonderCategory.readFromBuf(buf)) }
-            val entryCount = buf.readInt()
-            val entries = ArrayList<PonderIndexEntry>(entryCount)
+            val entryCount = readCount(buf)
+            val entries = ArrayList<PonderIndexEntry>(initialCapacity(entryCount))
             repeat(entryCount) { entries.add(PonderIndexEntry.readFromBuf(buf)) }
             buf.release()
             return PonderIndexPayload(cats, entries)
@@ -502,11 +502,11 @@ data class PonderPlaybackBundle(
             val hexSize = buf.readFloat()
             val escapedColor = buf.readInt()
             val defaultCursorItemId = buf.readUtf()
-            val cardCount = buf.readInt()
-            val cards = ArrayList<ResolvedKnowledgeCard>(cardCount)
+            val cardCount = readCount(buf)
+            val cards = ArrayList<ResolvedKnowledgeCard>(initialCapacity(cardCount))
             repeat(cardCount) { cards.add(ResolvedKnowledgeCard.readFromBuf(buf)) }
-            val snapCount = buf.readInt()
-            val snaps = ArrayList<StepSnapshot>(snapCount)
+            val snapCount = readCount(buf)
+            val snaps = ArrayList<StepSnapshot>(initialCapacity(snapCount))
             repeat(snapCount) { snaps.add(StepSnapshot.readFromBuf(buf)) }
             buf.release()
             return PonderPlaybackBundle(
@@ -524,14 +524,31 @@ data class PonderPlaybackBundle(
     }
 }
 
+/**
+ * 读取列表长度并校验：必须非负，且不超过剩余可读字节数
+ * （本文件序列化的每个元素至少占 1 字节），否则视为损坏负载。
+ */
+internal fun readCount(buf: FriendlyByteBuf): Int {
+    val n = buf.readInt()
+    if (n < 0 || n > buf.readableBytes()) {
+        throw io.netty.handler.codec.DecoderException(
+            "Invalid ponder list length $n (readable ${buf.readableBytes()})"
+        )
+    }
+    return n
+}
+
+/** 初始容量只作提示，封顶避免按网络长度字段一次性预分配巨型数组。 */
+private fun initialCapacity(n: Int): Int = minOf(n, 256)
+
 internal fun writeStringList(buf: FriendlyByteBuf, list: List<String>) {
     buf.writeInt(list.size)
     for (s in list) buf.writeUtf(s)
 }
 
 internal fun readStringList(buf: FriendlyByteBuf): List<String> {
-    val n = buf.readInt()
-    val out = ArrayList<String>(n)
+    val n = readCount(buf)
+    val out = ArrayList<String>(initialCapacity(n))
     repeat(n) { out.add(buf.readUtf()) }
     return out
 }
@@ -542,8 +559,8 @@ internal fun writeTagList(buf: FriendlyByteBuf, list: List<CompoundTag>) {
 }
 
 internal fun readTagList(buf: FriendlyByteBuf): List<CompoundTag> {
-    val n = buf.readInt()
-    val out = ArrayList<CompoundTag>(n)
+    val n = readCount(buf)
+    val out = ArrayList<CompoundTag>(initialCapacity(n))
     repeat(n) { out.add(buf.readNbt() ?: CompoundTag()) }
     return out
 }
@@ -564,8 +581,8 @@ internal fun writeComponentList(buf: FriendlyByteBuf, list: List<Component>) {
 }
 
 internal fun readComponentList(buf: FriendlyByteBuf): List<Component> {
-    val n = buf.readInt()
-    val out = ArrayList<Component>(n)
+    val n = readCount(buf)
+    val out = ArrayList<Component>(initialCapacity(n))
     repeat(n) { out.add(buf.readComponent()) }
     return out
 }

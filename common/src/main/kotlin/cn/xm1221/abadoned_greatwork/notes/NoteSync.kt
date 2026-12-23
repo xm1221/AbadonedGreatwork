@@ -28,7 +28,7 @@ object NoteSync {
         val lib = NoteLibrary.get(player.server)
         val entries = lib.entries(player.uuid).map { it.toTag() }
         val excluded = collectExcludedActionIds()
-        MsgNoteLibrarySyncS2C(entries, excluded).sendToPlayer(player)
+        MsgNoteLibrarySyncS2C.sendChunked(player, entries, excluded)
     }
 
     /** 统计玩家背包（含主手、副手、主物品栏）中纸的总数 */
