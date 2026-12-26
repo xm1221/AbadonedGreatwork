@@ -28,6 +28,9 @@ class PageIotaDisplay : PageWithText() {
     @Transient
     private var displayLines: List<Pair<Int, Component>> = emptyList()
 
+    /** 供外部宿主（如 ASCode 内嵌手册）读取本页展示的原始 Iota NBT 列表。 */
+    fun getParsedIotas(): List<CompoundTag> = parsedIotas.map { it.copy() }
+
     override fun build(level: Level?, entry: BookEntry, builder: BookContentsBuilder, pageNum: Int) {
         super.build(level, entry, builder, pageNum)
         val rawTitle = sourceObject?.get("title")?.asString.orEmpty()

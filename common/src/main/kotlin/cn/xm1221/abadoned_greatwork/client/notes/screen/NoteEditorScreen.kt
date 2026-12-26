@@ -1,5 +1,12 @@
 package cn.xm1221.abadoned_greatwork.client.notes.screen
 
+import at.petrak.hexcasting.api.casting.iota.IotaType
+import at.petrak.hexcasting.api.casting.iota.PatternIota
+import at.petrak.hexcasting.api.casting.math.HexDir
+import at.petrak.hexcasting.api.casting.math.HexPattern
+import at.petrak.hexcasting.api.mod.HexTags
+import at.petrak.hexcasting.common.lib.hex.HexActions
+import at.petrak.hexcasting.common.lib.hex.HexIotaTypes
 import cn.xm1221.abadoned_greatwork.client.gui.skin.GuiSkin
 import cn.xm1221.abadoned_greatwork.client.gui.skin.GuiSkinLoader
 import cn.xm1221.abadoned_greatwork.client.gui.skin.SkinButton
@@ -13,6 +20,7 @@ import cn.xm1221.abadoned_greatwork.client.notes.screen.modal.DiscardConfirmModa
 import cn.xm1221.abadoned_greatwork.client.notes.screen.modal.EntryMetaModal
 import cn.xm1221.abadoned_greatwork.networking.msg.MsgNoteUpsertC2S
 import cn.xm1221.abadoned_greatwork.notes.ClientNoteLibrary
+import cn.xm1221.abadoned_greatwork.notes.ManualPatternDef
 import cn.xm1221.abadoned_greatwork.notes.NoteEntry
 import cn.xm1221.abadoned_greatwork.notes.NotePage
 import cn.xm1221.abadoned_greatwork.notes.NotePageType
@@ -22,7 +30,9 @@ import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.resources.language.I18n
 import net.minecraft.locale.Language
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
 import org.lwjgl.glfw.GLFW
 
 /**
@@ -754,7 +764,146 @@ class NoteEditorScreen(
         return super.charTyped(codePoint, modifiers)
     }
 
+    /** 供外部宿主（如 ASCode）提取当前书页中的图案或 Iota 原始 NBT 列表。 */
+    fun extractCurrentPageIotaTags(): List<CompoundTag> = extractPageIotaTags(currentPage())
+
+    /** 当前笔记是否支持从外部宿主导入 Iota（追加到当前 Iota/手工图案页，或自动新建 Iota 展示页）。 */
+    fun canImportIotaTagsToCurrentPage(): Boolean {
+        val cur = currentPage()
+        if (cur.type == NotePageType.IOTA_DISPLAY && cur.iotas.size < NoteValidator.MAX_IOTAS_PER_PAGE) return true
+        if (cur.type == NotePageType.HEX_MANUAL_PATTERN && cur.patterns.size < NoteValidator.MAX_PATTERNS_PER_PAGE) return true
+        if (cur.type == NotePageType.EMPTY || (cur.type == NotePageType.TEXT && cur.title.isBlank() && cur.text.isBlank())) return true
+        return entry.pages.size < NoteValidator.currentLimits().maxPagesPerEntry
+    }
+
+    /**
+     * 供外部宿主（如 ASCode）将一组原始 Iota NBT 写入笔记：
+     * - 当前页为 `IOTA_DISPLAY` 时追加（超出单页上限时自动续页）；
+     * - 当前页为 `HEX_MANUAL_PATTERN` 且传入包含图案时追加图案；
+     * - 当前页为空白页时原地转为 `IOTA_DISPLAY`；其余页型则在当前页后自动新增 `IOTA_DISPLAY` 页。
+     */
+    fun importIotaTagsToCurrentPage(tags: List<CompoundTag>): Boolean {
+        if (tags.isEmpty()) return false
+        val limits = NoteValidator.currentLimits()
+        val cur = currentPage()
+
+        if (cur.type == NotePageType.HEX_MANUAL_PATTERN) {
+            val extractedPatterns = tags.mapNotNull { tag ->
+                if (IotaType.getTypeFromTag(tag) != HexIotaTypes.PATTERN) return@mapNotNull null
+                runCatching {
+                    val iota = IotaType.deserialize(tag, null) as? PatternIota ?: return@runCatching null
+                    val pat = iota.pattern
+                    ManualPatternDef(pat.startDir.name, pat.anglesSignature())
+                }.getOrNull()
+            }
+            val room = (NoteValidator.MAX_PATTERNS_PER_PAGE - cur.patterns.size).coerceAtLeast(0)
+            if (extractedPatterns.isNotEmpty() && room > 0) {
+                val merged = cur.patterns.toMutableList()
+                merged.addAll(extractedPatterns.take(room))
+                updateCurrentPage(cur.copy(patterns = merged))
+                pageCanvas.rebuild(false)
+                return true
+            }
+        }
+
+        val maxPerPage = NoteValidator.MAX_IOTAS_PER_PAGE
+        val pages = entry.pages.toMutableList()
+        var offset = 0
+        var targetPageIdx = pageIndex
+
+        if (cur.type == NotePageType.IOTA_DISPLAY && cur.iotas.size < maxPerPage) {
+            val take = minOf(maxPerPage - cur.iotas.size, tags.size)
+            val merged = cur.iotas.toMutableList()
+            for (i in 0 until take) merged.add(tags[i].copy())
+            pages[pageIndex] = cur.copy(iotas = merged)
+            offset = take
+        } else if (cur.type == NotePageType.EMPTY || (cur.type == NotePageType.TEXT && cur.title.isBlank() && cur.text.isBlank())) {
+            val take = minOf(maxPerPage, tags.size)
+            pages[pageIndex] = NotePage(
+                type = NotePageType.IOTA_DISPLAY,
+                title = cur.title,
+                text = cur.text,
+                iotas = tags.subList(0, take).map { it.copy() },
+            )
+            offset = take
+        }
+
+        var insertPos = pageIndex + 1
+        while (offset < tags.size && pages.size < limits.maxPagesPerEntry) {
+            val end = minOf(offset + maxPerPage, tags.size)
+            val chunk = tags.subList(offset, end).map { it.copy() }
+            pages.add(insertPos, NotePage(type = NotePageType.IOTA_DISPLAY, iotas = chunk))
+            targetPageIdx = insertPos
+            insertPos++
+            offset = end
+        }
+
+        if (offset == 0) return false
+        entry = entry.copy(pages = pages)
+        pageIndex = targetPageIdx.coerceIn(0, pages.lastIndex)
+        refreshPageState(resetSubIndices = false)
+        return true
+    }
+
     companion object {
         private const val MAX_VISIBLE_TABS = 9
+
+        /** 提取单页笔记中的图案或 Iota 原始 NBT 列表（客户端安全）。 */
+        fun extractPageIotaTags(page: NotePage): List<CompoundTag> {
+            return when (page.type) {
+                NotePageType.IOTA_DISPLAY -> page.iotas.map { it.copy() }
+                NotePageType.HEX_MANUAL_PATTERN -> page.patterns.mapNotNull { def ->
+                    if (def.signature.isBlank()) return@mapNotNull null
+                    val dir = runCatching { HexDir.valueOf(def.startDir.uppercase()) }.getOrDefault(HexDir.EAST)
+                    runCatching { IotaType.serialize(PatternIota(HexPattern.fromAngles(def.signature, dir))) }.getOrNull()
+                }
+                NotePageType.HEX_PATTERN -> {
+                    val opId = page.field("op_id").trim()
+                    val rl = ResourceLocation.tryParse(opId) ?: return emptyList()
+                    val entry = HexActions.REGISTRY.get(rl) ?: return emptyList()
+                    val isPerWorld = HexActions.REGISTRY.getTag(HexTags.Actions.PER_WORLD_PATTERN)
+                        .map { tag -> tag.any { it.unwrapKey().map { k -> k.location() == rl }.orElse(false) } }
+                        .orElse(false)
+                    if (isPerWorld) return emptyList()
+                    listOf(IotaType.serialize(PatternIota(entry.prototype())))
+                }
+                else -> emptyList()
+            }
+        }
+
+        /** 根据法术名与 Iota 列表构建一份符合单页上限的草稿笔记条目（超 16 个自动分页）。 */
+        fun buildDraftFromIotas(title: String, iotas: List<CompoundTag>, author: String): NoteEntry {
+            val limits = NoteValidator.currentLimits()
+            val cleanTitle = title.trim().take(NoteValidator.MAX_TITLE_LENGTH)
+            val maxPerPage = NoteValidator.MAX_IOTAS_PER_PAGE
+            val pages = mutableListOf<NotePage>()
+            var offset = 0
+            var pageNo = 1
+            while (offset < iotas.size && pages.size < limits.maxPagesPerEntry) {
+                val end = minOf(offset + maxPerPage, iotas.size)
+                val chunk = iotas.subList(offset, end).map { it.copy() }
+                val pageTitle = if (iotas.size > maxPerPage && cleanTitle.isNotEmpty()) {
+                    "$cleanTitle ($pageNo)"
+                } else {
+                    cleanTitle
+                }
+                pages += NotePage(
+                    type = NotePageType.IOTA_DISPLAY,
+                    title = pageTitle,
+                    iotas = chunk,
+                )
+                offset = end
+                pageNo++
+            }
+            if (pages.isEmpty()) {
+                pages += NotePage(type = NotePageType.IOTA_DISPLAY, title = cleanTitle)
+            }
+            return NoteEntry(
+                title = cleanTitle,
+                author = author,
+                icon = "almightly_staff:all_in_one",
+                pages = pages,
+            )
+        }
     }
 }

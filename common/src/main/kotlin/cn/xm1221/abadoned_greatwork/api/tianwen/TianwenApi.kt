@@ -1,9 +1,12 @@
 package cn.xm1221.abadoned_greatwork.api.tianwen
 
+import at.petrak.hexcasting.api.casting.math.HexPattern
 import cn.xm1221.abadoned_greatwork.client.ponder.PonderClientState
+import cn.xm1221.abadoned_greatwork.notes.ClientNoteLibrary
 import cn.xm1221.abadoned_greatwork.ponder.data.PonderSceneLoader
 import cn.xm1221.abadoned_greatwork.ponder.data.PonderUnlockManager
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerPlayer
 
@@ -49,11 +52,34 @@ object TianwenApi {
         PonderClientState.openIndex(parentScreen)
     }
 
+    /** 【客户端】打开「问天」章节索引界面，并自动按指定图案过滤演示与《咒术笔记》。 */
+    @JvmStatic
+    @JvmOverloads
+    fun openIndexWithPattern(
+        pattern: HexPattern,
+        actionId: ResourceLocation? = null,
+        parentScreen: Screen? = null,
+    ) {
+        PonderClientState.openIndexWithPattern(pattern, actionId, parentScreen)
+    }
+
     /** 【客户端】请求服务端校验并打开指定演示章节。 */
     @JvmStatic
     @JvmOverloads
     fun openScene(sceneId: ResourceLocation, returnScreen: Screen? = null) {
         PonderClientState.openScene(sceneId, returnScreen)
+    }
+
+    /** 【客户端】打开 AGW 玩家笔记库（书页编辑器入口）。 */
+    @JvmStatic
+    fun openNotesLibrary() {
+        ClientNoteLibrary.openLibraryScreenHook?.invoke()
+    }
+
+    /** 【客户端】以指定标题与 Iota 列表新建一份玩家笔记草稿并直接打开编辑器。 */
+    @JvmStatic
+    fun openNewNoteWithIotas(title: String, iotas: List<CompoundTag>) {
+        ClientNoteLibrary.openNewNoteWithIotasHook?.invoke(title, iotas)
     }
 
     /** 【服务端】检查某玩家是否已解锁指定章节。 */

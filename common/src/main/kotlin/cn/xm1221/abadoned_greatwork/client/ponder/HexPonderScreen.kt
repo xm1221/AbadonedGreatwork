@@ -1324,6 +1324,13 @@ class HexPonderScreen(
         Minecraft.getInstance().setScreen(parentScreen)
     }
 
+    /** 供外部宿主（如 ASCode）提取当前演示步骤的图案。 */
+    fun currentDisplayPattern(): HexPattern? {
+        val snap = currentSnapshot() ?: return null
+        if (!snap.hasDisplayPattern) return null
+        return parsePattern(snap.displaySig, snap.displayStartDir)
+    }
+
     private fun parsePattern(sig: String, startDirName: String): HexPattern? {
         if (sig.isEmpty()) return null
         return runCatching {

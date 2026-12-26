@@ -22,6 +22,7 @@ import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.resources.language.I18n
 import net.minecraft.locale.Language
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import org.lwjgl.glfw.GLFW
 
@@ -572,6 +573,26 @@ class NoteLibraryScreen : Screen(Component.translatable("abadoned_greatwork.note
     override fun charTyped(codePoint: Char, modifiers: Int): Boolean {
         activeModal?.let { return it.charTyped(codePoint, modifiers) }
         return super.charTyped(codePoint, modifiers)
+    }
+
+    /** 供外部宿主（如 ASCode）提取当前选中笔记条目全部书页中的图案与 Iota NBT。 */
+    fun extractSelectedEntryIotaTags(): List<CompoundTag> {
+        val sel = selectedEntry() ?: return emptyList()
+        val out = mutableListOf<CompoundTag>()
+        for (page in sel.pages) {
+            out.addAll(NoteEditorScreen.extractPageIotaTags(page))
+        }
+        return out
+    }
+
+    /** 供外部宿主（如 ASCode）从指定法术标题与 Iota 列表新建草稿并直接进入编辑器。 */
+    fun openNewNoteWithIotas(title: String, iotas: List<CompoundTag>): Boolean {
+        val limits = NoteValidator.currentLimits()
+        if (ClientNoteLibrary.entries.size >= limits.maxEntriesPerPlayer) return false
+        val playerName = minecraft?.player?.gameProfile?.name.orEmpty()
+        val draft = NoteEditorScreen.buildDraftFromIotas(title, iotas, playerName)
+        minecraft?.setScreen(NoteEditorScreen(draft, this))
+        return true
     }
 
     companion object {

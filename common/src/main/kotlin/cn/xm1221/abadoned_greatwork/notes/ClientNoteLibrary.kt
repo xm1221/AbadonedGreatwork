@@ -2,6 +2,7 @@ package cn.xm1221.abadoned_greatwork.notes
 
 import cn.xm1221.abadoned_greatwork.networking.msg.MsgNoteLibrarySyncS2C
 import cn.xm1221.abadoned_greatwork.ponder.data.PonderChunkHelper
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 
 /**
@@ -27,8 +28,9 @@ object ClientNoteLibrary {
     private val resultListeners = mutableListOf<(Boolean, String, List<String>) -> Unit>()
     private val syncReassembler = PonderChunkHelper.Reassembler()
 
-    /** 由客户端初始化时注册：打开笔记库 / 残页预览（隔离 Screen 引用以保证专用服务器安全） */
+    /** 由客户端初始化时注册：打开笔记库 / 新建草稿 / 残页预览（隔离 Screen 引用以保证专用服务器安全） */
     var openLibraryScreenHook: (() -> Unit)? = null
+    var openNewNoteWithIotasHook: ((String, List<CompoundTag>) -> Unit)? = null
     var openScrapPreviewHook: ((NoteEntry, Boolean) -> Unit)? = null
 
     fun addListener(listener: () -> Unit) {

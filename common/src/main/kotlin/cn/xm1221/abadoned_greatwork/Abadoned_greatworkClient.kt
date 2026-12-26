@@ -11,6 +11,7 @@ import cn.xm1221.abadoned_greatwork.block.entity.WaveTransmitterBlockEntity
 import cn.xm1221.abadoned_greatwork.client.gui.skin.GuiSkinLoader
 import cn.xm1221.abadoned_greatwork.client.notes.NoteClientCommands
 import cn.xm1221.abadoned_greatwork.client.notes.NotePatchouliCompat
+import cn.xm1221.abadoned_greatwork.client.notes.screen.NoteEditorScreen
 import cn.xm1221.abadoned_greatwork.client.notes.screen.NoteLibraryScreen
 import cn.xm1221.abadoned_greatwork.client.notes.screen.NoteScrapPreviewScreen
 import cn.xm1221.abadoned_greatwork.api.tianwen.TianwenApi
@@ -53,6 +54,12 @@ object Abadoned_greatworkClient {
         NoteClientCommands.init()
         ClientNoteLibrary.openLibraryScreenHook = {
             Minecraft.getInstance().setScreen(NoteLibraryScreen())
+        }
+        ClientNoteLibrary.openNewNoteWithIotasHook = { title, iotas ->
+            val mc = Minecraft.getInstance()
+            val playerName = mc.player?.gameProfile?.name.orEmpty()
+            val draft = NoteEditorScreen.buildDraftFromIotas(title, iotas, playerName)
+            mc.setScreen(NoteEditorScreen(draft, NoteLibraryScreen()))
         }
         ClientNoteLibrary.openScrapPreviewHook = { entry, offhand ->
             Minecraft.getInstance().setScreen(NoteScrapPreviewScreen(entry, offhand))

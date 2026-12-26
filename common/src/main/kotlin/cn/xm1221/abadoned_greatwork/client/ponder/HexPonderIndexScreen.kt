@@ -9,6 +9,7 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.resources.language.I18n
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.network.chat.Component
+import net.minecraft.world.item.ItemStack
 import org.lwjgl.glfw.GLFW
 import kotlin.math.roundToInt
 
@@ -52,6 +53,7 @@ class HexPonderIndexScreen(
         val catId: String?,
         val label: String,
         val icon: String,
+        val iconStack: ItemStack = ItemStack.EMPTY,
     )
 
     private sealed interface DisplayRow {
@@ -91,8 +93,10 @@ class HexPonderIndexScreen(
 
     override fun init() {
         super.init()
-        winW = (width - 24).coerceIn(290, 460)
-        winH = (height - 22).coerceIn(195, 320)
+        val marginX = if (width < 320) 4 else 12
+        val marginY = if (height < 220) 4 else 11
+        winW = (width - marginX * 2).coerceIn(minOf(290, (width - 4).coerceAtLeast(220)), 460)
+        winH = (height - marginY * 2).coerceIn(minOf(195, (height - 4).coerceAtLeast(160)), 320)
         winX = (width - winW) / 2
         winY = (height - winH) / 2
 
@@ -133,7 +137,7 @@ class HexPonderIndexScreen(
             val mLabel = localize("hexponder.index.manual_tab")
             val mw = font.width(mLabel) + 22
             if (x + mw <= winX + winW - 8) {
-                categoryTabs.add(ClickableTab(x, y, mw, 18, MANUAL_TAB_ID, mLabel, "hexcasting:book"))
+                categoryTabs.add(ClickableTab(x, y, mw, 18, MANUAL_TAB_ID, mLabel, "", PonderPatchouliCompat.getManualBookStack()))
                 x += mw + 2
             }
         }
@@ -255,11 +259,9 @@ class HexPonderIndexScreen(
             val hover = mouseX >= tab.x && mouseX < tab.x + tab.w && mouseY >= tab.y && mouseY < tab.y + tab.h
             val active = selectedCategoryId == tab.catId
             PonderGuiDraw.drawPixelButton(g, font, tab.x, tab.y, tab.w, tab.h, "", hover, active)
-            if (tab.icon.isNotEmpty()) {
-                val stack = PonderGuiDraw.resolveItemStack(tab.icon)
-                if (!stack.isEmpty) {
-                    g.renderItem(stack, tab.x + 3, tab.y + 1)
-                }
+            val stack = if (!tab.iconStack.isEmpty) tab.iconStack else PonderGuiDraw.resolveItemStack(tab.icon)
+            if (!stack.isEmpty) {
+                g.renderItem(stack, tab.x + 3, tab.y + 1)
                 g.drawString(font, tab.label, tab.x + 21, tab.y + 5, if (active) PonderGuiDraw.TEXT_GOLD else PonderGuiDraw.TEXT_MAIN, true)
             } else {
                 val tx = tab.x + (tab.w - font.width(tab.label)) / 2
@@ -407,7 +409,7 @@ class HexPonderIndexScreen(
         val hovered = mouseX >= cx && mouseX < cx + cardW && mouseY >= cy && mouseY < cy + cardH &&
             mouseY >= listY && mouseY < listY + listH
         PonderGuiDraw.drawPixelButton(g, font, cx, cy, cardW, cardH, "", hovered)
-        val bookIcon = PonderGuiDraw.resolveItemStack("hexcasting:book")
+        val bookIcon = PonderPatchouliCompat.getManualBookStack()
         if (!bookIcon.isEmpty) {
             g.renderItem(bookIcon, cx + 4, cy + 6)
         }
