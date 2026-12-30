@@ -1,0 +1,30 @@
+{
+  "parent": "hexcasting:root",
+  "display": {
+    "icon": {
+      "item": "abadoned_greatwork:amethyst_pen"
+    },
+    "title": {
+      "translate": "advancements.abadoned_greatwork.amethyst_pen.title"
+    },
+    "description": {
+      "translate": "advancements.abadoned_greatwork.amethyst_pen.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_pen": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": ["abadoned_greatwork:amethyst_pen"]
+          }
+        ]
+      }
+    }
+  }
+}

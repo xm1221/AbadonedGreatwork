@@ -7,8 +7,12 @@ import at.petrak.hexcasting.api.casting.iota.ListIota
 import at.petrak.hexcasting.api.casting.mishaps.MishapBadCaster
 import at.petrak.hexcasting.api.casting.mishaps.MishapBadOffhandItem
 import cn.xm1221.abadoned_greatwork.item.ItemTruthCrystal
+import cn.xm1221.abadoned_greatwork.ponder.data.PonderSceneLoader
 import net.minecraft.ChatFormatting
+import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.HoverEvent
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.player.Player
 
@@ -70,6 +74,33 @@ class OpCheck: ConstMediaAction {
                         caster.sendSystemMessage(outComp)
                     }
                 }
+            }
+
+            // 若该谜题带有「问天」前置思索指引，输出可点击直达链接（仅引路，不剧透答案）
+            val hints = ItemTruthCrystal.getPonderHints(itemstack)
+                .mapNotNull { ResourceLocation.tryParse(it) }
+                .mapNotNull { id -> PonderSceneLoader.getScene(id)?.let { id to it } }
+            if (hints.isNotEmpty()) {
+                val line = Component.translatable("text.abadoned_greatwork.crystal.ponder_hints")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE)
+                for ((sceneId, scene) in hints) {
+                    val label = Component.literal(" [")
+                        .append(Component.translatable(scene.title))
+                        .append("]")
+                        .withStyle { style ->
+                            style.withColor(ChatFormatting.AQUA)
+                                .withUnderlined(true)
+                                .withClickEvent(ClickEvent(ClickEvent.Action.RUN_COMMAND, "/abw tianwen open $sceneId"))
+                                .withHoverEvent(
+                                    HoverEvent(
+                                        HoverEvent.Action.SHOW_TEXT,
+                                        Component.translatable("text.abadoned_greatwork.crystal.ponder_hint_hover"),
+                                    )
+                                )
+                        }
+                    line.append(label)
+                }
+                caster.sendSystemMessage(line)
             }
 
             return listOf()

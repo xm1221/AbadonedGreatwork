@@ -1,0 +1,30 @@
+{
+  "parent": "hexcasting:root",
+  "display": {
+    "icon": {
+      "item": "abadoned_greatwork:ambit_switch"
+    },
+    "title": {
+      "translate": "advancements.abadoned_greatwork.vindicator_ambit.title"
+    },
+    "description": {
+      "translate": "advancements.abadoned_greatwork.vindicator_ambit.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_ambit_switch": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": ["abadoned_greatwork:ambit_switch"]
+          }
+        ]
+      }
+    }
+  }
+}

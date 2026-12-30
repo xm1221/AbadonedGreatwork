@@ -1,0 +1,7 @@
+{
+	"parent": "abadoned_greatwork:block/plug_slate",
+	"textures": {
+		"0": "abadoned_greatwork:block/plug_slate_energized",
+		"particle": "abadoned_greatwork:block/plug_slate_energized"
+	}
+}

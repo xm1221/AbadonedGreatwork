@@ -20,9 +20,13 @@
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
-          { "items": ["abadoned_greatwork:item_truth_crystal_0"] },
-          { "items": ["abadoned_greatwork:item_truth_crystal_1"] },
-          { "items": ["abadoned_greatwork:item_truth_crystal_2"] }
+          {
+            "items": [
+              "abadoned_greatwork:item_truth_crystal_0",
+              "abadoned_greatwork:item_truth_crystal_1",
+              "abadoned_greatwork:item_truth_crystal_2"
+            ]
+          }
         ]
       }
     }

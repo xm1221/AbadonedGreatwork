@@ -1,0 +1,30 @@
+{
+  "parent": "hexcasting:root",
+  "display": {
+    "icon": {
+      "item": "abadoned_greatwork:media_pool"
+    },
+    "title": {
+      "translate": "advancements.abadoned_greatwork.media_pool.title"
+    },
+    "description": {
+      "translate": "advancements.abadoned_greatwork.media_pool.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_pool": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": ["abadoned_greatwork:media_pool"]
+          }
+        ]
+      }
+    }
+  }
+}
