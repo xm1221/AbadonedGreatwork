@@ -34,12 +34,15 @@ object Abadoned_greatworkServerConfig {
 
         // prevent this holder from saving the server config; that happens in the client config gui
         holder.registerSaveListener { _, _ -> InteractionResult.FAIL }
-    }
 
-    fun initServer() {
+        // 统一在公共初始化注册同步，确保专用服与局域网联机（Open to LAN）都能向加入的玩家同步配置
         PlayerEvent.PLAYER_JOIN.register { player ->
             MsgSyncConfigS2C(holder.config.server).sendToPlayer(player)
         }
+    }
+
+    fun initServer() {
+        // 已在 init() 统一注册玩家加入同步
     }
 
     fun onSyncConfig(serverConfig: ServerConfig?) {

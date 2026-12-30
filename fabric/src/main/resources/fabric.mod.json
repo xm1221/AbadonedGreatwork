@@ -47,6 +47,7 @@
     "fabric-language-kotlin": ">=${versions.kotlin_fabric}",
     "architectury": ">=${versions.architectury}",
     "hexcasting": ">=${versions.hexcasting}",
+    "ioticblocks": ">=${versions.ioticblocks}",
     "cloth-config": ">=${versions.clothConfig}",
     "mielib": ">=${versions.mielib}"
   },

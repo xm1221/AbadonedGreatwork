@@ -1,6 +1,7 @@
 package cn.xm1221.abadoned_greatwork.block
 
 import at.petrak.hexcasting.api.block.circle.BlockCircleComponent
+import at.petrak.hexcasting.api.casting.circles.CircleExecutionState
 import at.petrak.hexcasting.api.casting.circles.ICircleComponent
 import at.petrak.hexcasting.api.casting.eval.env.CircleCastEnv
 import at.petrak.hexcasting.api.casting.eval.vm.CastingImage
@@ -301,6 +302,32 @@ class MultiDirectrixBlock(properties: Properties) : BlockCircleComponent(propert
 
         return ICircleComponent.ControlFlow.Continue(
             baseImage, listOf(exitPositionFromDirection(pos, viable.first())))
+    }
+
+    /** 栅栏兜底放行：保留全部可行出口的多路分叉。 */
+    internal fun flushMergedArrivals(
+        arrivals: List<CircleExecutionState>,
+        pos: BlockPos,
+        bs: BlockState,
+        world: ServerLevel,
+    ): List<ForkedExecutionState> {
+        val first = arrivals.firstOrNull() ?: return emptyList()
+        val viable = possibleExitDirections(pos, bs, world).filter { dir ->
+            val next = pos.relative(dir)
+            val there = world.getBlockState(next)
+            (there.block as? ICircleComponent)
+                ?.canEnterFromDirection(dir, next, there, world) == true
+        }
+        if (viable.isEmpty()) return emptyList()
+        val merged = CircleImageMerge.mergeStates(arrivals)
+        return viable.map { dir ->
+            ForkedExecutionState.fork(
+                parent = first,
+                currentPos = pos.relative(dir),
+                enteredFrom = dir,
+                image = merged.forkImage(),
+            )
+        }
     }
 
     /** 整格实心方块，没有「朝上」的概念，粒子方向取默认的 UP。 */

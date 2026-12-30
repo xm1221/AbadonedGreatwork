@@ -27,10 +27,14 @@ public class EyeOfTracking extends EyeOfEnder implements AbstractEye {
     private static final String KEY_OWNER = "Owner";
     /** 悬停跟随多久（tick）后自行碎裂 */
     private static final int HOVER_TICKS = 80;
+    /** 最大飞行时长（tick），防止目标极远或持续移动导致实体永不消散 */
+    private static final int MAX_FLIGHT_TICKS = 600;
 
     private Entity targetEntity;
+    private UUID targetUuid;
     private UUID owner;
     private int hoverTicks = 0;
+    private int flightTicks = 0;
 
     public EyeOfTracking(EntityType<? extends EyeOfEnder> type, Level level) {
         super(type, level);
@@ -45,6 +49,7 @@ public class EyeOfTracking extends EyeOfEnder implements AbstractEye {
     public void setTarget(EyeTarget target) {
         if (target instanceof EyeTarget.EntityTarget et) {
             this.targetEntity = et.entity();
+            this.targetUuid = this.targetEntity.getUUID();
             // 写入携带物品（掉回物品时保留目标，可再次抛出）
             var stack = this.getItem();
             if (!stack.isEmpty()) {
@@ -75,10 +80,17 @@ public class EyeOfTracking extends EyeOfEnder implements AbstractEye {
     @Override
     public void tick() {
         if (!this.level().isClientSide) {
+            if (this.targetEntity == null && this.targetUuid != null && this.level() instanceof ServerLevel sl) {
+                this.targetEntity = sl.getEntity(this.targetUuid);
+            }
             if (this.targetEntity == null || !this.targetEntity.isAlive()
                 || this.targetEntity.level() != this.level()) {
-                // 目标死亡/消失/换维度 → 消散
-                this.discard();
+                // 目标死亡/消失/换维度或重载未加载 → 碎裂结尾（保留50%掉回物品）
+                this.breakEye();
+                return;
+            }
+            if (++this.flightTicks >= MAX_FLIGHT_TICKS) {
+                this.breakEye();
                 return;
             }
             // 悬停跟随一段时间后自行碎裂（目标跑远则重新计时）
@@ -124,22 +136,28 @@ public class EyeOfTracking extends EyeOfEnder implements AbstractEye {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        if (this.targetEntity != null) {
-            tag.putUUID(KEY_TARGET_UUID, this.targetEntity.getUUID());
+        UUID uuid = this.targetEntity != null ? this.targetEntity.getUUID() : this.targetUuid;
+        if (uuid != null) {
+            tag.putUUID(KEY_TARGET_UUID, uuid);
         }
         if (this.owner != null) {
             tag.putUUID(KEY_OWNER, this.owner);
         }
+        tag.putInt("FlightTicks", this.flightTicks);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.hasUUID(KEY_TARGET_UUID) && this.level() instanceof ServerLevel sl) {
-            this.targetEntity = sl.getEntity(tag.getUUID(KEY_TARGET_UUID));
+        if (tag.hasUUID(KEY_TARGET_UUID)) {
+            this.targetUuid = tag.getUUID(KEY_TARGET_UUID);
+            if (this.level() instanceof ServerLevel sl) {
+                this.targetEntity = sl.getEntity(this.targetUuid);
+            }
         }
         if (tag.hasUUID(KEY_OWNER)) {
             this.owner = tag.getUUID(KEY_OWNER);
         }
+        this.flightTicks = tag.getInt("FlightTicks");
     }
 }

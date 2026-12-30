@@ -1,5 +1,6 @@
 package cn.xm1221.abadoned_greatwork.block.entity
 
+import cn.xm1221.abadoned_greatwork.item.ItemTruthCrystal
 import net.minecraft.core.BlockPos
 import net.minecraft.core.NonNullList
 import net.minecraft.nbt.CompoundTag
@@ -127,12 +128,14 @@ class TruthCrystalBlockEntity(
         if (level?.getBlockEntity(worldPosition) != this) false
         else player.distanceToSqr(worldPosition.x + 0.5, worldPosition.y + 0.5, worldPosition.z + 0.5) <= 64.0
 
-    override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean = true
+    override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean = stack.item is ItemTruthCrystal
 
     // ==================== NBT 持久化 ====================
 
     override fun clearContent() {
         items.clear()
+        setChanged()
+        sync()
     }
 
     override fun load(tag: CompoundTag) {

@@ -84,6 +84,7 @@ class MediaPoolBlockEntity(
     fun dispenseToImpetuses(amount: Long, impetuses: List<BlockEntityAbstractImpetus>): Boolean {
         if (amount <= 0L) return true
         if (impetuses.isEmpty()) return false
+        if (impetuses.all { it.getMedia() < 0L }) return true
         if (storedMedia >= 0L && storedMedia < amount) return false
 
         val addedMap = LinkedHashMap<BlockEntityAbstractImpetus, Long>(impetuses.size)
@@ -223,7 +224,9 @@ class MediaPoolBlockEntity(
     }
 
     override fun saveModData(tag: CompoundTag) {
-        tag.putLong(TAG_MEDIA, storedMedia)
+        if (storedMedia != 0L) {
+            tag.putLong(TAG_MEDIA, storedMedia)
+        }
     }
 
     override fun loadModData(tag: CompoundTag) {

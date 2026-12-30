@@ -46,6 +46,13 @@ ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.abadoned_greatwork]]
+modId = "ioticblocks"
+mandatory = true
+versionRange = "[${versions.ioticblocks},)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.abadoned_greatwork]]
 modId = "mielib"
 mandatory = true
 versionRange = "[${versions.mielib},)"

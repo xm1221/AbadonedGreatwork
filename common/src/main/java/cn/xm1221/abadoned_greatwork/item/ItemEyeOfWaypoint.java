@@ -51,12 +51,12 @@ public class ItemEyeOfWaypoint extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (level.isClientSide) {
-            return InteractionResultHolder.sidedSuccess(stack, true);
-        }
         CompoundTag tag = stack.getTag();
         if (tag == null || !tag.contains(EyeOfWaypoint.KEY_TARGET_X)) {
             return InteractionResultHolder.pass(stack); // 无目标，不消耗
+        }
+        if (level.isClientSide) {
+            return InteractionResultHolder.sidedSuccess(stack, true);
         }
         BlockPos waypoint = new BlockPos(
             tag.getInt(EyeOfWaypoint.KEY_TARGET_X),

@@ -41,7 +41,7 @@ object Abadoned_greatworkClientConfig {
 
     @Config(name = Abadoned_greatwork.MODID)
     class GlobalConfig : GlobalData() {
-        @Category("server")
+        @Category("client")
         @TransitiveObject
         val client = ClientConfig()
 

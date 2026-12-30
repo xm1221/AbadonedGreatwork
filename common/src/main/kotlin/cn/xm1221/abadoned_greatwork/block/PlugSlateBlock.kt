@@ -194,10 +194,15 @@ class PlugSlateBlock(properties: Properties) : BlockCircleComponent(properties) 
             else -> null
         }
 
-    /** 来源片 [s] 与本件片 [m] 在同一面格边界上是否相通。 */
+    /**
+     * 来源片 [s] 与本件片 [m] 在同一格边界上是否真正沿边共面相接。
+     *
+     * 两片必须同薄轴且同贴合面（例如地板接地板、西墙接西墙）；薄轴垂直的两片在格边界上仅相交于
+     * 1px 顶点，不应视为相连（否则沿折线方向进入时会同时命中两片而必报 `many_exits`）。
+     */
     private fun meets(s: Slab, m: Slab, axis: Direction.Axis): Boolean {
-        if (m.t == axis) return false                 // 本件片被波沿薄轴穿过，接不住
-        return s.t != m.t || s.g == m.g               // 薄轴不同必相交；同轴要比贴合面
+        if (s.t == axis || m.t == axis) return false
+        return s.t == m.t && s.g == m.g
     }
 
     /** 本件单片 [slab] 朝 [dir] 看去时，物理边界上是否能与 [targetState] 相通。 */
@@ -264,10 +269,24 @@ class PlugSlateBlock(properties: Properties) : BlockCircleComponent(properties) 
             return ICircleComponent.ControlFlow.Continue(imageIn, emptyList())
         }
 
-        val entrySlab = carrying.singleOrNull() ?: return stopManyExits(pos, bs, world, env)
-        val otherSlab = slabsOf(bs).first { it != entrySlab }
         val open = openDirections(bs)
         val comeFrom = enterDir.opposite
+
+        // 来源是非石板的整格环件（促动石、导引石等）且沿折线方向同时接触两片时，
+        // 汇总两片各自除来路外的物理可行出口，由引擎按 0 / 1 / ≥2 判定无路 / 唯一通行 / many_exits。
+        if (carrying.size > 1) {
+            val srcSlabs = slabsAt(world.getBlockState(pos.relative(comeFrom)))
+            if (srcSlabs != null) {
+                return stopManyExits(pos, bs, world, env)
+            }
+            val exits = open
+                .filter { dir -> dir != comeFrom && carrying.any { slab -> slabAcceptsNext(slab, dir, pos, world) } }
+                .map { dir -> exitPositionFromDirection(pos, dir) }
+            return ICircleComponent.ControlFlow.Continue(imageIn, exits)
+        }
+
+        val entrySlab = carrying[0]
+        val otherSlab = slabsOf(bs).first { it != entrySlab }
 
         val entryHasExternalBranch = open.any { dir ->
             dir != comeFrom && slabAcceptsNext(entrySlab, dir, pos, world)

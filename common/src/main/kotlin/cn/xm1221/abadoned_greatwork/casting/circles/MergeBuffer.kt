@@ -1,6 +1,9 @@
 package cn.xm1221.abadoned_greatwork.casting.circles
 
+import at.petrak.hexcasting.api.casting.circles.BlockEntityAbstractImpetus
 import at.petrak.hexcasting.api.casting.circles.CircleExecutionState
+import cn.xm1221.abadoned_greatwork.block.MultiDirectrixBlock
+import cn.xm1221.abadoned_greatwork.block.MultiDirectrixPBlock
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
@@ -36,12 +39,23 @@ class MergeBuffer(val pos: BlockPos, val outDir: Direction) {
     val arrivals: MutableList<CircleExecutionState> = ArrayList()
 
     /**
-     * 栅栏兜底：不到 [arrivals] 数量的期望值也放行。
+     * 栅栏兜底：不到期望到达数也放行。
      *
-     * 以**第一个到的**为底合并（顺序可复现），然后在 [outDir] 外面一格造一条新波。
-     * 出口外面一格而不是本格：本格刚才是 `Stop` 的，从这里出发会立刻再次登记自己，死循环。
-     *
-     * @return 造出来的波；[arrivals] 是空表时返回 `null`（没什么可放的）
+     * 优先按当前坐标上实际方块类型（[MultiDirectrixPBlock] / [MultiDirectrixBlock]）走完整合并与多出口逻辑，
+     * 保证可编程分合石的写入图案、染色及多输出分叉不会在栅栏兜底时被跳过；若方块已被拆则退回单出口 [flushToBranch]。
+     */
+    fun flushToBranches(level: ServerLevel, impetus: BlockEntityAbstractImpetus): List<ForkedExecutionState> {
+        if (arrivals.isEmpty()) return emptyList()
+        val bs = level.getBlockState(pos)
+        return when (val block = bs.block) {
+            is MultiDirectrixPBlock -> block.flushMergedArrivals(arrivals, pos, bs, level, impetus)
+            is MultiDirectrixBlock -> block.flushMergedArrivals(arrivals, pos, bs, level)
+            else -> listOfNotNull(flushToBranch())
+        }
+    }
+
+    /**
+     * 栅栏兜底（兼容单出口路径）：以第一个到的为底合并，并在 [outDir] 外面一格造一条新波。
      */
     fun flushToBranch(): ForkedExecutionState? {
         val first = arrivals.firstOrNull() ?: return null

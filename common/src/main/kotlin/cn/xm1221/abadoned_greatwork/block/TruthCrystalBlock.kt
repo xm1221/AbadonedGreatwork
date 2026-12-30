@@ -79,10 +79,16 @@ class TruthCrystalBlock(
         hand: InteractionHand,
         hit: BlockHitResult,
     ): InteractionResult {
-        if (level.isClientSide) return InteractionResult.SUCCESS
-
         val be = level.getBlockEntity(pos) as? TruthCrystalBlockEntity ?: return InteractionResult.PASS
         val heldStack = player.getItemInHand(hand)
+
+        if (level.isClientSide) {
+            val canInteract = (heldStack.isEmpty && !be.isEmpty)
+                || (heldStack.item is ItemTruthCrystal && be.isEmpty)
+                || (heldStack.item is IotaHolderItem && be.item.item is ItemTruthCrystal)
+                || TruthCrystalBlockEntity.interactions.containsKey(heldStack.item)
+            return if (canInteract) InteractionResult.SUCCESS else InteractionResult.PASS
+        }
 
         // 1. 空手 → 弹出内部水晶
         if (heldStack.isEmpty) {

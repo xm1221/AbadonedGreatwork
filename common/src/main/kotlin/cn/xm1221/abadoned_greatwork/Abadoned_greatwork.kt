@@ -3,7 +3,9 @@ package cn.xm1221.abadoned_greatwork
 import net.minecraft.resources.ResourceLocation
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
+import cn.xm1221.MieLib.registry.CastingVMHook
 import cn.xm1221.abadoned_greatwork.block.Abadoned_greatworkLootInjector
+import cn.xm1221.abadoned_greatwork.casting.SandboxCastingVMWorker
 import cn.xm1221.abadoned_greatwork.casting.circles.AmbitNetwork
 import cn.xm1221.abadoned_greatwork.casting.circles.AmbitReshapeHook
 import cn.xm1221.abadoned_greatwork.config.Abadoned_greatworkServerConfig
@@ -83,8 +85,9 @@ object Abadoned_greatwork {
         dev.architectury.event.events.common.CommandRegistrationEvent.EVENT.register { dispatcher, _, _ ->
             PonderCommands.register(dispatcher)
         }
-        // 需要「玩家能往方块里写 iota」的方块（可编程分流器）走 IoticBlocks 的入口
+        // 需要「玩家能往方块里写 iota」的方块（可编程分流器、无线件、塑界件）走 IoticBlocks 的入口
         Abadoned_greatworkIotaHolders.init()
+        CastingVMHook.register(id("sandbox_spell_guard"), SandboxCastingVMWorker)
         AmbitNetwork.init()
         AmbitReshapeHook.init()
     }

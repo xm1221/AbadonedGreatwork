@@ -163,9 +163,13 @@ object WirelessWaveNetwork {
     private class ChannelBuckets {
         val channelByPos = HashMap<BlockPos, WirelessChannelKey>()
         val posByChannel = HashMap<WirelessChannelKey, HashSet<BlockPos>>()
+        val ownerByPos = HashMap<BlockPos, Any>()
 
-        fun put(pos: BlockPos, key: WirelessChannelKey) {
+        fun put(pos: BlockPos, key: WirelessChannelKey, owner: Any? = null) {
             val immutable = pos.immutable()
+            if (owner != null) {
+                ownerByPos[immutable] = owner
+            }
             val prev = channelByPos.put(immutable, key)
             if (prev == key) {
                 posByChannel.computeIfAbsent(key) { HashSet() }.add(immutable)
@@ -181,7 +185,12 @@ object WirelessWaveNetwork {
             posByChannel.computeIfAbsent(key) { HashSet() }.add(immutable)
         }
 
-        fun remove(pos: BlockPos) {
+        fun remove(pos: BlockPos, owner: Any? = null) {
+            val currentOwner = ownerByPos[pos]
+            if (owner != null && currentOwner != null && currentOwner !== owner) {
+                return
+            }
+            ownerByPos.remove(pos)
             val prev = channelByPos.remove(pos) ?: return
             val bucket = posByChannel[prev] ?: return
             bucket.remove(pos)
@@ -203,33 +212,37 @@ object WirelessWaveNetwork {
 
     private val indexByLevel = WeakHashMap<ServerLevel, LevelIndex>()
 
-    fun registerReceiver(level: ServerLevel, pos: BlockPos, key: WirelessChannelKey) {
-        indexByLevel.computeIfAbsent(level) { LevelIndex() }.receivers.put(pos, key)
+    fun registerReceiver(level: ServerLevel, pos: BlockPos, key: WirelessChannelKey, owner: Any? = null) {
+        indexByLevel.computeIfAbsent(level) { LevelIndex() }.receivers.put(pos, key, owner)
     }
 
-    fun updateReceiverChannel(level: ServerLevel, pos: BlockPos, key: WirelessChannelKey) {
-        indexByLevel.computeIfAbsent(level) { LevelIndex() }.receivers.put(pos, key)
+    fun updateReceiverChannel(level: ServerLevel, pos: BlockPos, key: WirelessChannelKey, owner: Any? = null) {
+        indexByLevel.computeIfAbsent(level) { LevelIndex() }.receivers.put(pos, key, owner)
     }
 
-    fun unregisterReceiver(level: ServerLevel, pos: BlockPos) {
+    fun unregisterReceiver(level: ServerLevel, pos: BlockPos, owner: Any? = null) {
         val index = indexByLevel[level] ?: return
-        index.receivers.remove(pos)
-        index.lastParticleTickByTx.remove(pos)
+        index.receivers.remove(pos, owner)
+        if (pos !in index.receivers.channelByPos) {
+            index.lastParticleTickByTx.remove(pos)
+        }
         if (index.isEmpty()) indexByLevel.remove(level)
     }
 
-    fun registerRepeater(level: ServerLevel, pos: BlockPos, key: WirelessChannelKey) {
-        indexByLevel.computeIfAbsent(level) { LevelIndex() }.repeaters.put(pos, key)
+    fun registerRepeater(level: ServerLevel, pos: BlockPos, key: WirelessChannelKey, owner: Any? = null) {
+        indexByLevel.computeIfAbsent(level) { LevelIndex() }.repeaters.put(pos, key, owner)
     }
 
-    fun updateRepeaterChannel(level: ServerLevel, pos: BlockPos, key: WirelessChannelKey) {
-        indexByLevel.computeIfAbsent(level) { LevelIndex() }.repeaters.put(pos, key)
+    fun updateRepeaterChannel(level: ServerLevel, pos: BlockPos, key: WirelessChannelKey, owner: Any? = null) {
+        indexByLevel.computeIfAbsent(level) { LevelIndex() }.repeaters.put(pos, key, owner)
     }
 
-    fun unregisterRepeater(level: ServerLevel, pos: BlockPos) {
+    fun unregisterRepeater(level: ServerLevel, pos: BlockPos, owner: Any? = null) {
         val index = indexByLevel[level] ?: return
-        index.repeaters.remove(pos)
-        index.lastParticleTickByTx.remove(pos)
+        index.repeaters.remove(pos, owner)
+        if (pos !in index.repeaters.channelByPos) {
+            index.lastParticleTickByTx.remove(pos)
+        }
         if (index.isEmpty()) indexByLevel.remove(level)
     }
 

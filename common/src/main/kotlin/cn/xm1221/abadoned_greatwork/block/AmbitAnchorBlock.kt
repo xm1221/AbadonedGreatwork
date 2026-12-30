@@ -1,6 +1,7 @@
 package cn.xm1221.abadoned_greatwork.block
 
 import cn.xm1221.abadoned_greatwork.block.entity.AmbitAnchorBlockEntity
+import cn.xm1221.abadoned_greatwork.casting.circles.AmbitNetwork
 import cn.xm1221.abadoned_greatwork.casting.circles.WirelessChannelState
 import cn.xm1221.abadoned_greatwork.registry.Abadoned_greatworkBlockEntities
 import net.minecraft.ChatFormatting
@@ -78,6 +79,20 @@ class AmbitAnchorBlock(properties: Properties) : Block(properties), EntityBlock 
             val srv = level as ServerLevel
             if (player.isShiftKeyDown) {
                 val newOrder = be.cycleManualOrder()
+                val conflict = AmbitNetwork.findConflictingPos(srv, pos, be.channelState.key(), newOrder)
+                val msg = if (conflict != null) {
+                    Component.translatable(
+                        "text.abadoned_greatwork.ambit.anchor_order_conflict",
+                        Component.literal("#$newOrder").withStyle(ChatFormatting.RED),
+                        conflict.toShortString(),
+                    ).withStyle(ChatFormatting.YELLOW)
+                } else {
+                    Component.translatable(
+                        "text.abadoned_greatwork.ambit.anchor_order",
+                        Component.literal("#$newOrder").withStyle(ChatFormatting.AQUA),
+                    )
+                }
+                player.displayClientMessage(msg, true)
                 srv.playSound(
                     null,
                     pos,
@@ -88,6 +103,13 @@ class AmbitAnchorBlock(properties: Properties) : Block(properties), EntityBlock 
                 )
             } else {
                 val ch = be.cycleChannel(1)
+                player.displayClientMessage(
+                    Component.translatable(
+                        "text.abadoned_greatwork.wireless.channel",
+                        be.channelState.channelDisplay(),
+                    ),
+                    true,
+                )
                 srv.playSound(
                     null,
                     pos,

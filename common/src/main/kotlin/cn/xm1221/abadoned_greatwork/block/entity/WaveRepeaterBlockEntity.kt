@@ -45,7 +45,7 @@ class WaveRepeaterBlockEntity(
     private fun onChannelDirty() {
         (level as? ServerLevel)?.let { srv ->
             if (!isRemoved) {
-                WirelessWaveNetwork.updateRepeaterChannel(srv, worldPosition, channelState.key())
+                WirelessWaveNetwork.updateRepeaterChannel(srv, worldPosition, channelState.key(), this)
             }
         }
         setChanged()
@@ -81,18 +81,18 @@ class WaveRepeaterBlockEntity(
     override fun setLevel(level: Level) {
         super.setLevel(level)
         if (!isRemoved) {
-            (level as? ServerLevel)?.let { WirelessWaveNetwork.registerRepeater(it, worldPosition, channelState.key()) }
+            (level as? ServerLevel)?.let { WirelessWaveNetwork.registerRepeater(it, worldPosition, channelState.key(), this) }
         }
     }
 
     override fun clearRemoved() {
         super.clearRemoved()
         val srv = level as? ServerLevel ?: return
-        WirelessWaveNetwork.registerRepeater(srv, worldPosition, channelState.key())
+        WirelessWaveNetwork.registerRepeater(srv, worldPosition, channelState.key(), this)
     }
 
     override fun setRemoved() {
-        (level as? ServerLevel)?.let { WirelessWaveNetwork.unregisterRepeater(it, worldPosition) }
+        (level as? ServerLevel)?.let { WirelessWaveNetwork.unregisterRepeater(it, worldPosition, this) }
         super.setRemoved()
     }
 
@@ -233,7 +233,7 @@ class WaveRepeaterBlockEntity(
         lastRangeBlocks = tag.getInt(TAG_LAST_RANGE)
         (level as? ServerLevel)?.let { srv ->
             if (!isRemoved) {
-                WirelessWaveNetwork.registerRepeater(srv, worldPosition, channelState.key())
+                WirelessWaveNetwork.registerRepeater(srv, worldPosition, channelState.key(), this)
             }
         }
     }

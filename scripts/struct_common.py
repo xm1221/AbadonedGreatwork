@@ -25,7 +25,7 @@ GAMEPLAY_LOOT_DIR = MOD_DATA / "loot_tables" / "gameplay"
 LANG_DIR = ROOT / "common" / "src" / "main" / "resources" / "assets" / "abadoned_greatwork" / "lang"
 
 DATA_VERSION = 3465
-HEX_VERSION = "0.11.3"
+HEX_VERSION = "0.11.4"
 
 
 # ---------------------------------------------------------------- NBT 读写
@@ -35,7 +35,8 @@ def load_structure(name_or_path):
     path = Path(name_or_path)
     if not path.is_absolute():
         path = STRUCT_DIR / path.name if path.suffix == ".nbt" else STRUCT_DIR / f"{path.name}.nbt"
-    return File.load(str(path), gzipped=True)[""]
+    loaded = File.load(str(path), gzipped=True)
+    return loaded[""] if "" in loaded else loaded
 
 
 def save_structure(name_or_path, root, force=True):
@@ -47,7 +48,9 @@ def save_structure(name_or_path, root, force=True):
         raise FileExistsError(f"{path} 已存在（--force 才覆盖）")
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".nbt.tmp")
-    File({"": root}, gzipped=True).save(str(tmp))
+    out_file = root if isinstance(root, File) else File(root, gzipped=True)
+    out_file.gzipped = True
+    out_file.save(str(tmp))
     os.replace(tmp, path)
     return path
 
@@ -167,8 +170,15 @@ def mod_biome_tag_ids():
     return {"#abadoned_greatwork:" + path.stem for path in base.glob("*.json")}
 
 
+def mod_block_ids():
+    base = ROOT / "common" / "src" / "main" / "resources" / "assets" / "abadoned_greatwork" / "blockstates"
+    if not base.is_dir():
+        return set()
+    return {"abadoned_greatwork:" + path.stem for path in base.glob("*.json")}
+
+
 def known_block_ids():
-    return vanilla_block_ids() | hexcasting_block_ids()
+    return vanilla_block_ids() | hexcasting_block_ids() | mod_block_ids()
 
 
 def parse_block(text):

@@ -34,11 +34,11 @@ class OpLocate : SpellAction {
         args: List<Iota>,
         env: CastingEnvironment
     ): SpellAction.Result {
-        // 栈顶：召唤位置（向量）
+        // 栈次顶（args[0]）：召唤位置（向量）
         val spawnPos = args.getVec3(0, 2)
-        // 栈次顶：目标（BiomeIota）
+        // 栈顶（args[1]）：目标（BiomeIota）
         val iota = args.getOrElse(1) { throw MishapNotEnoughArgs(2, args.size) }
-        if (iota !is BiomeIota) throw MishapInvalidIota.ofType(iota, 1, "biome")
+        if (iota !is BiomeIota) throw MishapInvalidIota.ofType(iota, 0, "biome")
 
         // 召唤位置必须在施法范围内
         env.assertVecInRange(spawnPos)

@@ -11,6 +11,19 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_nbt",
+              "ops": [
+                {
+                  "op": "replace",
+                  "source": "media",
+                  "target": "BlockEntityTag.media"
+                }
+              ],
+              "source": "block_entity"
+            }
+          ],
           "name": "abadoned_greatwork:media_pool"
         }
       ],

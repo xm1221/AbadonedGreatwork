@@ -32,14 +32,17 @@ import me.shedaniel.autoconfig.AutoConfig
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
 import net.minecraft.client.Minecraft
+import net.minecraft.client.color.block.BlockColor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.renderer.RenderType
 
 object Abadoned_greatworkClient {
-    fun init() {
+    fun init(registerBlockTints: Boolean = true) {
         Abadoned_greatworkClientConfig.init()
         registerBlockRenderTypes()
-        registerBlockTints()
+        if (registerBlockTints) {
+            registerBlockTints()
+        }
         registerScryingLensOverlays()
 
         // 注册 MieLib 问天图案渲染钩子、探知透镜触发器与内置问天舞台类型
@@ -108,16 +111,19 @@ object Abadoned_greatworkClient {
      * 这里只负责读。读不到方块实体（比如区块还没同步到）时给白色 = 贴图原样。
      */
     @Environment(EnvType.CLIENT)
+    fun multiDirectrixPBlockColor(): BlockColor = BlockColor { _, world, pos, _ ->
+        val be = if (world != null && pos != null) {
+            world.getBlockEntity(pos) as? MultiDirectrixPBlockEntity
+        } else {
+            null
+        }
+        be?.tint ?: MultiDirectrixPBlockEntity.DEFAULT_TINT
+    }
+
+    @Environment(EnvType.CLIENT)
     private fun registerBlockTints() {
         ColorHandlerRegistry.registerBlockColors(
-            { _, world, pos, _ ->
-                val be = if (world != null && pos != null) {
-                    world.getBlockEntity(pos) as? MultiDirectrixPBlockEntity
-                } else {
-                    null
-                }
-                be?.tint ?: MultiDirectrixPBlockEntity.DEFAULT_TINT
-            },
+            multiDirectrixPBlockColor(),
             Abadoned_greatworkBlocks.MULTI_DIRECTRIX_P.value,
         )
     }

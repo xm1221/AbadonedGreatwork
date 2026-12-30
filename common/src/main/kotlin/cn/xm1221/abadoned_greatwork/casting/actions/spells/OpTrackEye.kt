@@ -27,9 +27,9 @@ class OpTrackEye : SpellAction {
         args: List<Iota>,
         env: CastingEnvironment
     ): SpellAction.Result {
-        // 栈顶：召唤位置（向量）
+        // 栈次顶（args[0]）：召唤位置（向量）
         val spawnPos = args.getVec3(0, 2)
-        // 栈次顶：目标实体
+        // 栈顶（args[1]）：目标实体
         val targetEntity = args.getEntity(1, 2)
 
         // 召唤位置必须在施法范围内
@@ -45,11 +45,12 @@ class OpTrackEye : SpellAction {
                     eye.setTarget(EyeTarget.EntityTarget(targetEntity))
                     env.castingEntity?.uuid?.let { eye.setOwner(it) }
                     // 没有施法者视线，朝随机水平方向抛出
-                    val dir = Vec3(
+                    val rawDir = Vec3(
                         level.random.nextDouble() * 2.0 - 1.0,
                         0.0,
                         level.random.nextDouble() * 2.0 - 1.0
-                    ).normalize().scale(50.0)
+                    )
+                    val dir = (if (rawDir.lengthSqr() < 1e-6) Vec3(1.0, 0.0, 0.0) else rawDir.normalize()).scale(50.0)
                     eye.launchToward(dir)
                     level.addFreshEntity(eye)
                 }

@@ -51,12 +51,12 @@ public abstract class BrainsweepProcessorMixin {
         }
         if ("entity".equals(key)) {
             if (this.abw$raidCaptainVar == null) {
-                var clientLevel = Minecraft.getInstance().level;
-                if (clientLevel == null) {
+                var targetLevel = level != null ? level : Minecraft.getInstance().level;
+                if (targetLevel == null) {
                     cir.setReturnValue(null);
                     return;
                 }
-                Pillager captain = EntityType.PILLAGER.create(clientLevel);
+                Pillager captain = EntityType.PILLAGER.create(targetLevel);
                 if (captain == null) {
                     cir.setReturnValue(null);
                     return;

@@ -2,6 +2,7 @@ package cn.xm1221.abadoned_greatwork.block
 
 import at.petrak.hexcasting.api.HexAPI
 import at.petrak.hexcasting.api.block.circle.BlockCircleComponent
+import at.petrak.hexcasting.api.casting.circles.BlockEntityAbstractImpetus
 import at.petrak.hexcasting.api.casting.circles.CircleExecutionState
 import at.petrak.hexcasting.api.casting.circles.ICircleComponent
 import at.petrak.hexcasting.api.casting.eval.env.CircleCastEnv
@@ -300,6 +301,66 @@ class MultiDirectrixPBlock(properties: Properties) : BlockCircleComponent(proper
         val (primaryDir, primaryImage) = perExit.first()
         return ICircleComponent.ControlFlow.Continue(
             primaryImage, listOf(exitPositionFromDirection(pos, primaryDir)))
+    }
+
+    /** 栅栏兜底放行：完整执行已写入的合并/分流图案、刷新染色并放行所有有效出口。 */
+    internal fun flushMergedArrivals(
+        arrivals: List<CircleExecutionState>,
+        pos: BlockPos,
+        bs: BlockState,
+        world: ServerLevel,
+        impetus: BlockEntityAbstractImpetus,
+    ): List<ForkedExecutionState> {
+        val first = arrivals.firstOrNull() ?: return emptyList()
+        val viable = possibleExitDirections(pos, bs, world).filter { dir ->
+            val next = pos.relative(dir)
+            val there = world.getBlockState(next)
+            (there.block as? ICircleComponent)
+                ?.canEnterFromDirection(dir, next, there, world) == true
+        }
+        if (viable.isEmpty()) return emptyList()
+
+        val be = world.getBlockEntity(pos) as? MultiDirectrixPBlockEntity
+        val program = be?.pattern
+        val env = CircleCastEnv(world, first)
+
+        val baseImage: CastingImage = if (program == null) {
+            CircleImageMerge.mergeStates(arrivals)
+        } else {
+            val executed = runProgram(collectArrivals(arrivals, world), env, world, program)
+                ?: return emptyList()
+            CircleImageMerge.withMergedImpetuses(executed, arrivals)
+        }
+
+        val perExit: List<Pair<Direction, CastingImage>> = viable.mapNotNull { dir ->
+            val isolated = baseImage.forkImage()
+            if (program == null) {
+                dir to isolated
+            } else {
+                val withDir = isolated.copy(
+                    stack = isolated.stack + Vec3Iota(Vec3.atLowerCornerOf(dir.normal)),
+                )
+                runProgram(withDir, env, world, program)?.let { dir to it }
+            }
+        }
+        if (perExit.isEmpty()) return emptyList()
+
+        be?.setTint(iotaTintOf(perExit.first().second.stack.lastOrNull()))
+
+        val host = impetus as? ImpetusBranchHost
+        if (host != null && !host.abwCanAddBranches(perExit.size)) {
+            MishapTooManyBranches(pos).triggerInCircle(perExit.first().second, env, bs)
+            return emptyList()
+        }
+
+        return perExit.map { (dir, img) ->
+            ForkedExecutionState.fork(
+                parent = first,
+                currentPos = pos.relative(dir),
+                enteredFrom = dir,
+                image = img,
+            )
+        }
     }
 
     /** 整格方块，没有「朝上」的概念，粒子方向取默认 UP（和普通版一致）。 */

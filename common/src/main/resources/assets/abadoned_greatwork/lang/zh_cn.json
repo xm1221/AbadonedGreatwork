@@ -181,6 +181,7 @@
   "text.abadoned_greatwork.ambit.switch_summary": "最近塑界：%s 格² × 高 %s = %s 格³",
   "text.abadoned_greatwork.ambit.switch_default": "最近塑界：默认方盒（或未启用）",
   "text.abadoned_greatwork.ambit.anchor_order": "连线顺位：%s",
+  "text.abadoned_greatwork.ambit.anchor_order_conflict": "连线顺位：%s（与 %s 重号）",
   "text.abadoned_greatwork.ambit.anchor_order_unset": "未指定（潜行右击设定）",
   "hexcasting.entry.vindicator_ambit": "塑界卫道石",
   "hexcasting.page.vindicator_ambit.1": "唤魔者精于分神驭仆，掠夺者擅在荒野遥相传讯；唯有$(thing)卫道士/$是灾厄村民中最偏执的$(l)守界者/$——死守林地府邸的一廊一室，手执利斧划分生死界线。$(br2)将这份执念剥离进法阵核心，再以几根界标钉出折角，便能以斧刃劈裁原本由石板围出的死板方盒，重新界定卓伟之作的施法域。",

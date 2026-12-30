@@ -81,13 +81,18 @@ object Abadoned_greatworkRiddleLoader {
     fun reload(resourceManager: ResourceManager) {
         val result = mutableListOf<RawRiddle>()
         val resources = resourceManager.listResources("riddles") { it.path.endsWith(".json") }
-        for ((_, resource) in resources) {
+        for ((id, resource) in resources) {
             try {
                 resource.open().use { stream ->
-                    val riddle = gson.fromJson(InputStreamReader(stream), RawRiddle::class.java)
+                    val riddle = gson.fromJson(InputStreamReader(stream, Charsets.UTF_8), RawRiddle::class.java)
                     if (riddle != null) result.add(riddle)
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                cn.xm1221.abadoned_greatwork.Abadoned_greatwork.LOGGER.warn(
+                    "Failed to load riddle {}: {}",
+                    id,
+                    e.message,
+                )
             }
         }
         if (result.isNotEmpty()) {
@@ -111,7 +116,7 @@ object Abadoned_greatworkRiddleLoader {
                         val name = entry.name
                         if (name.startsWith(prefix) && name.endsWith(".json")) {
                             jarFile.getInputStream(entry).use { stream ->
-                                val riddle = gson.fromJson(InputStreamReader(stream), RawRiddle::class.java)
+                                val riddle = gson.fromJson(InputStreamReader(stream, Charsets.UTF_8), RawRiddle::class.java)
                                 if (riddle != null) result.add(riddle)
                             }
                         }
@@ -119,7 +124,7 @@ object Abadoned_greatworkRiddleLoader {
                 } else {
                     java.io.File(url.toURI()).listFiles()?.forEach { file ->
                         if (file.name.endsWith(".json")) {
-                            val riddle = gson.fromJson(file.reader(), RawRiddle::class.java)
+                            val riddle = gson.fromJson(file.reader(Charsets.UTF_8), RawRiddle::class.java)
                             if (riddle != null) result.add(riddle)
                         }
                     }

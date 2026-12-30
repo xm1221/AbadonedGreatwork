@@ -24,10 +24,12 @@ public class EyeOfWaypoint extends EyeOfEnder implements AbstractEye {
     public static final String KEY_TARGET_Z = "TargetZ";
     private static final String KEY_OWNER = "Owner";
     private static final int HOVER_TICKS = 40;
+    private static final int MAX_FLIGHT_TICKS = 600;
 
     private BlockPos waypoint;
     private UUID owner;
     private int hoverTicks = 0;
+    private int flightTicks = 0;
 
     public EyeOfWaypoint(EntityType<? extends EyeOfEnder> type, Level level) {
         super(type, level);
@@ -74,6 +76,10 @@ public class EyeOfWaypoint extends EyeOfEnder implements AbstractEye {
         if (!this.level().isClientSide) {
             if (this.waypoint == null) {
                 this.discard();
+                return;
+            }
+            if (++this.flightTicks >= MAX_FLIGHT_TICKS) {
+                this.breakEye();
                 return;
             }
             double distSq = this.distanceToSqr(Vec3.atCenterOf(this.waypoint));
@@ -126,6 +132,7 @@ public class EyeOfWaypoint extends EyeOfEnder implements AbstractEye {
         if (this.owner != null) {
             tag.putUUID(KEY_OWNER, this.owner);
         }
+        tag.putInt("FlightTicks", this.flightTicks);
     }
 
     @Override
@@ -139,5 +146,6 @@ public class EyeOfWaypoint extends EyeOfEnder implements AbstractEye {
         if (tag.hasUUID(KEY_OWNER)) {
             this.owner = tag.getUUID(KEY_OWNER);
         }
+        this.flightTicks = tag.getInt("FlightTicks");
     }
 }

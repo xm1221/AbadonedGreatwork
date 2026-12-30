@@ -11,6 +11,24 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_nbt",
+              "ops": [
+                {
+                  "op": "replace",
+                  "source": "wireless_channel",
+                  "target": "BlockEntityTag.wireless_channel"
+                },
+                {
+                  "op": "replace",
+                  "source": "wireless_iota",
+                  "target": "BlockEntityTag.wireless_iota"
+                }
+              ],
+              "source": "block_entity"
+            }
+          ],
           "name": "abadoned_greatwork:ambit_anchor"
         }
       ],

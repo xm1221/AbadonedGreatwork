@@ -3,9 +3,6 @@
   "temperature": 0.7,
   "temperature_modifier": "none",
   "downfall": 0.4,
-  "attributes": {
-    "minecraft:overworld": {}
-  },
   "effects": {
     "sky_color": 7907327,
     "water_color": 4159204,
@@ -13,7 +10,6 @@
     "water_fog_color": 329011,
     "grass_color": 26112,
     "foliage_color": 9562529,
-    "dry_foliage_color": 16777215,
     "grass_color_modifier": "none"
   },
   "carvers": {

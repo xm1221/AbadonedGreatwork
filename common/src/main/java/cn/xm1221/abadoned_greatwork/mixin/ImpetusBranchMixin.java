@@ -282,7 +282,7 @@ public abstract class ImpetusBranchMixin implements ImpetusBranchHost {
         }
     }
 
-    @Inject(method = "endExecution", at = @At("TAIL"), remap = false)
+    @Inject(method = "endExecution", at = @At("RETURN"), remap = false)
     private void abw$cleanupOnBrokenImpetus(CallbackInfo ci) {
         if (this.abw$inTickExecution || this.abw$cleaningUp) {
             return;
@@ -370,17 +370,14 @@ public abstract class ImpetusBranchMixin implements ImpetusBranchHost {
             //
             // 这里必须临时挂一条「代表波」到促动石的 executionState 上，原因见下面的注释。
             var hadState = this.executionState;
-            if (hadState == null && branches != null && !branches.isEmpty()) {
-                // 上游 ICircleComponent.sfx 在 success 且 impetus != null 时**不判空**就读
-                // `impetus.getExecutionState().reachedSlate`（拿它算音高），
-                // 而「主波已经结束、分支还在飞」正是 executionState == null 的时刻（见 ④）。
-                // 不挂的话分支一走通出口就 NPE 崩服：Cannot read field "reachedSlate" because "state" is null。
-                // 挂的是分支自己，跑完立刻摘掉 —— 别让上游以为主波还活着。
-                this.executionState = branches.get(0);
-            }
             try {
                 if (branches != null && !branches.isEmpty()) {
                     for (var branch : new ArrayList<>(branches)) {
+                        // 上游 ICircleComponent.sfx 在 success 且 impetus != null 时不判空就读
+                        // `impetus.getExecutionState().reachedSlate`，因此主波已停时每条分支各自临时挂上自身
+                        if (hadState == null) {
+                            this.executionState = branch;
+                        }
                         this.abw$last = branch;
                         var alive = branch.tick(self);
                         this.abw$recordReached(branch);
@@ -400,8 +397,8 @@ public abstract class ImpetusBranchMixin implements ImpetusBranchHost {
 
             if (!anyLive && this.abw$mergeBuffers != null && !this.abw$mergeBuffers.isEmpty()) {
                 for (var buf : new ArrayList<>(this.abw$mergeBuffers.values())) {
-                    var spawned = buf.flushToBranch();
-                    if (spawned != null) {
+                    var spawnedList = buf.flushToBranches(level, self);
+                    for (var spawned : spawnedList) {
                         this.abw$last = spawned;
                         this.abw$recordReached(spawned);
                         this.abw$addBranchUnchecked(spawned);

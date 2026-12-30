@@ -180,9 +180,9 @@ object TruthCrystalInteraction {
         val image = CastingImage().copy(stack = inputIotas.toMutableList())
         val vm = CastingVM(image, env)
 
-        vm.queueExecuteAndWrapIotas(heldIotas, level)
+        val view = vm.queueExecuteAndWrapIotas(heldIotas, level)
 
-        if (!iotaListsMatch(vm.image.stack, expectedOutput)) {
+        if (!view.resolutionType.success || !iotaListsMatch(vm.image.stack, expectedOutput)) {
             level.playSound(null, be.blockPos, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.BLOCKS, 1.0f, 0.8f)
             level.sendParticles(ParticleTypes.SMOKE, be.blockPos.x + 0.5, be.blockPos.y + 1.1, be.blockPos.z + 0.5, 10, 0.15, 0.15, 0.15, 0.02)
             player.sendSystemMessage(
@@ -216,14 +216,14 @@ object TruthCrystalInteraction {
             val env1 = TestCastingEnv(level, player, player.position())
             val image1 = CastingImage().copy(stack = inputIotas.toMutableList())
             val vm1 = CastingVM(image1, env1)
-            vm1.queueExecuteAndWrapIotas(heldList, level)
+            val view1 = vm1.queueExecuteAndWrapIotas(heldList, level)
 
             val env2 = TestCastingEnv(level, player, player.position())
             val image2 = CastingImage().copy(stack = inputIotas.toMutableList())
             val vm2 = CastingVM(image2, env2)
-            vm2.queueExecuteAndWrapIotas(storedList, level)
+            val view2 = vm2.queueExecuteAndWrapIotas(storedList, level)
 
-            if (!iotaListsMatch(vm1.image.stack, vm2.image.stack)) {
+            if (!view1.resolutionType.success || !view2.resolutionType.success || !iotaListsMatch(vm1.image.stack, vm2.image.stack)) {
                 level.playSound(null, be.blockPos, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.BLOCKS, 1.0f, 0.8f)
                 level.sendParticles(ParticleTypes.SMOKE, be.blockPos.x + 0.5, be.blockPos.y + 1.1, be.blockPos.z + 0.5, 10, 0.15, 0.15, 0.15, 0.02)
                 player.sendSystemMessage(

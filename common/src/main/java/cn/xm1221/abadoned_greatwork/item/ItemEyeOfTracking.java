@@ -48,14 +48,14 @@ public class ItemEyeOfTracking extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (level.isClientSide) {
-            return InteractionResultHolder.sidedSuccess(stack, true);
-        }
-        ServerLevel serverLevel = (ServerLevel) level;
         CompoundTag tag = stack.getTag();
         if (tag == null || !tag.hasUUID(EyeOfTracking.KEY_TARGET_UUID)) {
             return InteractionResultHolder.pass(stack); // 无目标，不消耗
         }
+        if (level.isClientSide) {
+            return InteractionResultHolder.sidedSuccess(stack, true);
+        }
+        ServerLevel serverLevel = (ServerLevel) level;
 
         Entity target = serverLevel.getEntity(tag.getUUID(EyeOfTracking.KEY_TARGET_UUID));
         if (target == null || !target.isAlive()) {

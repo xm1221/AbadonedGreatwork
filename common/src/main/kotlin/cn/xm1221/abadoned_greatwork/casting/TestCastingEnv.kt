@@ -37,7 +37,7 @@ class TestCastingEnv(world: ServerLevel, val caster: LivingEntity?, val vec: Vec
     }
 
     override fun hasEditPermissionsAtEnvironment(pos: BlockPos?): Boolean {
-        return true
+        return false
     }
 
     override fun getCastingHand(): InteractionHand {
@@ -78,10 +78,12 @@ class TestCastingEnv(world: ServerLevel, val caster: LivingEntity?, val vec: Vec
     }
 
     override fun printMessage(message: Component?) {
-        caster?.sendSystemMessage(message)
+        if (message != null) {
+            caster?.sendSystemMessage(message)
+        }
     }
 
-    class TestMishapEnvironment(val env: TestCastingEnv) : MishapEnvironment(env.world, env.caster as ServerPlayer?) {
+    class TestMishapEnvironment(val env: TestCastingEnv) : MishapEnvironment(env.world, env.caster as? ServerPlayer) {
         override fun yeetHeldItemsTowards(targetPos: Vec3?) {
 
         }

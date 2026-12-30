@@ -181,6 +181,7 @@
   "text.abadoned_greatwork.ambit.switch_summary": "Last Shape: %s blocks² × %s H = %s blocks³",
   "text.abadoned_greatwork.ambit.switch_default": "Last Shape: Default Bounds / Inactive",
   "text.abadoned_greatwork.ambit.anchor_order": "Chain Order: %s",
+  "text.abadoned_greatwork.ambit.anchor_order_conflict": "Chain Order: %s (conflicts with %s)",
   "text.abadoned_greatwork.ambit.anchor_order_unset": "Unassigned (Sneak+Use)",
   "hexcasting.entry.vindicator_ambit": "Vindicator's Ambit Directrix",
   "hexcasting.page.vindicator_ambit.1": "Evokers split their focus across minions, and Pillagers hail distant raids; yet $(thing)Vindicators/$ are the most obsessive $(l)wardens of boundaries/$ among illagers—guarding a single woodland corridor with axe raised to cleave life from death.$(br2)Flaying that territorial obsession into a directrix lets us carve a circle's rigid rectangular bounds into custom contours without conjuring a single block of extra volume.",
