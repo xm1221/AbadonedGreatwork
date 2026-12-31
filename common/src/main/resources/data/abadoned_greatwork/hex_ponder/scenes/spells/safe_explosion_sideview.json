@@ -420,5 +420,14 @@
         "pause": false
       }
     }
-  ]
+  ],
+  "unlock": {
+    "locked": true,
+    "conditions": [
+      {
+        "type": "advancement",
+        "id": "hexcasting:root"
+      }
+    ]
+  }
 }

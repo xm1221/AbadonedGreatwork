@@ -358,6 +358,7 @@ data class NoteEntry(
         obj.addProperty("name", NotePage.escapePercent(displayTitle))
         obj.addProperty("category", PLAYER_NOTES_CATEGORY)
         obj.addProperty("icon", icon.ifBlank { DEFAULT_ICON })
+        obj.addProperty("advancement", "hexcasting:root")
         obj.addProperty("entry_color", color.ifBlank { DEFAULT_COLOR })
         obj.addProperty("sortnum", 100 + sortIndex)
         obj.addProperty("read_by_default", true)

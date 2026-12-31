@@ -60,6 +60,9 @@ class World2DStageRenderer : TianwenStageRenderer {
 
     private var hoveredTooltip: List<Component>? = null
     private val lastHitBoxes = ArrayList<PaperDollRenderer.HitBox>()
+    private var cachedSnapshotsRef: List<StepSnapshot>? = null
+    private var cachedStepIndex: Int = -1
+    private var cachedWorld: AccumulatedWorld2D? = null
 
     private data class BlockEntry(
         val x: Int,
@@ -197,7 +200,8 @@ class World2DStageRenderer : TianwenStageRenderer {
 
         val snap = snapshots.getOrNull(currentStepIndex)
         val strokeProg = if (snap != null) {
-            ((stepTicks + if (playing) partialTick * speed else 0f) / snap.strokeTicks.coerceAtLeast(1)).coerceIn(0f, 1f)
+            val dt = if (playing || stepTicks < snap.strokeTicks) partialTick * speed else 0f
+            ((stepTicks + dt) / snap.strokeTicks.coerceAtLeast(1)).coerceIn(0f, 1f)
         } else 1f
         val timeSec = (System.currentTimeMillis() % 100000L) / 1000f
 
@@ -523,21 +527,41 @@ class World2DStageRenderer : TianwenStageRenderer {
         val bx = vp.worldToScreenX(blk.x + (1f - popScale) * 0.5f).roundToInt()
         val by = vp.worldToScreenY(blk.y + 1f - (1f - popScale) * 0.5f + dropOffset).roundToInt()
 
-        val (sprite, tintCol) = resolveBlockSprite(mc, blk.state)
-        val dimMul = if (dim) 0.55f else 1.0f
-        val r = (((tintCol ushr 16) and 0xFF) / 255f) * dimMul
-        val gr = (((tintCol ushr 8) and 0xFF) / 255f) * dimMul
-        val b = ((tintCol and 0xFF) / 255f) * dimMul
+        val blockKey = BuiltInRegistries.BLOCK.getKey(blk.state.block).toString()
+        val isWater = blk.state.`is`(Blocks.WATER)
+        val isConjured = blockKey == "hexcasting:conjured_block"
 
-        RenderSystem.setShaderColor(r, gr, b, if (breaking) 1f - strokeProg * 0.5f else 1f)
-        try {
-            g.blit(bx, by, 0, sz, sz, sprite)
-        } finally {
-            RenderSystem.setShaderColor(1f, 1f, 1f, 1f)
+        if (isConjured) {
+            // 构筑方块为 BER 不可见模型，绘制通透的紫晶构筑体以防显示丢失贴图
+            val alpha = if (breaking) ((1f - strokeProg * 0.6f) * 0x88).roundToInt().coerceIn(24, 0x88) else 0x78
+            val fillCol = (alpha shl 24) or (if (dim) 0x4E3385 else 0x925CEB)
+            val edgeCol = ((if (dim) 0x88 else 0xEE) shl 24) or 0xC89CFF
+            g.fill(bx + 1, by + 1, bx + sz - 1, by + sz - 1, fillCol)
+            drawPixelFrame(g, bx, by, sz, sz, edgeCol, thickness = 1)
+            val midX = bx + sz / 2
+            val midY = by + sz / 2
+            g.fill(midX - 1, midY - 1, midX + 2, midY + 2, 0xCCF5E6FF.toInt())
+        } else {
+            val (sprite, baseTintCol) = resolveBlockSprite(mc, blk.state)
+            val tintCol = if (isWater) 0xFF3F76E4.toInt() else baseTintCol
+            val dimMul = if (dim) 0.55f else 1.0f
+            val r = (((tintCol ushr 16) and 0xFF) / 255f) * dimMul
+            val gr = (((tintCol ushr 8) and 0xFF) / 255f) * dimMul
+            val b = ((tintCol and 0xFF) / 255f) * dimMul
+            val baseAlpha = if (isWater) 0.78f else 1.0f
+            val alpha = if (breaking) baseAlpha * (1f - strokeProg * 0.5f) else baseAlpha
+
+            RenderSystem.enableBlend()
+            RenderSystem.setShaderColor(r, gr, b, alpha)
+            try {
+                g.blit(bx, by, 0, sz, sz, sprite)
+            } finally {
+                RenderSystem.setShaderColor(1f, 1f, 1f, 1f)
+            }
+
+            // 轻量手绘像素描边（背景层淡描边，主层深色描边）
+            drawPixelFrame(g, bx, by, sz, sz, if (dim) 0x88130F1B.toInt() else 0xCC0A0810.toInt(), thickness = 1)
         }
-
-        // 轻量手绘像素描边（背景层淡描边，主层深色描边）
-        drawPixelFrame(g, bx, by, sz, sz, if (dim) 0x88130F1B.toInt() else 0xCC0A0810.toInt(), thickness = 1)
         if (breaking) {
             val crack = (sz * strokeProg * 0.4f).roundToInt()
             g.fill(bx + crack, by + crack, bx + sz - crack, by + sz - crack, 0x5508060D)
@@ -684,6 +708,9 @@ class World2DStageRenderer : TianwenStageRenderer {
     }
 
     private fun accumulateWorld(snapshots: List<StepSnapshot>, upTo: Int): AccumulatedWorld2D {
+        if (cachedSnapshotsRef === snapshots && cachedStepIndex == upTo) {
+            cachedWorld?.let { return it }
+        }
         val blocks = LinkedHashMap<Triple<Int, Int, Int>, BlockEntry>()
         val entities = LinkedHashMap<String, PaperDollRenderer.EntityEntry>()
         var startIdx = upTo.coerceAtMost(snapshots.lastIndex).coerceAtLeast(0)
@@ -801,7 +828,11 @@ class World2DStageRenderer : TianwenStageRenderer {
                 useItem = parseUseItem(obj)
             }
         }
-        return AccumulatedWorld2D(blocks, entities, rays, areas, highlights, links, effects, useItem, caption, showStack, camCx, camCy, camZoom)
+        val result = AccumulatedWorld2D(blocks, entities, rays, areas, highlights, links, effects, useItem, caption, showStack, camCx, camCy, camZoom)
+        cachedSnapshotsRef = snapshots
+        cachedStepIndex = upTo
+        cachedWorld = result
+        return result
     }
 
     private fun com.google.gson.JsonArray.getOrNull(index: Int): com.google.gson.JsonElement? =

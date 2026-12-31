@@ -167,7 +167,10 @@
       "chapter": "hexponder.scene.casting_env_and_items.ch1",
       "title": "hexcasting.action.hexcasting:read",
       "action": "hexcasting:read",
-      "origin": [-1, 1],
+      "origin": [
+        -1,
+        1
+      ],
       "color": "#64C8FF",
       "cursor_item": "hexcasting:focus",
       "push": "iota:[pattern:hexcasting:get_caster,pattern:hexcasting:entity_pos/eye]",
@@ -185,7 +188,10 @@
       "chapter": "hexponder.scene.casting_env_and_items.ch1",
       "title": "",
       "action": "hexcasting:eval",
-      "origin": [0, 1],
+      "origin": [
+        0,
+        1
+      ],
       "color": "",
       "cursor_item": "hexcasting:staff/oak",
       "callout": {
@@ -202,7 +208,10 @@
       "chapter": "hexponder.scene.casting_env_and_items.ch1",
       "title": "hexcasting.action.hexcasting:read",
       "action": "hexcasting:read",
-      "origin": [-1, 1],
+      "origin": [
+        -1,
+        1
+      ],
       "color": "#64C8FF",
       "cursor_item": "hexcasting:spellbook",
       "push": "iota:[pattern:hexcasting:get_caster,pattern:hexcasting:get_entity_look]",
@@ -220,7 +229,10 @@
       "chapter": "hexponder.scene.casting_env_and_items.ch1",
       "title": "",
       "action": "hexcasting:eval",
-      "origin": [0, 1],
+      "origin": [
+        0,
+        1
+      ],
       "color": "",
       "cursor_item": "hexcasting:staff/oak",
       "callout": {
@@ -231,5 +243,14 @@
         "pause": false
       }
     }
-  ]
+  ],
+  "unlock": {
+    "locked": true,
+    "conditions": [
+      {
+        "type": "advancement",
+        "id": "hexcasting:root"
+      }
+    ]
+  }
 }

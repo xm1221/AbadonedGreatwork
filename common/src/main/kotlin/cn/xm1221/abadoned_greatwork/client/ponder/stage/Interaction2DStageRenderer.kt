@@ -56,7 +56,8 @@ class Interaction2DStageRenderer : TianwenStageRenderer {
         val actionLabel = localize(obj.get("action_label")?.asString ?: "")
         val caption = localize(obj.get("caption")?.asString ?: "")
 
-        val prog = ((stepTicks + if (playing) partialTick * speed else 0f) / snap.strokeTicks.coerceAtLeast(1)).coerceIn(0f, 1f)
+        val dt = if (playing || stepTicks < snap.strokeTicks) partialTick * speed else 0f
+        val prog = ((stepTicks + dt) / snap.strokeTicks.coerceAtLeast(1)).coerceIn(0f, 1f)
 
         val slotSize = 28
         val gap = 8

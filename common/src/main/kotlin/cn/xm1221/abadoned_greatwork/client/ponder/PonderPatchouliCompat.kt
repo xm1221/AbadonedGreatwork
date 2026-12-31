@@ -2,6 +2,7 @@ package cn.xm1221.abadoned_greatwork.client.ponder
 
 import at.petrak.hexcasting.api.HexAPI
 import at.petrak.hexcasting.common.lib.hex.HexActions
+import cn.xm1221.abadoned_greatwork.client.notes.patchouli.UserNoteBookInjector
 import cn.xm1221.abadoned_greatwork.notes.ClientNoteLibrary
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
@@ -11,7 +12,9 @@ import net.minecraft.client.resources.language.I18n
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import vazkii.patchouli.client.book.BookCategory
 import vazkii.patchouli.client.book.BookContents
+import vazkii.patchouli.client.book.BookEntry
 import vazkii.patchouli.client.book.ClientBookRegistry
 import vazkii.patchouli.common.book.BookRegistry
 import java.util.Locale
@@ -61,34 +64,56 @@ object PonderPatchouliCompat {
         if (!isAvailable()) return ItemStack.EMPTY
         return PonderPatchouliBridge.getBookStack()
     }
+
+    fun cacheVersion(): Int {
+        if (!isAvailable()) return 0
+        return PonderPatchouliBridge.cacheVersion()
+    }
+
+    fun refreshLocks() {
+        if (isAvailable()) {
+            PonderPatchouliBridge.refreshLocks()
+        }
+    }
 }
 
 private object PonderPatchouliBridge {
 
     private val HEXBOOK_ID: ResourceLocation = HexAPI.modLoc("thehexbook")
-    private val PATCHOULI_TAG_REGEX = Regex("\\$\\([^)]*\\)")
+    private val PATCHOULI_BREAK_REGEX = Regex("""\$\((?:br2?|li|p)[^)]*\)""")
+    private val PATCHOULI_TAG_REGEX = Regex("""\$\([^)]*\)|/\$""")
+    private val WHITESPACE_REGEX = Regex("\\s+")
     private var cachedHits: List<PonderPatchouliCompat.ManualHit>? = null
     private var cachedLang: String = ""
     private var cachedContentsRef: BookContents? = null
+    private var version: Int = 0
 
     fun getBookStack(): ItemStack =
         BookRegistry.INSTANCE.books[HEXBOOK_ID]?.bookItem?.takeUnless { it.isEmpty }
             ?: ItemStack(Items.BOOK)
 
+    fun cacheVersion(): Int = version
+
     fun invalidate() {
         cachedHits = null
         cachedLang = ""
         cachedContentsRef = null
+        version++
+    }
+
+    fun refreshLocks() {
+        BookRegistry.INSTANCE.books[HEXBOOK_ID]?.reloadLocks(false)
     }
 
     private fun ensureIndex(): List<PonderPatchouliCompat.ManualHit> {
+        if (ClientNoteLibrary.dirtyForBook) {
+            UserNoteBookInjector.refreshBookIfNeeded()
+        }
         val book = BookRegistry.INSTANCE.books[HEXBOOK_ID] ?: return emptyList()
         val contents = book.contents ?: return emptyList()
         val currentLang = runCatching { Minecraft.getInstance().languageManager.selected }.getOrDefault("")
         val existing = cachedHits
-        if (existing != null && existing.isNotEmpty() && cachedLang == currentLang
-            && cachedContentsRef === contents && !ClientNoteLibrary.dirtyForBook
-        ) {
+        if (existing != null && cachedLang == currentLang && cachedContentsRef === contents) {
             return existing
         }
 
@@ -104,6 +129,7 @@ private object PonderPatchouliBridge {
             if (!seenEntries.add(entry.id)) continue
             val entryName = entry.name.string
             val entryId = entry.id
+            val isUserNote = UserNoteBookInjector.isUserNote(entryId)
             val pages = entry.pages
             for (pi in pages.indices) {
                 val root = pages[pi].sourceObject ?: continue
@@ -150,11 +176,11 @@ private object PonderPatchouliBridge {
                     }
                 }
 
-                val headerTxt = extractJsonText(root.get("header"))
-                val titleTxt = extractJsonText(root.get("title"))
-                val bodyTxt = extractJsonText(root.get("text"))
-                val inTxt = if (ty == "hexcasting:pattern") extractJsonText(root.get("input")) else ""
-                val outTxt = if (ty == "hexcasting:pattern") extractJsonText(root.get("output")) else ""
+                val headerTxt = extractJsonText(root.get("header"), translate = !isUserNote)
+                val titleTxt = extractJsonText(root.get("title"), translate = !isUserNote)
+                val bodyTxt = extractJsonText(root.get("text"), translate = !isUserNote)
+                val inTxt = if (ty == "hexcasting:pattern") extractJsonText(root.get("input"), translate = !isUserNote) else ""
+                val outTxt = if (ty == "hexcasting:pattern") extractJsonText(root.get("output"), translate = !isUserNote) else ""
 
                 if (headerTxt.isNotEmpty()) sb.append(headerTxt).append(' ')
                 if (titleTxt.isNotEmpty()) sb.append(titleTxt).append(' ')
@@ -183,32 +209,48 @@ private object PonderPatchouliBridge {
                 )
             }
         }
-        if (out.isNotEmpty()) {
-            cachedHits = out
-            cachedLang = currentLang
-            cachedContentsRef = contents
-        }
+        cachedHits = out
+        cachedLang = currentLang
+        cachedContentsRef = contents
+        version++
         return out
+    }
+
+    private fun isEntryHiddenOrLocked(entry: BookEntry): Boolean {
+        if (entry.isLocked || entry.shouldHide()) return true
+        var cat: BookCategory? = entry.category
+        while (cat != null) {
+            if (cat.isLocked || cat.shouldHide()) return true
+            cat = cat.parentCategory
+        }
+        return false
     }
 
     private fun visibleIndex(): List<PonderPatchouliCompat.ManualHit> {
         val all = ensureIndex()
         if (all.isEmpty()) return emptyList()
-        val mc = Minecraft.getInstance()
-        // 创造模式下允许直接检索全部手册条目；生存模式动态校验条目当前锁定状态
-        if (mc.player?.isCreative == true) return all
-        val entries = BookRegistry.INSTANCE.books[HEXBOOK_ID]?.contents?.entries ?: return all
+        // 与 Patchouli 自身保持一致（不按创造模式绕过进度锁），严格过滤条目与祖先分类的锁定/隐藏状态
+        val entries = BookRegistry.INSTANCE.books[HEXBOOK_ID]?.contents?.entries ?: return emptyList()
         return all.filter { hit ->
-            val entry = entries[hit.entryId] ?: return@filter true
-            !entry.isLocked
+            val entry = entries[hit.entryId] ?: return@filter false
+            !isEntryHiddenOrLocked(entry)
         }
     }
 
     fun searchText(query: String): List<PonderPatchouliCompat.ManualHit> {
         val all = visibleIndex()
-        val q = query.trim().lowercase(Locale.ROOT)
-        if (q.isEmpty()) return all
-        return all.filter { it.searchText.contains(q) }
+        val terms = query.trim().lowercase(Locale.ROOT).split(WHITESPACE_REGEX).filter { it.isNotEmpty() }
+        if (terms.isEmpty()) return all
+        return all.filter { hit -> terms.all { hit.searchText.contains(it) } }
+    }
+
+    private fun matchesActionName(searchText: String, name: String): Boolean {
+        if (name.length < 2) return false
+        return if (name.all { it.code < 128 }) {
+            Regex("\\b${Regex.escape(name)}\\b").containsMatchIn(searchText)
+        } else {
+            searchText.contains(name)
+        }
     }
 
     fun searchByPattern(sig: String, actionId: ResourceLocation?): List<PonderPatchouliCompat.ManualHit> {
@@ -234,12 +276,12 @@ private object PonderPatchouliBridge {
         if (sig.isNotEmpty()) {
             all.filterTo(ordered) { it.patternSigs.contains(sig) }
         }
-        // 3) 动作本地化名称引用命中（如普通说明页引用该法术名称）
+        // 3) 动作本地化名称引用命中（纯 ASCII 词边界匹配，避免短英文词误命中正文）
         if (actName != null && !actName.startsWith("hexcasting.action.")) {
-            all.filterTo(ordered) { it.searchText.contains(actName) }
+            all.filterTo(ordered) { matchesActionName(it.searchText, actName) }
         }
         if (bookActName != null && !bookActName.startsWith("hexcasting.action.book.")) {
-            all.filterTo(ordered) { it.searchText.contains(bookActName) }
+            all.filterTo(ordered) { matchesActionName(it.searchText, bookActName) }
         }
         return ordered.toList()
     }
@@ -255,11 +297,16 @@ private object PonderPatchouliBridge {
     private fun resolveText(key: String): String =
         if (I18n.exists(key)) I18n.get(key) else key
 
-    private fun extractJsonText(el: JsonElement?): String {
+    private fun extractJsonText(el: JsonElement?, translate: Boolean): String {
         if (el == null || el.isJsonNull) return ""
         if (el.isJsonPrimitive) {
             val p = el.asJsonPrimitive
-            return if (p.isString) resolveText(p.asString) else p.toString()
+            return if (p.isString) {
+                val s = p.asString
+                if (translate) resolveText(s) else s
+            } else {
+                p.toString()
+            }
         }
         if (el.isJsonObject) {
             val o = el.asJsonObject
@@ -275,7 +322,9 @@ private object PonderPatchouliBridge {
     }
 
     private fun cleanPatchouliMarkup(raw: String): String =
-        raw.replace(PATCHOULI_TAG_REGEX, " ")
-            .replace("\\s+".toRegex(), " ")
+        raw.replace("%%", "%")
+            .replace(PATCHOULI_BREAK_REGEX, " ")
+            .replace(PATCHOULI_TAG_REGEX, "")
+            .replace(WHITESPACE_REGEX, " ")
             .trim()
 }

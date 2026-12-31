@@ -30,6 +30,10 @@ fun Abadoned_greatworkMessageS2C.applyOnClient(ctx: PacketContext) = ctx.queue {
             PonderClientState.onOpenIndexPacket()
         }
 
+        is MsgPonderUnlockToastS2C -> {
+            PonderClientState.onUnlockToast(unlockedCount, titleKey, iconItem)
+        }
+
         is MsgNoteLibrarySyncS2C -> {
             ClientNoteLibrary.onSyncChunk(sessionId, chunkIndex, lastChunk, data)
         }

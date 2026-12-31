@@ -126,6 +126,7 @@ data class PonderUnlockDef(
     val locked: Boolean = false,
     val mode: String = "all",
     val hint: String = "",
+    val hidden: Boolean = false,
     val conditions: List<PonderUnlockCondition> = emptyList(),
 )
 

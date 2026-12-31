@@ -152,5 +152,14 @@
         "pause": false
       }
     }
-  ]
+  ],
+  "unlock": {
+    "locked": true,
+    "hidden": true,
+    "conditions": [
+      {
+        "type": "manual"
+      }
+    ]
+  }
 }

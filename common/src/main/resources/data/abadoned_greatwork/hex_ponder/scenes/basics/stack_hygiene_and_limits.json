@@ -73,7 +73,10 @@
       "chapter": "hexponder.scene.stack_hygiene_and_limits.ch0",
       "title": "",
       "action": "hexcasting:duplicate",
-      "origin": [-1, 1],
+      "origin": [
+        -1,
+        1
+      ],
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -100,7 +103,10 @@
       "chapter": "hexponder.scene.stack_hygiene_and_limits.ch0",
       "title": "",
       "action": "hexcasting:add",
-      "origin": [-1, 1],
+      "origin": [
+        -1,
+        1
+      ],
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -114,7 +120,10 @@
       "chapter": "hexponder.scene.stack_hygiene_and_limits.ch0",
       "title": "",
       "action": "hexcasting:swap",
-      "origin": [-1, 1],
+      "origin": [
+        -1,
+        1
+      ],
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -128,7 +137,10 @@
       "chapter": "hexponder.scene.stack_hygiene_and_limits.ch0",
       "title": "",
       "action": "hexcasting:over",
-      "origin": [-1, 1],
+      "origin": [
+        -1,
+        1
+      ],
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -155,7 +167,10 @@
       "chapter": "hexponder.scene.stack_hygiene_and_limits.ch0",
       "title": "",
       "action": "hexcasting:rotate",
-      "origin": [-1, 1],
+      "origin": [
+        -1,
+        1
+      ],
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -170,7 +185,10 @@
       "title": "hexcasting.action.book.hexcasting:mask",
       "pattern": "ada",
       "start_dir": "SOUTH_EAST",
-      "origin": [-1, 1],
+      "origin": [
+        -1,
+        1
+      ],
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -184,7 +202,10 @@
       "chapter": "hexponder.scene.stack_hygiene_and_limits.ch1",
       "title": "",
       "action": "hexcasting:write/local",
-      "origin": [-1, 1],
+      "origin": [
+        -1,
+        1
+      ],
       "callout": {
         "anchor": "hud",
         "color": "#B886FF",
@@ -210,7 +231,10 @@
       "chapter": "hexponder.scene.stack_hygiene_and_limits.ch1",
       "title": "",
       "action": "hexcasting:mul",
-      "origin": [-1, 1],
+      "origin": [
+        -1,
+        1
+      ],
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -224,7 +248,10 @@
       "chapter": "hexponder.scene.stack_hygiene_and_limits.ch1",
       "title": "",
       "action": "hexcasting:read/local",
-      "origin": [-1, 1],
+      "origin": [
+        -1,
+        1
+      ],
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -238,7 +265,10 @@
       "chapter": "hexponder.scene.stack_hygiene_and_limits.ch2",
       "title": "",
       "action": "hexcasting:thanatos",
-      "origin": [-1, 1],
+      "origin": [
+        -1,
+        1
+      ],
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -253,7 +283,10 @@
       "title": "hexcasting.action.book.hexcasting:mask",
       "pattern": "adada",
       "start_dir": "SOUTH_EAST",
-      "origin": [-1, 1],
+      "origin": [
+        -1,
+        1
+      ],
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -262,5 +295,14 @@
         "pause": false
       }
     }
-  ]
+  ],
+  "unlock": {
+    "locked": true,
+    "conditions": [
+      {
+        "type": "advancement",
+        "id": "hexcasting:root"
+      }
+    ]
+  }
 }

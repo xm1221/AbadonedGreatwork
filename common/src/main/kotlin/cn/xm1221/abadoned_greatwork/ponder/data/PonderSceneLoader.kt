@@ -7,6 +7,7 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import dev.architectury.platform.Platform
+import net.minecraft.network.chat.contents.TranslatableContents
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
@@ -83,16 +84,55 @@ object PonderSceneLoader {
 
     fun syncIndexTo(player: ServerPlayer) {
         val base = indexPayload
-        val playerEntries = base.entries.map { entry ->
+        val unlockedIds = LinkedHashSet<ResourceLocation>()
+        val playerEntries = base.entries.mapNotNull { entry ->
             val def = scenes[entry.id]
             if (def == null) {
                 entry
             } else {
                 val unlocked = PonderUnlockManager.isUnlocked(player, def)
-                entry.copy(locked = !unlocked)
+                if (unlocked) {
+                    unlockedIds.add(entry.id)
+                    entry.copy(locked = false, lockHint = "")
+                } else {
+                    if (def.unlock.hidden) return@mapNotNull null
+                    // 锁定条目下发客户端前脱敏，避免网络包泄漏标题、副标题、图标与图案信息
+                    entry.copy(
+                        title = "",
+                        subtitle = "",
+                        iconItem = "",
+                        stepCount = 0,
+                        triggers = PonderTriggers(),
+                        searchTerms = emptyList(),
+                        actionIds = emptyList(),
+                        patternSigs = emptyList(),
+                        locked = true,
+                        lockHint = resolveLockHint(player, def),
+                    )
+                }
             }
         }
-        MsgPonderIndexSyncS2C.sendChunked(player, PonderIndexPayload(base.categories, playerEntries))
+        PonderUnlockManager.recordSyncedState(player, unlockedIds)
+        val visibleCategories = base.categories.filter { cat ->
+            playerEntries.any { it.category == cat.id }
+        }
+        MsgPonderIndexSyncS2C.sendChunked(player, PonderIndexPayload(visibleCategories, playerEntries))
+    }
+
+    private fun resolveLockHint(player: ServerPlayer, def: PonderSceneDef): String {
+        if (def.unlock.hint.isNotEmpty()) return def.unlock.hint
+        val adv = def.unlock.conditions
+            .filter { it.type.equals("advancement", ignoreCase = true) && it.id.isNotBlank() }
+            .mapNotNull { ResourceLocation.tryParse(it.id)?.let { rl -> player.server.advancements.getAdvancement(rl) } }
+            .firstOrNull { !player.advancements.getOrStartProgress(it).isDone }
+            ?: return ""
+        val title = adv.display?.title ?: return ""
+        val contents = title.contents
+        return if (contents is TranslatableContents) {
+            "adv:${contents.key}"
+        } else {
+            "adv:${title.string}"
+        }
     }
 
     fun getScene(id: ResourceLocation): PonderSceneDef? = scenes[id]
@@ -166,7 +206,6 @@ object PonderSceneLoader {
             map["basics"] = PonderCategory("basics", "hexponder.category.basics", "", "hexcasting:staff/oak", 0)
             map["control_flow"] = PonderCategory("control_flow", "hexponder.category.control_flow", "", "minecraft:ender_eye", 1)
             map["spells"] = PonderCategory("spells", "hexponder.category.spells", "", "hexcasting:focus", 2)
-            map["greatwork"] = PonderCategory("greatwork", "hexponder.category.greatwork", "", "abadoned_greatwork:item_truth_crystal_0", 3)
         }
         return map.values.sortedWith(compareBy<PonderCategory>({ it.sortOrder }, { it.id }))
     }
@@ -293,6 +332,7 @@ object PonderSceneLoader {
         val locked = obj.has("locked") && obj.get("locked").asBoolean
         val mode = obj.str("mode", "all")
         val hint = obj.str("hint", "")
+        val hidden = obj.has("hidden") && obj.get("hidden").asBoolean
         val condArr = obj.getAsJsonArray("conditions")
         val conds = ArrayList<PonderUnlockCondition>()
         if (condArr != null) {
@@ -304,7 +344,7 @@ object PonderSceneLoader {
                 conds.add(PonderUnlockCondition(type = type, id = cid))
             }
         }
-        return PonderUnlockDef(locked = locked, mode = mode, hint = hint, conditions = conds)
+        return PonderUnlockDef(locked = locked, mode = mode, hint = hint, hidden = hidden, conditions = conds)
     }
 
     private fun parseTriggers(obj: JsonObject?): PonderTriggers {
@@ -394,6 +434,9 @@ object PonderSceneLoader {
                 val tStr = o.get("title").asString
                 lastTitle = tStr
                 tStr
+            } else if (action.isNotEmpty() || pattern.isNotEmpty()) {
+                // 带动作/图案的步骤未显式指定 title 时留空，交由预模拟器自动回退为动作本地化名，避免串用上一步标题
+                ""
             } else {
                 lastTitle
             }

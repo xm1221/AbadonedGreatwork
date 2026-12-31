@@ -8,12 +8,14 @@ import at.petrak.hexcasting.api.casting.mishaps.MishapBadCaster
 import at.petrak.hexcasting.api.casting.mishaps.MishapBadOffhandItem
 import cn.xm1221.abadoned_greatwork.item.ItemTruthCrystal
 import cn.xm1221.abadoned_greatwork.ponder.data.PonderSceneLoader
+import cn.xm1221.abadoned_greatwork.ponder.data.PonderUnlockManager
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.player.Player
 
 class OpCheck: ConstMediaAction {
@@ -80,6 +82,9 @@ class OpCheck: ConstMediaAction {
             val hints = ItemTruthCrystal.getPonderHints(itemstack)
                 .mapNotNull { ResourceLocation.tryParse(it) }
                 .mapNotNull { id -> PonderSceneLoader.getScene(id)?.let { id to it } }
+                .filter { (_, scene) ->
+                    caster is ServerPlayer && (caster.hasPermissions(2) || PonderUnlockManager.isUnlocked(caster, scene))
+                }
             if (hints.isNotEmpty()) {
                 val line = Component.translatable("text.abadoned_greatwork.crystal.ponder_hints")
                     .withStyle(ChatFormatting.LIGHT_PURPLE)

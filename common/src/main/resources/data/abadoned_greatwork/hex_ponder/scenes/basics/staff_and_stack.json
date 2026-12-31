@@ -13,7 +13,9 @@
   "clear_before": true,
   "start_dir": "NORTH_EAST",
   "triggers": {
-    "items": ["hexcasting:staff/oak"],
+    "items": [
+      "hexcasting:staff/oak"
+    ],
     "actions": [
       "hexcasting:get_caster",
       "hexcasting:entity_pos/eye",
@@ -97,7 +99,10 @@
       "type": "execute",
       "chapter": "hexponder.scene.staff_and_stack.ch1",
       "action": "hexcasting:get_caster",
-      "origin": [0, 0],
+      "origin": [
+        0,
+        0
+      ],
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -110,7 +115,10 @@
       "type": "execute",
       "chapter": "hexponder.scene.staff_and_stack.ch1",
       "action": "hexcasting:entity_pos/eye",
-      "origin": [0, 0],
+      "origin": [
+        0,
+        0
+      ],
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -123,7 +131,10 @@
       "type": "execute",
       "chapter": "hexponder.scene.staff_and_stack.ch2",
       "action": "hexcasting:get_caster",
-      "origin": [-1, 0],
+      "origin": [
+        -1,
+        0
+      ],
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -136,7 +147,10 @@
       "type": "execute",
       "chapter": "hexponder.scene.staff_and_stack.ch2",
       "action": "hexcasting:get_entity_look",
-      "origin": [0, 0],
+      "origin": [
+        0,
+        0
+      ],
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -149,7 +163,10 @@
       "type": "execute",
       "chapter": "hexponder.scene.staff_and_stack.ch3",
       "action": "hexcasting:raycast",
-      "origin": [0, 0],
+      "origin": [
+        0,
+        0
+      ],
       "callout": {
         "anchor": "stack",
         "anchor_index": 0,
@@ -158,5 +175,14 @@
         "pause": false
       }
     }
-  ]
+  ],
+  "unlock": {
+    "locked": true,
+    "conditions": [
+      {
+        "type": "advancement",
+        "id": "hexcasting:root"
+      }
+    ]
+  }
 }

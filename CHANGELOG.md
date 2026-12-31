@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.0.3
+
+### Added
+
+- Advancement-style top-right unlock toast (`PonderUnlockToast` + `MsgPonderUnlockToastS2C`) for Tianwen chapters, supporting single-chapter icon/title display and batched multi-chapter notifications with keybind hint.
+- Progression-gated unlocking across Tianwen chapters (`hexcasting:root`, `hexcasting:enlightenment`, and hidden manual chapters), Patchouli `player_notes` entries, and sanitized locked index cards with advancement unlock hints.
+
+### Fixed
+
+- Fixed `PonderSceneLoader` leaking the previous step's `title` onto subsequent action steps across `raycast_sideview` and `safe_explosion_sideview`.
+- Fixed `PonderUnlockManager` `item` unlock condition failing on NBT-tagged stacks (such as Focus/Cypher/renamed items) and eliminated redundant per-scene `SavedData` lookups.
+- Filtered `/abw tianwen open` command suggestions and Truth Crystal `OpCheck` guide links so locked/hidden chapters are not leaked to non-OP players.
+- Fixed `HexPonderScreen` layout desync on `restart()` in mixed-stage scenes, `RenderSystem.disableCull()` state leaks, missing `g.flush()` before pattern rendering, unbounded knowledge-drawer scrolling, top-bar title overlap, screen stack nesting on the Index button, and stale `pendingReturnScreen` after rejected requests.
+- Fixed `HexPonderIndexScreen` dropping category tabs on narrow/English viewports (now wraps cleanly), added list scrollbars, and restricted UI triggers to left-click.
+- Fixed `World2DStageRenderer` rendering `minecraft:water` grayscale/opaque and `hexcasting:conjured_block` without quads, cached per-step world JSON parsing, smoothed paused-step interpolation, and cached `PonderScryingTrigger` pattern lookups.
+
 ## 0.0.2
 
 ### Added

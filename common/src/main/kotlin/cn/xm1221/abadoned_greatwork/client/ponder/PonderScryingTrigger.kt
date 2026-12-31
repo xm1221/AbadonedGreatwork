@@ -37,6 +37,23 @@ object PonderScryingTrigger {
     @Volatile
     private var currentScryActionId: ResourceLocation? = null
 
+    private var cachedPatternSig: String? = null
+    private var cachedPatternDir: at.petrak.hexcasting.api.casting.math.HexDir? = null
+    private var cachedActionId: ResourceLocation? = null
+
+    private fun resolveActionIdCached(pattern: HexPattern): ResourceLocation? {
+        val sig = pattern.anglesSignature()
+        val dir = pattern.startDir
+        if (sig == cachedPatternSig && dir == cachedPatternDir) {
+            return cachedActionId
+        }
+        val resolved = PonderClientState.findActionId(pattern)
+        cachedPatternSig = sig
+        cachedPatternDir = dir
+        cachedActionId = resolved
+        return resolved
+    }
+
     fun init() {
         registerSlateOverlay()
         ClientGuiEvent.RENDER_HUD.register { graphics, _ ->
@@ -113,7 +130,7 @@ object PonderScryingTrigger {
                 if (entity is EntityWallScroll) {
                     val pattern = entity.pattern
                     if (pattern != null) {
-                        val actionId = PonderClientState.findActionId(pattern)
+                        val actionId = resolveActionIdCached(pattern)
                         currentScryPattern = pattern
                         currentScryActionId = actionId
                         renderWallScrollOverlay(graphics, mc, actionId)
@@ -130,7 +147,7 @@ object PonderScryingTrigger {
                     val pattern = (tile as? BlockEntitySlate)?.pattern
                     if (pattern != null) {
                         currentScryPattern = pattern
-                        currentScryActionId = PonderClientState.findActionId(pattern)
+                        currentScryActionId = resolveActionIdCached(pattern)
                     } else {
                         clearTarget()
                     }

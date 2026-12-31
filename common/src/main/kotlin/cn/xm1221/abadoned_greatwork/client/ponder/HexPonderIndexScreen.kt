@@ -42,6 +42,8 @@ class HexPonderIndexScreen(
     private var listY = 0
     private var listW = 0
     private var listH = 0
+    private var tabsBottomY = 0
+    private var tabsIndexRef: Any? = null
     private var clearFilterRect: IntArray? = null
     private var hoveredLockedEntry: PonderIndexEntry? = null
 
@@ -89,10 +91,24 @@ class HexPonderIndexScreen(
     private val categoryTabs = ArrayList<ClickableTab>()
     private val clickableTargets = ArrayList<ClickableTarget>()
 
+    private data class RowsCacheKey(
+        val query: String,
+        val pattern: PonderClientState.PatternSearchQuery?,
+        val categoryId: String?,
+        val indexRef: Any,
+        val manualVersion: Int,
+        val notesDirty: Boolean,
+    )
+
+    private var cachedRowsKey: RowsCacheKey? = null
+    private var cachedRows: List<DisplayRow> = emptyList()
+
     override fun isPauseScreen(): Boolean = false
 
     override fun init() {
         super.init()
+        PonderPatchouliCompat.refreshLocks()
+        cachedRowsKey = null
         val marginX = if (width < 320) 4 else 12
         val marginY = if (height < 220) 4 else 11
         winW = (width - marginX * 2).coerceIn(minOf(290, (width - 4).coerceAtLeast(220)), 460)
@@ -112,47 +128,60 @@ class HexPonderIndexScreen(
         searchBox = box
 
         listX = winX + 8
-        listY = winY + if (activePattern != null) 66 else 46
         listW = winW - 16
-        listH = winY + winH - 8 - listY
 
         rebuildTabs()
+        refreshListBounds()
     }
 
     private fun refreshListBounds() {
-        listY = winY + if (activePattern != null) 66 else 46
+        listY = tabsBottomY + if (activePattern != null) 24 else 4
         listH = (winY + winH - 8 - listY).coerceAtLeast(60)
     }
 
     private fun rebuildTabs() {
         categoryTabs.clear()
-        val y = winY + 24
-        var x = winX + 8
-        val allLabel = localize("hexponder.category.all")
-        val allW = font.width(allLabel) + 10
-        categoryTabs.add(ClickableTab(x, y, allW, 18, null, allLabel, ""))
-        x += allW + 2
+        tabsIndexRef = PonderClientState.index
+        val startX = winX + 8
+        val maxRight = winX + winW - 8
+        val maxTabW = (winW - 16).coerceAtLeast(48)
+        val tabH = 18
+        var x = startX
+        var y = winY + 24
+
+        fun addTab(catId: String?, rawLabel: String, icon: String, iconStack: ItemStack = ItemStack.EMPTY) {
+            val hasIcon = !iconStack.isEmpty || icon.isNotEmpty()
+            val padW = if (hasIcon) 22 else 10
+            val label = font.plainSubstrByWidth(rawLabel, (maxTabW - padW).coerceAtLeast(24))
+            val tw = (font.width(label) + padW).coerceAtMost(maxTabW)
+            if (x > startX && x + tw > maxRight) {
+                x = startX
+                y += tabH + 2
+            }
+            categoryTabs.add(ClickableTab(x, y, tw, tabH, catId, label, icon, iconStack))
+            x += tw + 2
+        }
+
+        addTab(null, localize("hexponder.category.all"), "")
 
         if (PonderPatchouliCompat.isAvailable()) {
-            val mLabel = localize("hexponder.index.manual_tab")
-            val mw = font.width(mLabel) + 22
-            if (x + mw <= winX + winW - 8) {
-                categoryTabs.add(ClickableTab(x, y, mw, 18, MANUAL_TAB_ID, mLabel, "", PonderPatchouliCompat.getManualBookStack()))
-                x += mw + 2
-            }
+            addTab(MANUAL_TAB_ID, localize("hexponder.index.manual_tab"), "", PonderPatchouliCompat.getManualBookStack())
         }
 
         for (cat in PonderClientState.categories()) {
-            val lbl = localize(cat.title)
-            val tw = font.width(lbl) + 22
-            if (x + tw > winX + winW - 8) break
-            categoryTabs.add(ClickableTab(x, y, tw, 18, cat.id, lbl, cat.iconItem))
-            x += tw + 2
+            addTab(cat.id, localize(cat.title), cat.iconItem)
         }
+
+        tabsBottomY = y + tabH
+        if (selectedCategoryId != null && selectedCategoryId != MANUAL_TAB_ID && categoryTabs.none { it.catId == selectedCategoryId }) {
+            selectedCategoryId = null
+        }
+        refreshListBounds()
     }
 
     private fun sceneMatchesQuery(entry: PonderIndexEntry, qLower: String): Boolean {
         if (qLower.isEmpty()) return true
+        if (entry.locked) return false
         if (localize(entry.title).lowercase().contains(qLower)) return true
         if (localize(entry.subtitle).lowercase().contains(qLower)) return true
         if (entry.id.toString().lowercase().contains(qLower)) return true
@@ -171,6 +200,7 @@ class HexPonderIndexScreen(
     }
 
     private fun sceneMatchesPattern(entry: PonderIndexEntry, pat: PonderClientState.PatternSearchQuery): Boolean {
+        if (entry.locked) return false
         val actStr = pat.actionId?.toString()
         if (actStr != null && (entry.actionIds.contains(actStr) || entry.triggers.actions.contains(actStr))) {
             return true
@@ -224,12 +254,57 @@ class HexPonderIndexScreen(
             val manualHits = PonderPatchouliCompat.searchManual(searchQuery)
             if (manualHits.isNotEmpty()) {
                 rows.add(DisplayRow.SectionHeader(localize("hexponder.index.section_manual"), PonderGuiDraw.TEXT_GOLD))
-                for (h in manualHits.take(40)) {
+                for (h in manualHits) {
                     rows.add(DisplayRow.ManualHitRow(h))
                 }
             }
         }
         return rows
+    }
+
+    private fun getCachedDisplayRows(): List<DisplayRow> {
+        val key = RowsCacheKey(
+            query = searchQuery,
+            pattern = activePattern,
+            categoryId = selectedCategoryId,
+            indexRef = PonderClientState.index,
+            manualVersion = PonderPatchouliCompat.cacheVersion(),
+            notesDirty = cn.xm1221.abadoned_greatwork.notes.ClientNoteLibrary.dirtyForBook,
+        )
+        if (cachedRowsKey == key) return cachedRows
+        if (cachedRowsKey != null && cachedRowsKey?.indexRef !== key.indexRef) {
+            rebuildTabs()
+            if (selectedCategoryId != null && selectedCategoryId != MANUAL_TAB_ID && categoryTabs.none { it.catId == selectedCategoryId }) {
+                selectedCategoryId = null
+            }
+        }
+        val rebuilt = buildDisplayRows()
+        cachedRowsKey = key.copy(
+            manualVersion = PonderPatchouliCompat.cacheVersion(),
+            notesDirty = cn.xm1221.abadoned_greatwork.notes.ClientNoteLibrary.dirtyForBook,
+        )
+        cachedRows = rebuilt
+        return rebuilt
+    }
+
+    private fun rowHeight(row: DisplayRow): Int = when (row) {
+        is DisplayRow.SectionHeader -> 16
+        is DisplayRow.ScenePair -> 34
+        is DisplayRow.ManualHitRow -> 31
+    }
+
+    private fun computeMaxScrollRow(rows: List<DisplayRow>): Int {
+        if (rows.isEmpty()) return 0
+        val availH = (listH - 9).coerceAtLeast(16)
+        var used = 0
+        var firstFitting = rows.size - 1
+        for (i in rows.indices.reversed()) {
+            val rh = rowHeight(rows[i])
+            if (used + rh > availH && i < rows.size - 1) break
+            used += rh
+            firstFitting = i
+        }
+        return firstFitting.coerceAtLeast(0)
     }
 
     private fun appendScenePairs(out: MutableList<DisplayRow>, list: List<PonderIndexEntry>) {
@@ -254,7 +329,10 @@ class HexPonderIndexScreen(
         val closeHover = mouseX >= closeX && mouseX < closeX + 16 && mouseY >= closeY && mouseY < closeY + 14
         PonderGuiDraw.drawPixelButton(g, font, closeX, closeY, 16, 14, "✕", closeHover)
 
-        // 分类与《咒术笔记》标签
+        // 分类与《咒术笔记》标签（先确保索引变化后当帧立即同步标签）
+        if (tabsIndexRef !== PonderClientState.index) {
+            rebuildTabs()
+        }
         for (tab in categoryTabs) {
             val hover = mouseX >= tab.x && mouseX < tab.x + tab.w && mouseY >= tab.y && mouseY < tab.y + tab.h
             val active = selectedCategoryId == tab.catId
@@ -273,7 +351,7 @@ class HexPonderIndexScreen(
         clearFilterRect = null
         val pat = activePattern
         if (pat != null) {
-            val fy = winY + 45
+            val fy = tabsBottomY + 3
             val fw = winW - 16
             PonderGuiDraw.drawRecessedBox(g, listX, fy, fw, 17, 0xFF1A1429.toInt(), PonderGuiDraw.AMETHYST_DARK)
             val actName = if (pat.actionId != null) {
@@ -297,23 +375,24 @@ class HexPonderIndexScreen(
         refreshListBounds()
         PonderGuiDraw.drawRecessedBox(g, listX, listY, listW, listH)
 
-        val rows = buildDisplayRows()
+        val rows = getCachedDisplayRows()
         clickableTargets.clear()
         hoveredLockedEntry = null
+        var maxScroll = 0
 
         g.enableScissor(listX + 2, listY + 2, listX + listW - 2, listY + listH - 2)
         if (rows.isEmpty()) {
             val emptyTxt = localize("hexponder.index.empty")
             g.drawString(font, emptyTxt, listX + (listW - font.width(emptyTxt)) / 2, listY + listH / 2 - 4, PonderGuiDraw.TEXT_MUTED, false)
         } else {
-            val rowUnitH = 35
-            val maxVisibleUnits = ((listH - 8) / rowUnitH).coerceAtLeast(1)
-            scrollRows = scrollRows.coerceIn(0, (rows.size - maxVisibleUnits).coerceAtLeast(0))
+            maxScroll = computeMaxScrollRow(rows)
+            scrollRows = scrollRows.coerceIn(0, maxScroll)
 
             var curY = listY + 5
             val gap = 4
-            val cardW = (listW - 12 - gap) / 2
-            val fullW = listW - 12
+            val scrollReserve = if (maxScroll > 0) 5 else 0
+            val cardW = (listW - 12 - scrollReserve - gap) / 2
+            val fullW = listW - 12 - scrollReserve
 
             for (i in scrollRows until rows.size) {
                 if (curY + 14 > listY + listH - 4) break
@@ -341,14 +420,33 @@ class HexPonderIndexScreen(
         }
         g.disableScissor()
 
+        // 列表超出时在右侧渲染轻量像素滚动条指示器
+        if (maxScroll > 0) {
+            val trackX = listX + listW - 5
+            val trackY = listY + 3
+            val trackH = (listH - 6).coerceAtLeast(12)
+            g.fill(trackX, trackY, trackX + 3, trackY + trackH, 0x6608060D)
+            val thumbH = (trackH * (rows.size - maxScroll).toFloat() / rows.size.coerceAtLeast(1)).roundToInt().coerceIn(10, trackH)
+            val thumbY = trackY + ((trackH - thumbH) * (scrollRows.toFloat() / maxScroll.toFloat())).roundToInt()
+            g.fill(trackX, thumbY, trackX + 3, thumbY + thumbH, PonderGuiDraw.AMETHYST_DARK)
+            g.fill(trackX, thumbY, trackX + 2, thumbY + thumbH, PonderGuiDraw.AMETHYST_BRIGHT)
+        }
+
         super.render(g, mouseX, mouseY, partialTick)
 
         hoveredLockedEntry?.let { entry ->
-            val hint = if (entry.lockHint.isNotEmpty()) localize(entry.lockHint) else localize("hexponder.index.locked_default")
+            val hint = when {
+                entry.lockHint.startsWith("adv:") ->
+                    I18n.get("hexponder.unlock.advancement", localize(entry.lockHint.removePrefix("adv:")))
+                entry.lockHint.startsWith("advancement") ->
+                    I18n.get("hexponder.unlock.advancement", localize(entry.lockHint))
+                entry.lockHint.isNotEmpty() -> localize(entry.lockHint)
+                else -> localize("hexponder.index.locked_default")
+            }
             g.renderComponentTooltip(
                 font,
                 listOf(
-                    Component.literal(localize(entry.title)).withStyle { it.withColor(PonderGuiDraw.TEXT_GOLD) },
+                    Component.literal(localize("hexponder.index.locked_badge")).withStyle { it.withColor(0xFFD99B26.toInt()) },
                     Component.literal(hint).withStyle { it.withColor(PonderGuiDraw.TEXT_ERR) },
                 ),
                 mouseX,
@@ -371,27 +469,29 @@ class HexPonderIndexScreen(
             mouseY >= listY && mouseY < listY + listH
         val locked = entry.locked
         PonderGuiDraw.drawPixelButton(g, font, cx, cy, cardW, cardH, "", hovered && !locked, enabled = !locked)
+        if (locked) {
+            val lockedLabel = localize("hexponder.index.locked_badge")
+            val totalW = 7 + 4 + font.width(lockedLabel)
+            val startX = cx + (cardW - totalW) / 2
+            PonderGuiDraw.drawLockBadge(g, startX, cy + (cardH - 8) / 2)
+            g.drawString(font, lockedLabel, startX + 11, cy + (cardH - font.lineHeight) / 2 + 1, 0xFFD99B26.toInt(), false)
+            if (hovered) {
+                hoveredLockedEntry = entry
+            }
+            clickableTargets.add(ClickableTarget.Scene(cx, cy, cardW, cardH, entry))
+            return
+        }
         val icon = PonderGuiDraw.resolveItemStack(entry.iconItem)
         if (!icon.isEmpty) {
             g.renderItem(icon, cx + 5, cy + 7)
         }
-        if (locked) {
-            PonderGuiDraw.drawLockBadge(g, cx + cardW - 11, cy + 4)
-            if (hovered) {
-                hoveredLockedEntry = entry
-            }
-        }
         val textX = cx + 25
-        val availW = (cardW - (if (locked) 38 else 30)).coerceAtLeast(20)
+        val availW = (cardW - 30).coerceAtLeast(20)
         val title = font.plainSubstrByWidth(localize(entry.title), availW)
-        g.drawString(font, title, textX, cy + 6, if (locked) PonderGuiDraw.TEXT_MUTED else PonderGuiDraw.TEXT_MAIN, true)
+        g.drawString(font, title, textX, cy + 6, PonderGuiDraw.TEXT_MAIN, true)
 
-        val stepInfo = if (locked) {
-            localize("hexponder.index.locked_badge")
-        } else {
-            "${entry.stepCount} ${localize("hexponder.index.steps")}"
-        }
-        g.drawString(font, stepInfo, textX, cy + 17, if (locked) 0xFFD99B26.toInt() else PonderGuiDraw.TEXT_MUTED, false)
+        val stepInfo = "${entry.stepCount} ${localize("hexponder.index.steps")}"
+        g.drawString(font, stepInfo, textX, cy + 17, PonderGuiDraw.TEXT_MUTED, false)
 
         clickableTargets.add(ClickableTarget.Scene(cx, cy, cardW, cardH, entry))
     }
@@ -429,6 +529,9 @@ class HexPonderIndexScreen(
     }
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+        if (button != 0) {
+            return super.mouseClicked(mouseX, mouseY, button)
+        }
         val closeX = winX + winW - 22
         val closeY = winY + 5
         if (mouseX >= closeX && mouseX < closeX + 16 && mouseY >= closeY && mouseY < closeY + 14) {
@@ -486,6 +589,10 @@ class HexPonderIndexScreen(
 
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            onClose()
+            return true
+        }
+        if (searchBox?.isFocused != true && PonderKeybinds.OPEN_TIANWEN.matches(keyCode, scanCode)) {
             onClose()
             return true
         }

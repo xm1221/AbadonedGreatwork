@@ -13,6 +13,7 @@ import cn.xm1221.abadoned_greatwork.ponder.data.PonderIndexPayload
 import cn.xm1221.abadoned_greatwork.ponder.data.PonderPlaybackBundle
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 
 /**
@@ -36,6 +37,9 @@ object PonderClientState {
     @Volatile
     private var pendingReturnScreen: Screen? = null
 
+    @Volatile
+    private var pendingSceneId: ResourceLocation? = null
+
     fun onIndexChunk(sessionId: Int, chunkIndex: Int, lastChunk: Boolean, data: ByteArray) {
         val full = indexReassembler.accept(sessionId, chunkIndex, lastChunk, data) ?: return
         val payload = try {
@@ -55,6 +59,24 @@ object PonderClientState {
         }
     }
 
+    fun onUnlockToast(unlockedCount: Int, titleKey: String, iconItem: String) {
+        Minecraft.getInstance().execute {
+            val mc = Minecraft.getInstance()
+            val header = Component.translatable("hexponder.ui.unlocked_toast")
+            val body = if (unlockedCount <= 1 && titleKey.isNotEmpty()) {
+                Component.translatable(titleKey)
+            } else {
+                Component.translatable(
+                    "hexponder.ui.unlocked_toast_batch",
+                    unlockedCount,
+                    PonderKeybinds.OPEN_TIANWEN.translatedKeyMessage,
+                )
+            }
+            val icon = PonderGuiDraw.resolveItemStack(iconItem)
+            mc.toasts.addToast(PonderUnlockToast(header, body, icon))
+        }
+    }
+
     fun openIndex(parent: Screen? = Minecraft.getInstance().screen) {
         Minecraft.getInstance().setScreen(HexPonderIndexScreen(parent))
     }
@@ -70,6 +92,7 @@ object PonderClientState {
     }
 
     fun openScene(sceneId: ResourceLocation, returnScreen: Screen? = Minecraft.getInstance().screen) {
+        pendingSceneId = sceneId
         pendingReturnScreen = returnScreen
         MsgPonderLoadC2S(sceneId).sendToServer()
     }
@@ -84,12 +107,14 @@ object PonderClientState {
         Minecraft.getInstance().execute {
             val mc = Minecraft.getInstance()
             val cur = mc.screen
+            val matchedReturn = if (pendingSceneId == bundle.sceneId) pendingReturnScreen else null
+            pendingSceneId = null
+            pendingReturnScreen = null
             if (cur is HexPonderScreen && cur.bundle.sceneId == bundle.sceneId) {
                 cur.reloadBundle(bundle)
             } else {
-                mc.setScreen(HexPonderScreen(bundle, pendingReturnScreen ?: cur))
+                mc.setScreen(HexPonderScreen(bundle, matchedReturn ?: cur))
             }
-            pendingReturnScreen = null
         }
     }
 
@@ -155,6 +180,7 @@ object PonderClientState {
         indexReassembler.reset()
         bundleReassembler.reset()
         index = PonderIndexPayload(emptyList(), emptyList())
+        pendingSceneId = null
         pendingReturnScreen = null
     }
 }

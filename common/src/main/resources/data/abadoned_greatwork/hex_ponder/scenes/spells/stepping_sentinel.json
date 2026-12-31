@@ -65,35 +65,189 @@
       "hold_ticks": 54,
       "world": {
         "show_stack": true,
-        "camera": { "cx": 21.0, "cy": 2.5, "zoom": 0.45 },
+        "camera": {
+          "cx": 21.0,
+          "cy": 2.5,
+          "zoom": 0.45
+        },
         "blocks": [
-          { "pos": [-1, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [0, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [1, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [2, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [5, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [9, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [13, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [16, 0], "layer": 0, "block": "minecraft:deepslate_bricks" },
-          { "pos": [17, 0], "layer": 0, "block": "minecraft:amethyst_block" },
-          { "pos": [18, 0], "layer": 0, "block": "minecraft:deepslate_bricks" },
-          { "pos": [21, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [25, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [29, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [32, 0], "layer": 0, "block": "minecraft:deepslate_bricks" },
-          { "pos": [33, 0], "layer": 0, "block": "minecraft:amethyst_block" },
-          { "pos": [34, 0], "layer": 0, "block": "minecraft:deepslate_bricks" },
-          { "pos": [37, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [40, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [41, 0], "layer": 0, "block": "minecraft:amethyst_block" },
-          { "pos": [42, 0], "layer": 0, "block": "minecraft:deepslate_tiles" },
-          { "pos": [41, 1], "layer": 0, "block": "minecraft:beacon" }
+          {
+            "pos": [
+              -1,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              0,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              1,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              2,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              5,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              9,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              13,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              16,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_bricks"
+          },
+          {
+            "pos": [
+              17,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:amethyst_block"
+          },
+          {
+            "pos": [
+              18,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_bricks"
+          },
+          {
+            "pos": [
+              21,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              25,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              29,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              32,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_bricks"
+          },
+          {
+            "pos": [
+              33,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:amethyst_block"
+          },
+          {
+            "pos": [
+              34,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_bricks"
+          },
+          {
+            "pos": [
+              37,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              40,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              41,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:amethyst_block"
+          },
+          {
+            "pos": [
+              42,
+              0
+            ],
+            "layer": 0,
+            "block": "minecraft:deepslate_tiles"
+          },
+          {
+            "pos": [
+              41,
+              1
+            ],
+            "layer": 0,
+            "block": "minecraft:beacon"
+          }
         ],
         "entities": [
           {
             "id": "caster",
             "kind": "player",
-            "pos": [1.0, 1.0],
+            "pos": [
+              1.0,
+              1.0
+            ],
             "facing": "right",
             "hand_item": "hexcasting:staff/edified",
             "pose": "idle",
@@ -101,7 +255,13 @@
           }
         ],
         "highlights": [
-          { "pos": [41, 1], "color": "#FFD93D" }
+          {
+            "pos": [
+              41,
+              1
+            ],
+            "color": "#FFD93D"
+          }
         ]
       },
       "callout": {
@@ -121,7 +281,13 @@
       "push": "vec:{41, 2, 0}",
       "world": {
         "highlights": [
-          { "pos": [41, 1], "color": "#FFD93D" }
+          {
+            "pos": [
+              41,
+              1
+            ],
+            "color": "#FFD93D"
+          }
         ]
       },
       "callout": {
@@ -140,7 +306,10 @@
       "action": "hexcasting:write/local",
       "world": {
         "entities": [
-          { "id": "caster", "pose": "cast" }
+          {
+            "id": "caster",
+            "pose": "cast"
+          }
         ]
       },
       "callout": {
@@ -177,14 +346,20 @@
           {
             "id": "sentinel",
             "kind": "sentinel",
-            "pos": [1.0, 2.0],
+            "pos": [
+              1.0,
+              2.0
+            ],
             "label": "hexponder.scene.stepping_sentinel.ent_sentinel"
           }
         ],
         "areas": [
           {
             "shape": "circle",
-            "center": [1.0, 2.0],
+            "center": [
+              1.0,
+              2.0
+            ],
             "radius": 16.0,
             "color": "#B886FF",
             "label": "hexponder.scene.stepping_sentinel.area_ambit"
@@ -208,7 +383,10 @@
         "areas": [
           {
             "shape": "circle",
-            "center": [1.0, 2.0],
+            "center": [
+              1.0,
+              2.0
+            ],
             "radius": 16.0,
             "color": "#B886FF",
             "label": "hexponder.scene.stepping_sentinel.area_ambit"
@@ -246,7 +424,19 @@
       "action": "hexcasting:sub",
       "world": {
         "rays": [
-          { "from": [1.0, 2.0], "to": [41.0, 2.0], "color": "#64C8FF", "style": "dashed", "animate": true }
+          {
+            "from": [
+              1.0,
+              2.0
+            ],
+            "to": [
+              41.0,
+              2.0
+            ],
+            "color": "#64C8FF",
+            "style": "dashed",
+            "animate": true
+          }
         ]
       },
       "callout": {
@@ -326,7 +516,19 @@
       "action": "hexcasting:mul",
       "world": {
         "rays": [
-          { "from": [1.0, 2.0], "to": [17.0, 2.0], "color": "#5CC47E", "style": "arrow", "animate": true }
+          {
+            "from": [
+              1.0,
+              2.0
+            ],
+            "to": [
+              17.0,
+              2.0
+            ],
+            "color": "#5CC47E",
+            "style": "arrow",
+            "animate": true
+          }
         ]
       },
       "callout": {
@@ -377,7 +579,13 @@
       "action": "hexcasting:add",
       "world": {
         "highlights": [
-          { "pos": [17, 0], "color": "#5CC47E" }
+          {
+            "pos": [
+              17,
+              0
+            ],
+            "color": "#5CC47E"
+          }
         ]
       },
       "callout": {
@@ -397,19 +605,43 @@
       "index": 0,
       "world": {
         "entities": [
-          { "id": "sentinel", "pos": [17.0, 2.0], "from": [1.0, 2.0] }
+          {
+            "id": "sentinel",
+            "pos": [
+              17.0,
+              2.0
+            ],
+            "from": [
+              1.0,
+              2.0
+            ]
+          }
         ],
         "areas": [
           {
             "shape": "circle",
-            "center": [17.0, 2.0],
+            "center": [
+              17.0,
+              2.0
+            ],
             "radius": 16.0,
             "color": "#B886FF",
             "label": "hexponder.scene.stepping_sentinel.area_ambit"
           }
         ],
         "links": [
-          { "from": [1.0, 2.0], "to": [17.0, 2.0], "color": "#5CC47E", "pulse": true }
+          {
+            "from": [
+              1.0,
+              2.0
+            ],
+            "to": [
+              17.0,
+              2.0
+            ],
+            "color": "#5CC47E",
+            "pulse": true
+          }
         ]
       },
       "callout": {
@@ -507,7 +739,10 @@
         "areas": [
           {
             "shape": "circle",
-            "center": [17.0, 2.0],
+            "center": [
+              17.0,
+              2.0
+            ],
             "radius": 16.0,
             "color": "#B886FF",
             "label": "hexponder.scene.stepping_sentinel.area_ambit"
@@ -578,7 +813,13 @@
       "action": "hexcasting:add",
       "world": {
         "highlights": [
-          { "pos": [33, 0], "color": "#5CC47E" }
+          {
+            "pos": [
+              33,
+              0
+            ],
+            "color": "#5CC47E"
+          }
         ]
       },
       "callout": {
@@ -598,19 +839,43 @@
       "index": 0,
       "world": {
         "entities": [
-          { "id": "sentinel", "pos": [33.0, 2.0], "from": [17.0, 2.0] }
+          {
+            "id": "sentinel",
+            "pos": [
+              33.0,
+              2.0
+            ],
+            "from": [
+              17.0,
+              2.0
+            ]
+          }
         ],
         "areas": [
           {
             "shape": "circle",
-            "center": [33.0, 2.0],
+            "center": [
+              33.0,
+              2.0
+            ],
             "radius": 16.0,
             "color": "#5CC47E",
             "label": "hexponder.scene.stepping_sentinel.area_ambit"
           }
         ],
         "links": [
-          { "from": [17.0, 2.0], "to": [33.0, 2.0], "color": "#5CC47E", "pulse": true }
+          {
+            "from": [
+              17.0,
+              2.0
+            ],
+            "to": [
+              33.0,
+              2.0
+            ],
+            "color": "#5CC47E",
+            "pulse": true
+          }
         ]
       },
       "callout": {
@@ -708,7 +973,10 @@
         "areas": [
           {
             "shape": "circle",
-            "center": [33.0, 2.0],
+            "center": [
+              33.0,
+              2.0
+            ],
             "radius": 16.0,
             "color": "#5CC47E",
             "label": "hexponder.scene.stepping_sentinel.area_ambit"
@@ -762,23 +1030,56 @@
       "index": 0,
       "world": {
         "entities": [
-          { "id": "sentinel", "pos": [41.0, 2.0], "from": [33.0, 2.0] },
-          { "id": "caster", "pose": "idle" }
+          {
+            "id": "sentinel",
+            "pos": [
+              41.0,
+              2.0
+            ],
+            "from": [
+              33.0,
+              2.0
+            ]
+          },
+          {
+            "id": "caster",
+            "pose": "idle"
+          }
         ],
         "areas": [
           {
             "shape": "circle",
-            "center": [41.0, 2.0],
+            "center": [
+              41.0,
+              2.0
+            ],
             "radius": 16.0,
             "color": "#5CC47E",
             "label": "hexponder.scene.stepping_sentinel.area_ambit"
           }
         ],
         "highlights": [
-          { "pos": [41, 1], "color": "#5CC47E" }
+          {
+            "pos": [
+              41,
+              1
+            ],
+            "color": "#5CC47E"
+          }
         ],
         "links": [
-          { "from": [33.0, 2.0], "to": [41.0, 2.0], "color": "#5CC47E", "pulse": true }
+          {
+            "from": [
+              33.0,
+              2.0
+            ],
+            "to": [
+              41.0,
+              2.0
+            ],
+            "color": "#5CC47E",
+            "pulse": true
+          }
         ]
       },
       "callout": {
@@ -788,5 +1089,14 @@
         "pause": false
       }
     }
-  ]
+  ],
+  "unlock": {
+    "locked": true,
+    "conditions": [
+      {
+        "type": "advancement",
+        "id": "hexcasting:enlightenment"
+      }
+    ]
+  }
 }

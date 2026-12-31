@@ -50,7 +50,7 @@ import kotlin.math.roundToInt
 class HexPonderScreen(
     initialBundle: PonderPlaybackBundle,
     private val parentScreen: Screen? = null,
-) : Screen(Component.literal(initialBundle.title)) {
+) : Screen(Component.translatable(initialBundle.title)) {
 
     var bundle: PonderPlaybackBundle = initialBundle
         private set
@@ -66,6 +66,7 @@ class HexPonderScreen(
     // 面板滚动与开关
     private var stackScroll: Int = 0
     private var knowledgeScroll: Int = 0
+    private var maxKnowledgeScroll: Int = 0
     private var knowledgeOpen: Boolean = false
     private var hoveredStackTag: CompoundTag? = null
 
@@ -137,6 +138,8 @@ class HexPonderScreen(
         this.stepFinishedTriggered = false
         this.stackScroll = 0
         this.knowledgeScroll = 0
+        this.maxKnowledgeScroll = 0
+        this.stageRenderers.clear()
         computeLayout()
     }
 
@@ -202,7 +205,11 @@ class HexPonderScreen(
         val closeX = width - pad - 4 - closeW
         val idxX = closeX - 4 - idxW
         buttons.add(BtnBox(idxX, topBarY + 4, idxW, 18, text("hexponder.ui.index")) {
-            PonderClientState.openIndex(this)
+            if (parentScreen is HexPonderIndexScreen) {
+                Minecraft.getInstance().setScreen(parentScreen)
+            } else {
+                PonderClientState.openIndex(parentScreen)
+            }
         })
         buttons.add(BtnBox(closeX, topBarY + 4, closeW, 18, "✕") {
             onClose()
@@ -345,13 +352,7 @@ class HexPonderScreen(
     }
 
     private fun restart() {
-        currentStepIndex = 0
-        stepTicks = 0f
-        lastSegmentSounded = -1
-        stepFinishedTriggered = false
-        playing = true
-        stackScroll = 0
-        rebuildButtons()
+        stepTo(0, autoPlay = true)
     }
 
     private fun stepTo(targetIdx: Int, autoPlay: Boolean) {
@@ -439,7 +440,17 @@ class HexPonderScreen(
             g.renderItem(icon, pad + 5, topBarY + 5)
         }
         val titleX = pad + if (icon.isEmpty) 7 else 25
-        val titleStr = localize(bundle.title)
+        // 右侧步骤徽章（先确定其左边界，防止长标题/副标题与之重叠）
+        val stepStr = if (bundle.snapshots.isNotEmpty()) {
+            "${currentStepIndex + 1}/${bundle.snapshots.size}"
+        } else {
+            "0/0"
+        }
+        val badgeX = width - pad - 68 - font.width(stepStr) - 8
+        g.drawString(font, stepStr, badgeX, topBarY + 9, PonderGuiDraw.TEXT_CYAN, true)
+
+        val maxTextW = (badgeX - 6 - titleX).coerceAtLeast(36)
+        val titleStr = font.plainSubstrByWidth(localize(bundle.title), maxTextW)
         g.drawString(font, titleStr, titleX, topBarY + 4, PonderGuiDraw.TEXT_MAIN, true)
 
         val snap = currentSnapshot()
@@ -448,18 +459,8 @@ class HexPonderScreen(
         } else {
             localize(bundle.subtitle)
         }
-        val maxSubW = (width - titleX - 165).coerceAtLeast(40)
-        val trimmedSub = font.plainSubstrByWidth(subLine, maxSubW)
+        val trimmedSub = font.plainSubstrByWidth(subLine, maxTextW)
         g.drawString(font, trimmedSub, titleX, topBarY + 14, PonderGuiDraw.TEXT_MUTED, false)
-
-        // 右侧步骤徽章
-        val stepStr = if (bundle.snapshots.isNotEmpty()) {
-            "${currentStepIndex + 1}/${bundle.snapshots.size}"
-        } else {
-            "0/0"
-        }
-        val badgeX = width - pad - 68 - font.width(stepStr) - 8
-        g.drawString(font, stepStr, badgeX, topBarY + 9, PonderGuiDraw.TEXT_CYAN, true)
     }
 
     private fun renderLeftPanel(g: GuiGraphics, mouseX: Int, mouseY: Int) {
@@ -745,6 +746,7 @@ class HexPonderScreen(
         var cursorColor: Int = if (snap.patternColor != -1) snap.patternColor else (snapNative.color or 0xFF000000.toInt())
 
         val oldShader = RenderSystem.getShader()
+        g.flush()
         RenderSystem.setShader(GameRenderer::getPositionColorShader)
         RenderSystem.disableDepthTest()
         RenderSystem.disableCull()
@@ -818,6 +820,7 @@ class HexPonderScreen(
             }
         } finally {
             PonderPatternColorState.end()
+            RenderSystem.enableCull()
             RenderSystem.enableDepthTest()
             if (oldShader != null) {
                 RenderSystem.setShader { oldShader }
@@ -956,6 +959,7 @@ class HexPonderScreen(
                 }
             } finally {
                 PonderPatternColorState.end()
+                RenderSystem.enableCull()
                 RenderSystem.enableDepthTest()
                 if (oldShader != null) {
                     RenderSystem.setShader { oldShader }
@@ -1070,7 +1074,7 @@ class HexPonderScreen(
             if (iotaDisplays.isEmpty()) 0 else 6 + iotaDisplays.size * (font.lineHeight + 3)
 
         val boxX = (innerX + innerW - boxW - 8).coerceAtLeast(innerX + 4)
-        val boxY = (innerY + innerH - boxH - 8).coerceAtLeast(innerY + 24)
+        val boxY = (innerY + innerH - boxH - 8).coerceAtLeast(innerY + 4)
 
         var targetX = innerX + innerW / 2
         var targetY = innerY + innerH / 2
@@ -1148,29 +1152,51 @@ class HexPonderScreen(
         val contentH = (h - 23).coerceAtLeast(24)
         PonderGuiDraw.drawRecessedBox(g, x + 5, contentY, w - 10, contentH)
 
+        // 先计算总内容高度并钳制滚动上限，避免滚出空白区域
+        val textWrapW = (w - 22).coerceAtLeast(36)
+        var totalContentH = 6
+        for (card in bundle.knowledgeCards) {
+            totalContentH += font.split(Component.literal(localize(card.title)), textWrapW).size * (font.lineHeight + 1)
+            totalContentH += font.split(Component.literal(localize(card.body)), textWrapW).size * (font.lineHeight + 1)
+            totalContentH += card.inlineIotaTags.size * (font.lineHeight + 5)
+            totalContentH += 6
+        }
+        maxKnowledgeScroll = (totalContentH - (contentH - 4)).coerceAtLeast(0)
+        knowledgeScroll = knowledgeScroll.coerceIn(0, maxKnowledgeScroll)
+
         g.enableScissor(x + 6, contentY + 2, x + w - 6, contentY + contentH - 2)
         var cy = contentY + 5 - knowledgeScroll
         for (card in bundle.knowledgeCards) {
-            val titleLines = font.split(Component.literal(localize(card.title)), w - 18)
+            val titleLines = font.split(Component.literal(localize(card.title)), textWrapW)
             for (tl in titleLines) {
                 g.drawString(font, tl, x + 8, cy, PonderGuiDraw.AMETHYST_BRIGHT, true)
                 cy += font.lineHeight + 1
             }
-            val bodyLines = font.split(Component.literal(localize(card.body)), w - 18)
+            val bodyLines = font.split(Component.literal(localize(card.body)), textWrapW)
             for (bl in bodyLines) {
                 g.drawString(font, bl, x + 8, cy, PonderGuiDraw.TEXT_BODY, false)
                 cy += font.lineHeight + 1
             }
             for (tag in card.inlineIotaTags) {
                 val col = 0xFF000000.toInt() or (IotaType.getColor(tag) and 0xFFFFFF)
-                val seq = IotaType.getDisplayWithMaxWidth(tag, w - 24, font)
-                PonderGuiDraw.drawRecessedBox(g, x + 8, cy, w - 16, font.lineHeight + 3, 0xFF0C0914.toInt(), col)
+                val seq = IotaType.getDisplayWithMaxWidth(tag, (w - 28).coerceAtLeast(32), font)
+                PonderGuiDraw.drawRecessedBox(g, x + 8, cy, w - 20, font.lineHeight + 3, 0xFF0C0914.toInt(), col)
                 g.drawString(font, seq, x + 11, cy + 2, col, false)
                 cy += font.lineHeight + 5
             }
             cy += 6
         }
         g.disableScissor()
+
+        if (maxKnowledgeScroll > 0) {
+            val trackX = x + w - 9
+            val trackY = contentY + 3
+            val trackH = (contentH - 6).coerceAtLeast(10)
+            g.fill(trackX, trackY, trackX + 2, trackY + trackH, 0x6608060D)
+            val thumbH = (trackH * contentH.toFloat() / totalContentH.coerceAtLeast(1)).roundToInt().coerceIn(8, trackH)
+            val thumbY = trackY + ((trackH - thumbH) * (knowledgeScroll.toFloat() / maxKnowledgeScroll.toFloat())).roundToInt()
+            g.fill(trackX, thumbY, trackX + 2, thumbY + thumbH, PonderGuiDraw.AMETHYST_BRIGHT)
+        }
     }
 
     private fun renderBottomBar(g: GuiGraphics, mouseX: Int, mouseY: Int) {
@@ -1225,38 +1251,40 @@ class HexPonderScreen(
     // ==================== 输入转发 ====================
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        for (btn in buttons) {
-            if (btn.enabled && btn.contains(mouseX, mouseY)) {
-                playUiSound(HexSounds.ABACUS)
-                btn.onClick()
-                return true
+        if (button == 0) {
+            for (btn in buttons) {
+                if (btn.enabled && btn.contains(mouseX, mouseY)) {
+                    playUiSound(HexSounds.ABACUS)
+                    btn.onClick()
+                    return true
+                }
             }
-        }
 
-        // 小屏弹出式札记浮层拦截鼠标点击（点击 ✕ 或外部遮罩关闭，内部拦截防穿透）
-        if (knowledgeOpen && knowledgeW == 0) {
-            val (ox, oy, ow, oh) = popupBounds()
-            val hitCloseBtn = mouseX >= ox + ow - 18 && mouseX <= ox + ow - 2 && mouseY >= oy + 2 && mouseY <= oy + 16
-            val insideBox = mouseX >= ox && mouseX < ox + ow && mouseY >= oy && mouseY < oy + oh
-            if (hitCloseBtn || (!insideBox && mouseY >= bodyY && mouseY <= bodyY + bodyH)) {
-                knowledgeOpen = false
-                computeLayout()
-                playUiSound(HexSounds.ABACUS)
-                return true
+            // 小屏弹出式札记浮层拦截鼠标点击（点击 ✕ 或外部遮罩关闭，内部拦截防穿透）
+            if (knowledgeOpen && knowledgeW == 0) {
+                val (ox, oy, ow, oh) = popupBounds()
+                val hitCloseBtn = mouseX >= ox + ow - 18 && mouseX <= ox + ow - 2 && mouseY >= oy + 2 && mouseY <= oy + 16
+                val insideBox = mouseX >= ox && mouseX < ox + ow && mouseY >= oy && mouseY < oy + oh
+                if (hitCloseBtn || (!insideBox && mouseY >= bodyY && mouseY <= bodyY + bodyH)) {
+                    knowledgeOpen = false
+                    computeLayout()
+                    playUiSound(HexSounds.ABACUS)
+                    return true
+                }
+                if (insideBox) {
+                    return true
+                }
             }
-            if (insideBox) {
-                return true
-            }
-        }
 
-        // 点击时间轴直接跳转
-        if (bundle.snapshots.isNotEmpty() &&
-            mouseX >= timelineX && mouseX <= timelineX + timelineW &&
-            mouseY >= timelineY - 3 && mouseY <= timelineY + timelineH + 3
-        ) {
-            val ratio = ((mouseX - timelineX) / timelineW.toDouble()).coerceIn(0.0, 0.999)
-            stepTo((ratio * bundle.snapshots.size).toInt(), autoPlay = false)
-            return true
+            // 点击时间轴直接跳转
+            if (bundle.snapshots.isNotEmpty() &&
+                mouseX >= timelineX && mouseX <= timelineX + timelineW &&
+                mouseY >= timelineY - 3 && mouseY <= timelineY + timelineH + 3
+            ) {
+                val ratio = ((mouseX - timelineX) / timelineW.toDouble()).coerceIn(0.0, 0.999)
+                stepTo((ratio * bundle.snapshots.size).toInt(), autoPlay = false)
+                return true
+            }
         }
 
         if (activeStageRenderer()?.mouseClicked(mouseX, mouseY, button) == true) {
@@ -1290,7 +1318,7 @@ class HexPonderScreen(
             return true
         }
         if (knowledgeOpen && (knowledgeW == 0 || mouseX >= knowledgeX)) {
-            knowledgeScroll = (knowledgeScroll + dir * 14).coerceAtLeast(0)
+            knowledgeScroll = (knowledgeScroll + dir * 14).coerceIn(0, maxKnowledgeScroll)
             return true
         }
         if (activeStageRenderer()?.mouseScrolled(mouseX, mouseY, delta) == true) {

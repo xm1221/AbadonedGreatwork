@@ -56,8 +56,17 @@ object PonderCommands {
             .then(
                 Commands.literal("open").then(
                     Commands.argument("scene", ResourceLocationArgument.id())
-                        .suggests { _, builder ->
-                            SharedSuggestionProvider.suggestResource(PonderSceneLoader.scenes.keys, builder)
+                        .suggests { ctx, builder ->
+                            val src = ctx.source
+                            val player = src.player
+                            val ids = if (src.hasPermission(2) || player == null) {
+                                PonderSceneLoader.scenes.keys
+                            } else {
+                                PonderSceneLoader.scenes.values
+                                    .filter { PonderUnlockManager.isUnlocked(player, it) }
+                                    .map { it.id }
+                            }
+                            SharedSuggestionProvider.suggestResource(ids, builder)
                         }
                         .executes { ctx ->
                             val player = ctx.source.playerOrException
@@ -67,11 +76,14 @@ object PonderCommands {
                                 ctx.source.sendFailure(Component.translatable("command.abadoned_greatwork.ponder.not_found", id.toString()))
                                 return@executes 0
                             }
-                            if (!player.hasPermissions(2) && !PonderUnlockManager.isUnlocked(player, scene)) {
+                            val unlocked = PonderUnlockManager.isUnlocked(player, scene)
+                            if (!player.hasPermissions(2) && !unlocked) {
                                 ctx.source.sendFailure(Component.translatable("hexponder.ui.locked_deny"))
                                 return@executes 0
                             }
-                            PonderUnlockManager.markViewed(player, scene.id)
+                            if (unlocked) {
+                                PonderUnlockManager.markViewed(player, scene.id)
+                            }
                             val bundle = PonderPreSimulator.simulate(scene, player)
                             MsgPonderLoadS2C.sendChunked(player, bundle)
                             1
@@ -81,8 +93,17 @@ object PonderCommands {
             .then(
                 Commands.literal("unlock").requires { it.hasPermission(2) }.then(
                     Commands.argument("scene", ResourceLocationArgument.id())
-                        .suggests { _, builder ->
-                            SharedSuggestionProvider.suggestResource(PonderSceneLoader.scenes.keys, builder)
+                        .suggests { ctx, builder ->
+                            val src = ctx.source
+                            val player = src.player
+                            val ids = if (src.hasPermission(2) || player == null) {
+                                PonderSceneLoader.scenes.keys
+                            } else {
+                                PonderSceneLoader.scenes.values
+                                    .filter { PonderUnlockManager.isUnlocked(player, it) }
+                                    .map { it.id }
+                            }
+                            SharedSuggestionProvider.suggestResource(ids, builder)
                         }
                         .executes { ctx ->
                             val player = ctx.source.playerOrException
@@ -108,8 +129,17 @@ object PonderCommands {
             .then(
                 Commands.literal("lock").requires { it.hasPermission(2) }.then(
                     Commands.argument("scene", ResourceLocationArgument.id())
-                        .suggests { _, builder ->
-                            SharedSuggestionProvider.suggestResource(PonderSceneLoader.scenes.keys, builder)
+                        .suggests { ctx, builder ->
+                            val src = ctx.source
+                            val player = src.player
+                            val ids = if (src.hasPermission(2) || player == null) {
+                                PonderSceneLoader.scenes.keys
+                            } else {
+                                PonderSceneLoader.scenes.values
+                                    .filter { PonderUnlockManager.isUnlocked(player, it) }
+                                    .map { it.id }
+                            }
+                            SharedSuggestionProvider.suggestResource(ids, builder)
                         }
                         .executes { ctx ->
                             val player = ctx.source.playerOrException
