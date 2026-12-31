@@ -181,8 +181,7 @@ class MultiDirectrixBlock(properties: Properties) : BlockCircleComponent(propert
     /**
      * 只把波从「贴着本块的那一侧」的 `in` 面放进来。
      *
-     * `enterDir` 是**行进方向**，所以波穿过的是 `enterDir.opposite` 那一面
-     * （和 `PlugSlateBlock` 里 `pos.relative(enterDir.opposite)` 取来源格是同一个约定）。
+     * `enterDir` 是**行进方向**，所以波穿过的是 `enterDir.opposite` 那一面。
      */
     override fun canEnterFromDirection(
         enterDir: Direction,

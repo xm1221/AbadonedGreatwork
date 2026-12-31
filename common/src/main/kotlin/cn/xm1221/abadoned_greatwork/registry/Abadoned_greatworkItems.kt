@@ -56,9 +56,6 @@ object Abadoned_greatworkItems : Abadoned_greatworkRegistrar<Item>(
     /** 多向导引石·核心的 BlockItem */
     val MULTI_DIRECTRIX_P = registerBlockItem(Abadoned_greatworkBlocks.MULTI_DIRECTRIX_P)
 
-    /** 插接石板的 BlockItem */
-    val PLUG_SLATE = registerBlockItem(Abadoned_greatworkBlocks.PLUG_SLATE)
-
     /** 队长发信石的 BlockItem */
     val WAVE_TRANSMITTER = registerBlockItem(Abadoned_greatworkBlocks.WAVE_TRANSMITTER)
 

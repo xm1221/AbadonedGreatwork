@@ -2,7 +2,7 @@
 	"parent": "abadoned_greatwork:block/media_pool",
 	"textures": {
 		"0": "abadoned_greatwork:block/media_pool_energized",
-		"1": "abadoned_greatwork:block/plug_slate",
+		"1": "abadoned_greatwork:block/slate_base",
 		"particle": "abadoned_greatwork:block/media_pool_energized"
 	}
 }

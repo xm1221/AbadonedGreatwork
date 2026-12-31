@@ -3,7 +3,7 @@
 	"credit": "Made for AbadonedGreatwork",
 	"textures": {
 		"0": "abadoned_greatwork:block/media_pool",
-		"1": "abadoned_greatwork:block/plug_slate",
+		"1": "abadoned_greatwork:block/slate_base",
 		"particle": "abadoned_greatwork:block/media_pool"
 	},
 	"elements": [

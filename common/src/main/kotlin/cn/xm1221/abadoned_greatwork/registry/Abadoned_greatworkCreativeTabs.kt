@@ -54,7 +54,6 @@ object Abadoned_greatworkCreativeTabs : Abadoned_greatworkRegistrar<CreativeMode
         output.accept(Abadoned_greatworkBlocks.TRUTH_CRYSTAL.value)
         output.accept(Abadoned_greatworkBlocks.MULTI_DIRECTRIX.value)
         output.accept(Abadoned_greatworkBlocks.MULTI_DIRECTRIX_P.value)
-        output.accept(Abadoned_greatworkBlocks.PLUG_SLATE.value)
         output.accept(Abadoned_greatworkBlocks.WAVE_TRANSMITTER.value)
         output.accept(Abadoned_greatworkBlocks.WAVE_RECEIVER.value)
         output.accept(Abadoned_greatworkBlocks.WAVE_REPEATER.value)

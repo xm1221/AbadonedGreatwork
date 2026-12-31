@@ -7,7 +7,6 @@ import cn.xm1221.abadoned_greatwork.block.AmbitSwitchBlock
 import cn.xm1221.abadoned_greatwork.block.MediaPoolBlock
 import cn.xm1221.abadoned_greatwork.block.MultiDirectrixBlock
 import cn.xm1221.abadoned_greatwork.block.MultiDirectrixPBlock
-import cn.xm1221.abadoned_greatwork.block.PlugSlateBlock
 import cn.xm1221.abadoned_greatwork.block.SlateButtonBlock
 import cn.xm1221.abadoned_greatwork.block.SlatePressurePlateBlock
 import cn.xm1221.abadoned_greatwork.block.SlateStairBlock
@@ -88,7 +87,7 @@ object Abadoned_greatworkBlocks : Abadoned_greatworkRegistrar<Block>(
      *
      * 音效取 `DEEPSLATE`：上游的法术环件全部走 `HexBlocks.slateish()`
      * = `Properties.copy(Blocks.DEEPSLATE_TILES).strength(4f, 4f)`，
-     * 也就是深板岩音效；本项目 `plug_slate` 早就是 DEEPSLATE，这里对齐同一套敲击声。
+     * 也就是深板岩音效，这里对齐同一套敲击声。
      */
     val MULTI_DIRECTRIX: RegistrarEntry<Block> = registerBlock("multi_directrix") {
         MultiDirectrixBlock(
@@ -113,24 +112,6 @@ object Abadoned_greatworkBlocks : Abadoned_greatworkRegistrar<Block>(
                 .strength(3.0f, 6.0f)
                 .sound(SoundType.DEEPSLATE)
                 .pushReaction(PushReaction.BLOCK)
-                .noOcclusion(),
-        )
-    }
-
-    /**
-     * 插接石板 — 「底部 1px 平板 + 一侧 1px 竖墙」的 L 形角件（同一条板折 90°）。
-     *
-     * 共 16 个状态：4 个水平 `facing` × `half=bottom/top`（贴地 / 贴天花板）× `energized`。
-     * 它是法术环的转角环件（`ICircleComponent`），只传递媒质波、不做运算。
-     */
-    val PLUG_SLATE: RegistrarEntry<Block> = registerBlock("plug_slate") {
-        PlugSlateBlock(
-            BlockBehaviour.Properties.of()
-                .mapColor(MapColor.DEEPSLATE)
-                .strength(2.0f, 6.0f)
-                .sound(SoundType.DEEPSLATE)
-                .pushReaction(PushReaction.BLOCK)
-                // L 形薄件：不参与整格遮挡，形状由 getShape 给出
                 .noOcclusion(),
         )
     }

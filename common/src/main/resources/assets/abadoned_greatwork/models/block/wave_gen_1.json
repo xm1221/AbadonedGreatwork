@@ -3,7 +3,7 @@
 	"credit": "Made with Blockbench",
 	"textures": {
 		"0": "abadoned_greatwork:block/wave_gen_1",
-		"1": "abadoned_greatwork:block/plug_slate",
+		"1": "abadoned_greatwork:block/slate_base",
 		"particle": "abadoned_greatwork:block/wave_gen_1"
 	},
 	"elements": [
