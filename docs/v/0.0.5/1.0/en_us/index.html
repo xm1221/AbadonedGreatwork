@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+      <title>Abadoned Greatwork Book</title>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <meta name="description" content="Abadoned Greatwork addon for Hex Casting" />
+      <meta name="author" content="xm1221" />
+        <link rel="None" type="image/ico" href="favicon.ico" />
+        <link rel="icon" type="image/png" href="favicon-16x16.png" />
+        <link rel="icon" type="image/png" href="favicon-32x32.png" />
+        <link rel="icon" type="image/png" href="favicon-64x64.png" />
+        <link rel="icon" type="image/png" href="favicon-96x96.png" />
+        <link rel="icon" type="image/png" href="favicon-180x180.png" />
+        <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon-57x57.png" />
+        <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon-60x60.png" />
+        <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon-72x72.png" />
+        <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon-76x76.png" />
+        <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon-114x114.png" />
+        <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon-120x120.png" />
+        <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon-144x144.png" />
+        <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon-152x152.png" />
+        <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon-167x167.png" />
+        <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon-180x180.png" />
+        <link rel="None" type="image/png" href="mstile-70x70.png" />
+        <link rel="None" type="image/png" href="mstile-270x270.png" />
+        <link rel="None" type="image/png" href="mstile-310x310.png" />
+        <link rel="None" type="image/png" href="mstile-310x150.png" />
+        <link rel="shortcut icon" type="image/png" href="favicon-196x196.png" />
+      <link rel="mask-icon" href="https://raw.githubusercontent.com/hexdoc-dev/hexdoc/main/media/safari-pinned-tab.svg" color="#332233">
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Abadoned Greatwork Book" />
+<meta property="og:image" content="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/en_us/icon.png" />
+<meta property="og:url" content="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/en_us" />
+<meta property="og:description" content="Abadoned Greatwork addon for Hex Casting" />
+<meta property="og:site_name" content="Abadoned Greatwork (0.0.5)" />
+      <script src="https://code.jquery.com/jquery-1.12.4.min.js"
+      integrity="sha384-nvAa0+6Qg9clwYCGGPpDQLVpLNn0fRaROjHqs13t4Ggj3Ez50XnGQqc/r8MhnRDZ" crossorigin="anonymous"></script>
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css"
+        integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous">
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.3.0/font/bootstrap-icons.css">
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/js/bootstrap.min.js"
+        integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous"></script>
+      <link rel="stylesheet" href="index.css">
+      <link rel="stylesheet" href="textures.css">
+      <noscript>
+        <style>
+          /* for accessibility */
+          .spoilered {
+            filter: none !important;
+          }
+        </style>
+      </noscript>
+        <script type="module" src="index.js"></script>
+  <script type="module" src="hexcasting.js"></script>
+  <script type="module" src="hexcasting_render.js"></script>
+  </head>
+  <body>
+<nav class="navbar navbar-default navbar-static-top">
+  <div class="container">
+    <div class="navbar-header">
+      <button
+        type="button"
+        class="navbar-toggle collapsed"
+        data-toggle="collapse"
+        data-target="#navbar-collapse"
+        aria-expanded="false"
+      >
+        <span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="../../../..">Abadoned Greatwork Book</a>
+    </div>
+    <div class="collapse navbar-collapse" id="navbar-collapse">
+      <ul class="nav navbar-nav navbar-right">
+            <li>
+    <a
+      href="https://github.com/xm1221/AbadonedGreatwork/tree/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe"
+        target="_blank"
+      class="navbar-link"
+      role="button"
+      aria-haspopup="true"
+      aria-expanded="false"
+    >GitHub <i class="bi bi-box-arrow-up-right external-link-icon"></i></a>
+  </li>
+        <li class="dropdown">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >0.0.5 <span class="caret"></span></a>
+          <ul class="dropdown-menu" id="version-dropdown"></ul>
+        </li>
+        <li class="dropdown">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >English (United States) <span class="caret"></span></a>
+          <ul class="dropdown-menu dropdown-menu-left" id="lang-dropdown"></ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<div class="container" style="margin-top: 3em;">
+  <blockquote>
+      <h1><p>This is the online version of the Abadoned Greatwork documentation.</p></h1>
+      <p><strong>Entries which are blurred are spoilers</strong>. Click to reveal them, but be aware that they may spoil endgame progression. Alternatively, click <a href="?nospoiler">here</a> to get a version with all spoilers showing.</p>
+      <span id="old-version-notice" class="hidden">
+        <br />
+        <p><i>The past is a foreign country; they do things differently there.</i></p>
+      </span>
+  </blockquote>
+</div>
+<div class="container">
+<div id="table-of-contents"></div>
+<nav class="toc-container">
+  <h2 class="page-header">
+    Table of <span class="nobr">Contents<a
+      href="javascript:void(0)"
+      class="permalink toggle-link small"
+      data-target="toc-category"
+      title="Toggle all"
+    ><i class="bi bi-list-nested"></i></a><a
+    href="#table-of-contents"
+    class="permalink small toc-permalink"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></span>
+  </h2>
+    <details class="toc-category">
+      <summary><a href="#items" class="toc-elem "><img
+      title="Focus"
+      alt="Focus"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/cad/0_focus_empty.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    > Items</a></summary>
+      <ul>
+          <li><a href="#items/truth_crystal" class="toc-elem "><img
+      title="Truth Crystal"
+      alt="Truth Crystal"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/truth_crystal_2.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    > Truth Crystal</a></li>
+      </ul>
+    </details>
+    <details class="toc-category">
+      <summary><a href="#greatwork" class="toc-elem spoilered"><img
+      title="Music Disc"
+      alt="Music Disc"
+      src="https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/a14c64362abe4a12c2dfd87f8d1673af9d1b09f4/data/1.20.2/items/music_disc_11.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    > The Great Work</a></summary>
+      <ul>
+          <li><a href="#greatwork/confluence_directrix" class="toc-elem spoilered"><img
+      title="Evoker's Confluence Directrix"
+      alt="Evoker&#39;s Confluence Directrix"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/multi_directrix_p.png"
+      loading="lazy"
+      class="item-texture  texture "
+    > Confluence Directrix</a></li>
+          <li><a href="#greatwork/wireless_media_wave" class="toc-elem spoilered"><img
+      title="Illager Wave Transmitter"
+      alt="Illager Wave Transmitter"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/wave_transmitter_item.png"
+      loading="lazy"
+      class="item-texture  texture "
+    > Slate-less Media Waves</a></li>
+          <li><a href="#greatwork/media_pool" class="toc-elem spoilered"><img
+      title="Media Pool"
+      alt="Media Pool"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/media_pool_item.png"
+      loading="lazy"
+      class="item-texture  texture "
+    > Media Pool</a></li>
+          <li><a href="#greatwork/vindicator_ambit" class="toc-elem spoilered"><img
+      title="Vindicator's Ambit Directrix"
+      alt="Vindicator&#39;s Ambit Directrix"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/ambit_switch.png"
+      loading="lazy"
+      class="item-texture  texture "
+    > Vindicator&#39;s Ambit Directrix</a></li>
+      </ul>
+    </details>
+    <details class="toc-category">
+      <summary><a href="#lore/abandoned_greatwork" class="toc-elem "><img
+      title="Block of Slate"
+      alt="Block of Slate"
+      src="https://hexcasting.hexxy.media/v/0.11.4/1.0/assets/hexcasting/textures/block/slate_block.png"
+      loading="lazy"
+      class="item-texture  texture "
+    > Abadoned Greatwork</a></summary>
+      <ul>
+          <li><a href="#lore/abandoned_greatwork/abandoend_greatwork" class="toc-elem "><img
+      title="Blank Slate"
+      alt="Blank Slate"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/slate_blank.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    > Abandoned Greatwork</a></li>
+      </ul>
+    </details>
+    <details class="toc-category">
+      <summary><a href="#abadoned_greatwork/player_notes" class="toc-elem "><img
+      title="Amethyst Pen"
+      alt="Amethyst Pen"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/amethyst_pen.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    > Player Notes</a></summary>
+      <ul>
+          <li><a href="#abadoned_greatwork/player_notes/amethyst_pen_guide" class="toc-elem "><img
+      title="Amethyst Pen"
+      alt="Amethyst Pen"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/amethyst_pen.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    > Amethyst Pen &amp; Notes</a></li>
+      </ul>
+    </details>
+    <details class="toc-category">
+      <summary><a href="#patterns" class="toc-elem "><img
+      title="Bookshelf"
+      alt="Bookshelf"
+      src="https://hexdoc-dev.github.io/hexdoc-minecraft/v/1.20.1/1.0.dev1/assets/minecraft/textures/block/bookshelf.png"
+      loading="lazy"
+      class="item-texture  texture "
+    > Patterns</a></summary>
+      <ul>
+          <li><a href="#patterns/hex_eyes" class="toc-elem "><img
+      title="Eye of Tracking"
+      alt="Eye of Tracking"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/eye_of_tracking.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    > Hex Eyes</a></li>
+          <li><a href="#patterns/truth_crystal_patterns" class="toc-elem "><img
+      title="Truth Crystal"
+      alt="Truth Crystal"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/truth_crystal_0.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    > Truth Crystal Patterns</a></li>
+          <li><a href="#patterns/locator_patterns" class="toc-elem "><img
+      title="Compass"
+      alt="Compass"
+      src="https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/a14c64362abe4a12c2dfd87f8d1673af9d1b09f4/data/1.20.2/items/compass_16.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    > Exploration Patterns</a></li>
+      </ul>
+    </details>
+</nav>
+  <main class="book-body">
+<section id="items">
+    <h2 class="category-title page-header">
+    <img
+      title="Focus"
+      alt="Focus"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/cad/0_focus_empty.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >Items<a
+    href="#table-of-contents"
+    class="permalink small"
+    title="Jump to top"
+  ><i class="bi bi-box-arrow-up"></i></a><a
+    href="#items"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h2>
+    <p>I devote this section to the magical and mysterious items I might encounter in my studies.</p>
+<div id="items/truth_crystal" class="entry">
+    <h3 class="entry-title page-header">
+    <img
+      title="Truth Crystal"
+      alt="Truth Crystal"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/truth_crystal_2.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >Truth Crystal<a
+    href="#table-of-contents"
+    class="permalink small"
+    title="Jump to top"
+  ><i class="bi bi-box-arrow-up"></i></a><a
+    href="#items/truth_crystal"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h3>
+    <p>One of the relics left by ancient hexcasters is the <strong>Truth Crystal</strong>. These mysterious crystals appear to have been used as testing tools — designed to evaluate the skill of an apprentice by challenging them to produce specific spell patterns.</p><p>A Truth Crystal contains a riddle with a description, and a length limit for submitted patterns. The aspiring hexcaster must solve the riddle to discover the correct pattern list.</p>
+<br />
+    <p>To attempt a riddle, place the Truth Crystal into a <strong>Truth Crystal Base</strong>, then right-click the base while holding an Iota-containing item. The crystal will evaluate your spell and judge the result.</p><p>If successful, the crystal will be consumed and a reward will be granted from a loot table specific to that crystal.</p>
+<br />
+  <details class="details-collapsible recipe-details">
+      <summary class="collapse-details">
+    <span class="collapse-recipe-show">Click to show recipes</span>
+    <span class="collapse-recipe-hide">Click to hide recipes</span>
+  </summary>
+    <div class="crafting-tables">
+<div>
+    <h5>Truth Crystal Base</h5>
+    <div class="crafting-table">
+        <img
+      title="Crafting Table"
+      alt="Crafting Table"
+      src="https://raw.githubusercontent.com/hexdoc-dev/hexdoc/e37c5d449995dd1f84b43079b91dfcca78a6fdde/src/hexdoc/_export/resources/assets/minecraft/textures/gui/hexdoc/crafting_table.png"
+      class="texture pixelated"
+    >
+  <div class="crafting-table-grid">
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Amethyst Dust"
+      alt="Amethyst Dust"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/amethyst_dust.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Blank Slate"
+      alt="Blank Slate"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/slate_blank.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Amethyst Dust"
+      alt="Amethyst Dust"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/amethyst_dust.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Blank Slate"
+      alt="Blank Slate"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/slate_blank.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Charged Amethyst"
+      alt="Charged Amethyst"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/charged_amethyst.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Blank Slate"
+      alt="Blank Slate"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/slate_blank.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Amethyst Dust"
+      alt="Amethyst Dust"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/amethyst_dust.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Blank Slate"
+      alt="Blank Slate"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/slate_blank.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Amethyst Dust"
+      alt="Amethyst Dust"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/amethyst_dust.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+  </div>
+  <div class="crafting-table-result recipe-item-slot">
+    <img
+      title="Truth Crystal Base"
+      alt="Truth Crystal Base"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/truth_crystal.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >
+  </div>
+    </div>
+</div>    </div>
+  </details>
+      <p>Knowledge lies buried in history, wisdom cast aside in the dust of ages.</p>
+<br />
+</div>
+</section>
+<section id="greatwork">
+    <div class="spoilered">
+      <h2 class="category-title page-header">
+    <img
+      title="Music Disc"
+      alt="Music Disc"
+      src="https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/a14c64362abe4a12c2dfd87f8d1673af9d1b09f4/data/1.20.2/items/music_disc_11.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >The Great Work<a
+    href="#table-of-contents"
+    class="permalink small"
+    title="Jump to top"
+  ><i class="bi bi-box-arrow-up"></i></a><a
+    href="#greatwork"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h2>
+    <p>I have seen... so much. I have... experienced... annihilation and deconstruction and reconstruction. I have seen the atoms of the world screaming as they were inverted and subverted and demoted to energy. I have seen I have seen I have s<span class="obfuscated">get stick bugged lmao</span></p>
+    </div>
+<div id="greatwork/confluence_directrix" class="entry">
+    <div class="spoilered">
+      <h3 class="entry-title page-header">
+    <img
+      title="Evoker's Confluence Directrix"
+      alt="Evoker&#39;s Confluence Directrix"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/multi_directrix_p.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >Confluence Directrix<a
+    href="#table-of-contents"
+    class="permalink small"
+    title="Jump to top"
+  ><i class="bi bi-box-arrow-up"></i></a><a
+    href="#greatwork/confluence_directrix"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h3>
+    <p>An ordinary <a href="https://hexcasting.hexxy.media/v/0.11.4/1.0/en_us#greatwork/directrix"><span style="color: #b0b">Directrix</span></a> chooses only one path at a time. Yet after studying fragments from ancient ruins, I realized a <span style="color: #74b3f2">media</span> wave can branch along multiple routes simultaneously — provided a mind both sharp enough and divided enough guides it.</p><p>An ordinary villager&#39;s mind falters when split too far; only an illager practiced in commanding multiple manifestations at once can endure such division.</p>
+<br />
+  <details class="details-collapsible recipe-details">
+      <summary class="collapse-details">
+    <span class="collapse-recipe-show">Click to show recipes</span>
+    <span class="collapse-recipe-hide">Click to hide recipes</span>
+  </summary>
+    <div class="crafting-tables">
+<div>
+    <h5>Empty Confluence Directrix</h5>
+    <div class="crafting-table">
+        <img
+      title="Crafting Table"
+      alt="Crafting Table"
+      src="https://raw.githubusercontent.com/hexdoc-dev/hexdoc/e37c5d449995dd1f84b43079b91dfcca78a6fdde/src/hexdoc/_export/resources/assets/minecraft/textures/gui/hexdoc/crafting_table.png"
+      class="texture pixelated"
+    >
+  <div class="crafting-table-grid">
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Block of Slate"
+      alt="Block of Slate"
+      src="https://hexcasting.hexxy.media/v/0.11.4/1.0/assets/hexcasting/textures/block/slate_block.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture "
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Charged Amethyst"
+      alt="Charged Amethyst"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/charged_amethyst.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Block of Slate"
+      alt="Block of Slate"
+      src="https://hexcasting.hexxy.media/v/0.11.4/1.0/assets/hexcasting/textures/block/slate_block.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture "
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Emerald"
+      alt="Emerald"
+      src="https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/a14c64362abe4a12c2dfd87f8d1673af9d1b09f4/data/1.20.2/items/emerald.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Empty Directrix"
+      alt="Empty Directrix"
+      src="https://hexcasting.hexxy.media/v/0.11.4/1.0/assets/hexcasting/textures/block/circle/directrix/empty/dim_east.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture "
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Emerald"
+      alt="Emerald"
+      src="https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/a14c64362abe4a12c2dfd87f8d1673af9d1b09f4/data/1.20.2/items/emerald.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Block of Slate"
+      alt="Block of Slate"
+      src="https://hexcasting.hexxy.media/v/0.11.4/1.0/assets/hexcasting/textures/block/slate_block.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture "
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Charged Amethyst"
+      alt="Charged Amethyst"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/charged_amethyst.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Block of Slate"
+      alt="Block of Slate"
+      src="https://hexcasting.hexxy.media/v/0.11.4/1.0/assets/hexcasting/textures/block/slate_block.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture "
+    >
+        </div>
+  </div>
+  <div class="crafting-table-result recipe-item-slot">
+    <img
+      title="Empty Confluence Directrix"
+      alt="Empty Confluence Directrix"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/multi_directrix.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >
+  </div>
+    </div>
+</div>    </div>
+  </details>
+      <p>Combining an <a href="https://hexcasting.hexxy.media/v/0.11.4/1.0/en_us#greatwork/directrix"><span style="color: #b0b">Empty Directrix</span></a> with emeralds and charged amethyst yields an <span style="color: #b0b">Empty Confluence Directrix</span>.</p><p>Sneak and Use Item/Place Block any of its six faces to cycle that face through <span style="color: #8d6acc">Unconnected</span>, <span style="color: #8d6acc">Input</span>, and <span style="color: #8d6acc">Output</span>.</p>
+<br />
+    <p>When a <span style="color: #74b3f2">media</span> wave enters an <span style="color: #b0b">Empty Confluence Directrix</span>, it forks copies of the stack and <span style="color: #8d6acc">Ravenmind</span> across every connected <span style="color: #8d6acc">Output</span> face in true parallel; the <a href="https://hexcasting.hexxy.media/v/0.11.4/1.0/en_us#greatwork/impetus"><span style="color: #b0b">Impetus</span></a> finishes only after every active branch concludes.</p><p>With two or more <span style="color: #8d6acc">Input</span> faces, earlier waves wait at the node until all inputs arrive: their stacks concatenate bottom-to-top in arrival order, while the final arrival&#39;s <span style="color: #8d6acc">Ravenmind</span> prevails. However, should <span style="color: #74b3f2">media</span> waves from different <a href="https://hexcasting.hexxy.media/v/0.11.4/1.0/en_us#greatwork/impetus"><span style="color: #b0b">Impetuses</span></a> collide at the same Confluence Directrix, the conflicting sources immediately trigger a <a href="https://hexcasting.hexxy.media/v/0.11.4/1.0/en_us#casting/mishaps"><span style="color: #8d6acc">Mishap</span></a>!</p>
+<br />
+  <details class="details-collapsible flay-recipe-details">
+    <summary class="collapse-details">
+      <span class="collapse-recipe-show">Click to show recipes</span>
+      <span class="collapse-recipe-hide">Click to hide recipes</span>
+    </summary>
+  <div>
+<h5>Evoker&#39;s Confluence Directrix</h5>
+    <div class="flay-recipe">
+        <img
+          class="flay-recipe-background"
+          alt="Flay Mind Recipe GUI"
+          src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/doc/resources/assets/hexcasting/textures/gui/hexdoc/brainsweep.png"
+        >
+<img
+      title="Evoker"
+      alt="Evoker"
+      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAACXBIWXMAAC4jAAAuIwF4pT92AAAAJElEQVQoz2NkwAF+MPzAKs7EQCIY1UAMYMQV3hwMHKOhRD8NAPogBA/DVsDEAAAAAElFTkSuQmCC"
+      loading="lazy"
+      class="flay-recipe-entity texture pixelated"
+    >
+        <div class="flay-recipe-block-ingredient">
+          <img
+      title="Empty Confluence Directrix"
+      alt="Empty Confluence Directrix"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/multi_directrix.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >
+        </div>
+        <div class="flay-recipe-cost texture item-texture multi-textures cycle-textures">
+            <div class="texture item-texture multi-texture-active">
+              <img
+      title="Amethyst Dust"
+      alt="Amethyst Dust"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/amethyst_dust.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    ><div class="badge item-texture-count">100</div>
+            </div>
+            <div class="texture item-texture ">
+              <img
+      title="Amethyst Shard"
+      alt="Amethyst Shard"
+      src="https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/a14c64362abe4a12c2dfd87f8d1673af9d1b09f4/data/1.20.2/items/amethyst_shard.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    ><div class="badge item-texture-count">20</div>
+            </div>
+            <div class="texture item-texture ">
+              <img
+      title="Charged Amethyst"
+      alt="Charged Amethyst"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/charged_amethyst.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    ><div class="badge item-texture-count">10</div>
+            </div>
+        </div>
+        <div class="flay-recipe-result">
+          <img
+      title="Evoker's Confluence Directrix"
+      alt="Evoker&#39;s Confluence Directrix"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/multi_directrix_p.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >
+        </div>
+    </div>
+  </div>
+</details>
+  <p>Casting <a href="https://hexcasting.hexxy.media/v/0.11.4/1.0/en_us#patterns/great_spells/brainsweep"><span style="color: #fc77be">Flay Mind</span></a> on an <span style="color: #8d6acc">Evoker</span> into a placed <span style="color: #b0b">Empty Confluence Directrix</span> awakens its inner core into an <span style="color: #b0b">Evoker&#39;s Confluence Directrix</span>, preserving existing port settings.</p>
+<br />
+    <p>An <span style="color: #b0b">Evoker&#39;s Confluence Directrix</span> can hold a single stored <span style="color: #8d6acc">pattern</span> (without one, it behaves like an <span style="color: #b0b">Empty Confluence Directrix</span>).</p><p><strong>On Merge</strong> (2+ inputs): the raw stack is replaced by one list per arrival in arrival order, each formatted as <span style="color: #8d6acc">[stack_list, ravenmind_or_null, enter_dir_vec]</span>, and the stored pattern executes once.</p><p><strong>On Split</strong>: for each valid <span style="color: #8d6acc">Output</span> face, its outgoing <span style="color: #8d6acc">unit direction vector</span> is pushed onto an isolated copy before executing the stored pattern once per branch; a mishap stops only that branch.</p>
+<br />
+    </div>
+</div>
+<div id="greatwork/wireless_media_wave" class="entry">
+    <div class="spoilered">
+      <h3 class="entry-title page-header">
+    <img
+      title="Illager Wave Transmitter"
+      alt="Illager Wave Transmitter"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/wave_transmitter_item.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >Slate-less Media Waves<a
+    href="#table-of-contents"
+    class="permalink small"
+    title="Jump to top"
+  ><i class="bi bi-box-arrow-up"></i></a><a
+    href="#greatwork/wireless_media_wave"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h3>
+    <p>Why... Time after time I wiped out every hateful raider, leaving not a single living scout to carry word home—and yet those sickening horns still sound right on cue along the village rim?</p><p>Hexcasting may be lost to them, yet these crude minds still retain an instinctive trick with media: bouncing waves around a closed loop to broadcast across empty air toward another isolated circle.</p>
+<br />
+    <p>I freed the spirits sealed within quenched crystal and flayed illager minds into relay and impetus stone—half-hoping to turn closed circuits completely open at last.</p><p>When the first assembly snapped together, a cold dread struck me: their consciousness is anything but natural. Stripped into circle components, it fits with <strong>zero friction</strong>—almost as if they were engineered for this.</p>
+<br />
+  <details class="details-collapsible flay-recipe-details">
+    <summary class="collapse-details">
+      <span class="collapse-recipe-show">Click to show recipes</span>
+      <span class="collapse-recipe-hide">Click to hide recipes</span>
+    </summary>
+  <div>
+<h5>Illager Wave Transmitter</h5>
+    <div class="flay-recipe">
+        <img
+          class="flay-recipe-background"
+          alt="Flay Mind Recipe GUI"
+          src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/doc/resources/assets/hexcasting/textures/gui/hexdoc/brainsweep.png"
+        >
+        <div class="flay-recipe-block-ingredient">
+          <div
+      class="texture item-texture multi-textures gaslight-textures "
+    >
+        <img
+      title="Quenched Allay"
+      alt="Quenched Allay"
+      src="https://hexcasting.hexxy.media/v/0.11.4/1.0/assets/hexcasting/textures/block/quenched_allay_0.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture "
+    >
+        <img
+      title="Quenched Allay"
+      alt="Quenched Allay"
+      src="https://hexcasting.hexxy.media/v/0.11.4/1.0/assets/hexcasting/textures/block/quenched_allay_1.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >
+        <img
+      title="Quenched Allay"
+      alt="Quenched Allay"
+      src="https://hexcasting.hexxy.media/v/0.11.4/1.0/assets/hexcasting/textures/block/quenched_allay_2.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >
+        <img
+      title="Quenched Allay"
+      alt="Quenched Allay"
+      src="https://hexcasting.hexxy.media/v/0.11.4/1.0/assets/hexcasting/textures/block/quenched_allay_3.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >
+    </div>
+        </div>
+        <div class="flay-recipe-cost texture item-texture multi-textures cycle-textures">
+            <div class="texture item-texture multi-texture-active">
+              <img
+      title="Amethyst Dust"
+      alt="Amethyst Dust"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/amethyst_dust.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    ><div class="badge item-texture-count">100</div>
+            </div>
+            <div class="texture item-texture ">
+              <img
+      title="Amethyst Shard"
+      alt="Amethyst Shard"
+      src="https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/a14c64362abe4a12c2dfd87f8d1673af9d1b09f4/data/1.20.2/items/amethyst_shard.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    ><div class="badge item-texture-count">20</div>
+            </div>
+            <div class="texture item-texture ">
+              <img
+      title="Charged Amethyst"
+      alt="Charged Amethyst"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/charged_amethyst.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    ><div class="badge item-texture-count">10</div>
+            </div>
+        </div>
+        <div class="flay-recipe-result">
+          <img
+      title="Illager Wave Transmitter"
+      alt="Illager Wave Transmitter"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/wave_transmitter_item.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >
+        </div>
+    </div>
+  </div>
+</details>
+  <p><a href="https://hexcasting.hexxy.media/v/0.11.4/1.0/en_us#patterns/great_spells/brainsweep"><span style="color: #fc77be">Flaying the Mind</span></a> of a <span style="color: #8d6acc">Raid Captain</span> into a placed <span style="color: #b0b">Quenched Allay Block</span> awakens its wireless core, creating an <span style="color: #b0b">Illager Wave Transmitter</span>.</p>
+<br />
+    <p>Places on all six faces (sneak to flip) with four banner facings. Wired in series on a circle, passing waves radiate the stack and <span style="color: #8d6acc">Ravenmind</span> while continuing along the sender&#39;s ring.<br />It radiates as a dipole—weakest along the mast axis, strongest broadside—out to <span style="color: #8d6acc">8 + 6 × slates</span> blocks (cap <span style="color: #8d6acc">256</span>). Empty-hand Use Item/Place Block cycles channels <span style="color: #8d6acc">0..15</span>, or write any custom <span style="color: #8d6acc">Iota</span> onto it.</p>
+<br />
+  <details class="details-collapsible recipe-details">
+      <summary class="collapse-details">
+    <span class="collapse-recipe-show">Click to show recipes</span>
+    <span class="collapse-recipe-hide">Click to hide recipes</span>
+  </summary>
+    <div class="crafting-tables">
+<div>
+    <h5>Media Wave Repeater</h5>
+    <div class="crafting-table">
+        <img
+      title="Crafting Table"
+      alt="Crafting Table"
+      src="https://raw.githubusercontent.com/hexdoc-dev/hexdoc/e37c5d449995dd1f84b43079b91dfcca78a6fdde/src/hexdoc/_export/resources/assets/minecraft/textures/gui/hexdoc/crafting_table.png"
+      class="texture pixelated"
+    >
+  <div class="crafting-table-grid">
+        <div></div>        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Charged Amethyst"
+      alt="Charged Amethyst"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/charged_amethyst.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div></div>        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Blank Slate"
+      alt="Blank Slate"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/slate_blank.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Goat Horn"
+      alt="Goat Horn"
+      src="https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/a14c64362abe4a12c2dfd87f8d1673af9d1b09f4/data/1.20.2/items/goat_horn.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Blank Slate"
+      alt="Blank Slate"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/slate_blank.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <div
+      class="texture item-texture multi-textures gaslight-textures multi-texture-active"
+    >
+        <img
+      title="Shard of Quenched Allay"
+      alt="Shard of Quenched Allay"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/quenched_shard_0.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        <img
+      title="Shard of Quenched Allay"
+      alt="Shard of Quenched Allay"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/quenched_shard_1.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+        <img
+      title="Shard of Quenched Allay"
+      alt="Shard of Quenched Allay"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/quenched_shard_2.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+        <img
+      title="Shard of Quenched Allay"
+      alt="Shard of Quenched Allay"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/quenched_shard_3.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+    </div>
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Blank Slate"
+      alt="Blank Slate"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/slate_blank.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <div
+      class="texture item-texture multi-textures gaslight-textures multi-texture-active"
+    >
+        <img
+      title="Shard of Quenched Allay"
+      alt="Shard of Quenched Allay"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/quenched_shard_0.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        <img
+      title="Shard of Quenched Allay"
+      alt="Shard of Quenched Allay"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/quenched_shard_1.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+        <img
+      title="Shard of Quenched Allay"
+      alt="Shard of Quenched Allay"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/quenched_shard_2.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+        <img
+      title="Shard of Quenched Allay"
+      alt="Shard of Quenched Allay"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/quenched_shard_3.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+    </div>
+        </div>
+  </div>
+  <div class="crafting-table-result recipe-item-slot">
+    <img
+      title="Media Wave Repeater"
+      alt="Media Wave Repeater"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/wave_repeater.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >
+  </div>
+    </div>
+</div>    </div>
+  </details>
+      <p>Forging a <span style="color: #b0b">Goat Horn</span> with <span style="color: #b0b">Slates</span>, <span style="color: #b0b">Charged Amethyst</span>, and <span style="color: #b0b">Quenched Allay Shards</span> yields a <span style="color: #b0b">Media Wave Repeater</span> for long-range links.</p>
+<br />
+    <p>Can sit upright or upside-down across four horizontal facings.<br />Standing alone, it catches matching waves and relays them <span style="color: #8d6acc">2</span> ticks later with <span style="color: #8d6acc">1.25×</span> forward range ahead of the horn (<span style="color: #8d6acc">+4</span> equivalent slates, min <span style="color: #8d6acc">5</span>, up to <span style="color: #8d6acc">8</span> loop-free hops).<br />Wired into slates directly, it also serves as a forward-boosted directional transmitter.</p>
+<br />
+  <details class="details-collapsible flay-recipe-details">
+    <summary class="collapse-details">
+      <span class="collapse-recipe-show">Click to show recipes</span>
+      <span class="collapse-recipe-hide">Click to hide recipes</span>
+    </summary>
+  <div>
+<h5>Pillager Impetus</h5>
+    <div class="flay-recipe">
+        <img
+          class="flay-recipe-background"
+          alt="Flay Mind Recipe GUI"
+          src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/doc/resources/assets/hexcasting/textures/gui/hexdoc/brainsweep.png"
+        >
+        <div class="flay-recipe-block-ingredient">
+          <img
+      title="Empty Impetus"
+      alt="Empty Impetus"
+      src="https://hexcasting.hexxy.media/v/0.11.4/1.0/assets/hexcasting/textures/block/circle/impetus/empty/dim_east.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >
+        </div>
+        <div class="flay-recipe-cost texture item-texture multi-textures cycle-textures">
+            <div class="texture item-texture multi-texture-active">
+              <img
+      title="Amethyst Dust"
+      alt="Amethyst Dust"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/amethyst_dust.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    ><div class="badge item-texture-count">100</div>
+            </div>
+            <div class="texture item-texture ">
+              <img
+      title="Amethyst Shard"
+      alt="Amethyst Shard"
+      src="https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/a14c64362abe4a12c2dfd87f8d1673af9d1b09f4/data/1.20.2/items/amethyst_shard.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    ><div class="badge item-texture-count">20</div>
+            </div>
+            <div class="texture item-texture ">
+              <img
+      title="Charged Amethyst"
+      alt="Charged Amethyst"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/charged_amethyst.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    ><div class="badge item-texture-count">10</div>
+            </div>
+        </div>
+        <div class="flay-recipe-result">
+          <img
+      title="Pillager Impetus"
+      alt="Pillager Impetus"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/wave_receiver.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >
+        </div>
+    </div>
+  </div>
+</details>
+  <p><a href="https://hexcasting.hexxy.media/v/0.11.4/1.0/en_us#patterns/great_spells/brainsweep"><span style="color: #fc77be">Flaying the Mind</span></a> of any <span style="color: #8d6acc">Illager</span> (Pillager, Vindicator, Evoker, or Illusioner) into an <a href="https://hexcasting.hexxy.media/v/0.11.4/1.0/en_us#greatwork/impetus"><span style="color: #b0b">Empty Impetus</span></a> produces a <span style="color: #b0b">Pillager Impetus</span>.</p>
+<br />
+    <p>A <span style="color: #b0b">Pillager Impetus</span> acts as a wireless Impetus firing out its embossed face (1-second cooldown). Upon catching a matching wave, it starts execution with the sender&#39;s stack and <span style="color: #8d6acc">Ravenmind</span> loaded into its first frame.</p><p>One constraint remains: while media bridges empty air between sender and receiver without slates, the receiving circle <strong>must still close back onto itself</strong>.</p>
+<br />
+    </div>
+</div>
+<div id="greatwork/media_pool" class="entry">
+    <div class="spoilered">
+      <h3 class="entry-title page-header">
+    <img
+      title="Media Pool"
+      alt="Media Pool"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/media_pool_item.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >Media Pool<a
+    href="#table-of-contents"
+    class="permalink small"
+    title="Jump to top"
+  ><i class="bi bi-box-arrow-up"></i></a><a
+    href="#greatwork/media_pool"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h3>
+    <p>Even the grandest spell circles often choke on an <a href="https://hexcasting.hexxy.media/v/0.11.4/1.0/en_us#greatwork/impetus"><span style="color: #b0b">Impetus</span></a>&#39;s limited media reserve before their work concludes.</p><p>By shaping quenched crystal and slate around a <span style="color: #b0b">Phial of Media</span>, I built an open reservoir capable of exchanging media cleanly with waves passing through a circle.</p>
+<br />
+  <details class="details-collapsible recipe-details">
+      <summary class="collapse-details">
+    <span class="collapse-recipe-show">Click to show recipes</span>
+    <span class="collapse-recipe-hide">Click to hide recipes</span>
+  </summary>
+    <div class="crafting-tables">
+<div>
+    <h5>Media Pool</h5>
+    <div class="crafting-table">
+        <img
+      title="Crafting Table"
+      alt="Crafting Table"
+      src="https://raw.githubusercontent.com/hexdoc-dev/hexdoc/e37c5d449995dd1f84b43079b91dfcca78a6fdde/src/hexdoc/_export/resources/assets/minecraft/textures/gui/hexdoc/crafting_table.png"
+      class="texture pixelated"
+    >
+  <div class="crafting-table-grid">
+        <div class="texture item-texture multi-textures cycle-textures">
+                <div
+      class="texture item-texture multi-textures gaslight-textures multi-texture-active"
+    >
+        <img
+      title="Shard of Quenched Allay"
+      alt="Shard of Quenched Allay"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/quenched_shard_0.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        <img
+      title="Shard of Quenched Allay"
+      alt="Shard of Quenched Allay"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/quenched_shard_1.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+        <img
+      title="Shard of Quenched Allay"
+      alt="Shard of Quenched Allay"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/quenched_shard_2.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+        <img
+      title="Shard of Quenched Allay"
+      alt="Shard of Quenched Allay"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/quenched_shard_3.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+    </div>
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Phial of Media"
+      alt="Phial of Media"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/phial/phial_small_0.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <div
+      class="texture item-texture multi-textures gaslight-textures multi-texture-active"
+    >
+        <img
+      title="Shard of Quenched Allay"
+      alt="Shard of Quenched Allay"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/quenched_shard_0.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        <img
+      title="Shard of Quenched Allay"
+      alt="Shard of Quenched Allay"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/quenched_shard_1.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+        <img
+      title="Shard of Quenched Allay"
+      alt="Shard of Quenched Allay"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/quenched_shard_2.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+        <img
+      title="Shard of Quenched Allay"
+      alt="Shard of Quenched Allay"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/quenched_shard_3.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+    </div>
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Blank Slate"
+      alt="Blank Slate"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/slate_blank.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div></div>        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Blank Slate"
+      alt="Blank Slate"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/slate_blank.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Blank Slate"
+      alt="Blank Slate"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/slate_blank.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Blank Slate"
+      alt="Blank Slate"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/slate_blank.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Blank Slate"
+      alt="Blank Slate"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/slate_blank.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+  </div>
+  <div class="crafting-table-result recipe-item-slot">
+    <img
+      title="Media Pool"
+      alt="Media Pool"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/media_pool_item.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >
+  </div>
+    </div>
+</div>    </div>
+  </details>
+      <p>Ring a <span style="color: #b0b">Phial of Media</span> with <span style="color: #b0b">Quenched Allay Shards</span> and <span style="color: #b0b">Slates</span> to craft a <span style="color: #b0b">Media Pool</span>.</p>
+<br />
+    <p>Must be placed flat upright; holds up to <span style="color: #8d6acc">7680</span> Amethyst Dust (or <span style="color: #8d6acc">unlimited</span> if fueled with a <span style="color: #b0b">Creative Unlocker</span>). Right-click with Amethyst Dust, Shards, Charged Amethyst, or media holders to refill. Its liquid surface rises and falls with reserve, comparators read <span style="color: #8d6acc">0–15</span>, and a <span style="color: #b0b">Scrying Lens</span> shows exact stored Dust.</p>
+<br />
+    <p>When a spell wave passes through a <span style="color: #b0b">Media Pool</span>, it pops a finite <span style="color: #8d6acc">number n</span> from the stack top:</p><p class="fake-li " style="--level: 1;"><span style="color: #8d6acc">n &gt; 0</span>: moves <span style="color: #74b3f2">n</span> Dust from the pool into the circle&#39;s Impetus (<a href="https://hexcasting.hexxy.media/v/0.11.4/1.0/en_us#casting/mishaps"><span style="color: #8d6acc">Mishap</span></a> if pool lacks media);</p><p class="fake-li " style="--level: 1;"><span style="color: #8d6acc">n &lt; 0</span>: draws <span style="color: #74b3f2">|n|</span> Dust from the Impetus into the pool (<a href="https://hexcasting.hexxy.media/v/0.11.4/1.0/en_us#casting/mishaps"><span style="color: #8d6acc">Mishap</span></a> if Impetus lacks media);</p><p class="fake-li " style="--level: 1;"><span style="color: #8d6acc">n = 0</span>: pops zero and passes through; an empty stack or non-number triggers a Mishap.</p>
+<br />
+    </div>
+</div>
+<div id="greatwork/vindicator_ambit" class="entry">
+    <div class="spoilered">
+      <h3 class="entry-title page-header">
+    <img
+      title="Vindicator's Ambit Directrix"
+      alt="Vindicator&#39;s Ambit Directrix"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/ambit_switch.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >Vindicator&#39;s Ambit Directrix<a
+    href="#table-of-contents"
+    class="permalink small"
+    title="Jump to top"
+  ><i class="bi bi-box-arrow-up"></i></a><a
+    href="#greatwork/vindicator_ambit"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h3>
+    <p>Evokers split their focus across minions, and Pillagers hail distant raids; yet <span style="color: #8d6acc">Vindicators</span> are the most obsessive <strong>wardens of boundaries</strong> among illagers—guarding a single woodland corridor with axe raised to cleave life from death.</p><p>Flaying that territorial obsession into a directrix lets us carve a circle&#39;s rigid rectangular bounds into custom contours without conjuring a single block of extra volume.</p>
+<br />
+  <details class="details-collapsible flay-recipe-details">
+    <summary class="collapse-details">
+      <span class="collapse-recipe-show">Click to show recipes</span>
+      <span class="collapse-recipe-hide">Click to hide recipes</span>
+    </summary>
+  <div>
+<h5>Vindicator&#39;s Ambit Directrix</h5>
+    <div class="flay-recipe">
+        <img
+          class="flay-recipe-background"
+          alt="Flay Mind Recipe GUI"
+          src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/doc/resources/assets/hexcasting/textures/gui/hexdoc/brainsweep.png"
+        >
+<img
+      title="Vindicator"
+      alt="Vindicator"
+      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAACXBIWXMAAC4jAAAuIwF4pT92AAAAJElEQVQoz2NkwAF+MPzAKs7EQCIY1UAMYMQV3hwMHKOhRD8NAPogBA/DVsDEAAAAAElFTkSuQmCC"
+      loading="lazy"
+      class="flay-recipe-entity texture pixelated"
+    >
+        <div class="flay-recipe-block-ingredient">
+          <img
+      title="Empty Directrix"
+      alt="Empty Directrix"
+      src="https://hexcasting.hexxy.media/v/0.11.4/1.0/assets/hexcasting/textures/block/circle/directrix/empty/dim_east.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >
+        </div>
+        <div class="flay-recipe-cost texture item-texture multi-textures cycle-textures">
+            <div class="texture item-texture multi-texture-active">
+              <img
+      title="Amethyst Dust"
+      alt="Amethyst Dust"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/amethyst_dust.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    ><div class="badge item-texture-count">100</div>
+            </div>
+            <div class="texture item-texture ">
+              <img
+      title="Amethyst Shard"
+      alt="Amethyst Shard"
+      src="https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/a14c64362abe4a12c2dfd87f8d1673af9d1b09f4/data/1.20.2/items/amethyst_shard.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    ><div class="badge item-texture-count">20</div>
+            </div>
+            <div class="texture item-texture ">
+              <img
+      title="Charged Amethyst"
+      alt="Charged Amethyst"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/charged_amethyst.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    ><div class="badge item-texture-count">10</div>
+            </div>
+        </div>
+        <div class="flay-recipe-result">
+          <img
+      title="Vindicator's Ambit Directrix"
+      alt="Vindicator&#39;s Ambit Directrix"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/ambit_switch.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >
+        </div>
+    </div>
+  </div>
+</details>
+  <p><a href="https://hexcasting.hexxy.media/v/0.11.4/1.0/en_us#patterns/great_spells/brainsweep"><span style="color: #fc77be">Flaying the Mind</span></a> of a <span style="color: #8d6acc">Vindicator</span> into a placed <a href="https://hexcasting.hexxy.media/v/0.11.4/1.0/en_us#greatwork/directrix"><span style="color: #b0b">Empty Directrix</span></a> produces a <span style="color: #b0b">Vindicator&#39;s Ambit Directrix</span>.</p>
+<br />
+  <details class="details-collapsible recipe-details">
+      <summary class="collapse-details">
+    <span class="collapse-recipe-show">Click to show recipes</span>
+    <span class="collapse-recipe-hide">Click to hide recipes</span>
+  </summary>
+    <div class="crafting-tables">
+<div>
+    <h5>Waymark Pylon</h5>
+    <div class="crafting-table">
+        <img
+      title="Crafting Table"
+      alt="Crafting Table"
+      src="https://raw.githubusercontent.com/hexdoc-dev/hexdoc/e37c5d449995dd1f84b43079b91dfcca78a6fdde/src/hexdoc/_export/resources/assets/minecraft/textures/gui/hexdoc/crafting_table.png"
+      class="texture pixelated"
+    >
+  <div class="crafting-table-grid">
+        <div></div>        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Amethyst Shard"
+      alt="Amethyst Shard"
+      src="https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/a14c64362abe4a12c2dfd87f8d1673af9d1b09f4/data/1.20.2/items/amethyst_shard.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div></div>        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Iron Ingot"
+      alt="Iron Ingot"
+      src="https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/a14c64362abe4a12c2dfd87f8d1673af9d1b09f4/data/1.20.2/items/iron_ingot.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Blank Slate"
+      alt="Blank Slate"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/slate_blank.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Iron Ingot"
+      alt="Iron Ingot"
+      src="https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/a14c64362abe4a12c2dfd87f8d1673af9d1b09f4/data/1.20.2/items/iron_ingot.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div></div>        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Deepslate"
+      alt="Deepslate"
+      src="https://hexdoc-dev.github.io/hexdoc-minecraft/v/1.20.1/1.0.dev1/assets/minecraft/textures/block/deepslate.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture "
+    >
+      <img
+      title="Cobbled Deepslate"
+      alt="Cobbled Deepslate"
+      src="https://hexdoc-dev.github.io/hexdoc-minecraft/v/1.20.1/1.0.dev1/assets/minecraft/textures/block/cobbled_deepslate.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >
+        </div>
+        <div></div>  </div>
+  <div class="crafting-table-result recipe-item-slot">
+    <img
+      title="Waymark Pylon"
+      alt="Waymark Pylon"
+      src="https://xm1221.github.io/AbadonedGreatwork/v/0.0.5/1.0/assets/abadoned_greatwork/textures/block/ambit_anchor.png"
+      loading="lazy"
+      class="item-texture  texture "
+    ><div class="badge item-texture-count">4</div>
+  </div>
+    </div>
+</div>    </div>
+  </details>
+      <p>Combine <span style="color: #b0b">Amethyst Shards</span>, <span style="color: #b0b">Slate</span>, <span style="color: #b0b">Iron Ingots</span>, and <span style="color: #b0b">Deepslate</span> to forge four slender <span style="color: #b0b">Waymark Pylons</span>.</p>
+<br />
+    <p><span style="color: #b0b">Vindicator&#39;s Ambit Directrix</span> places upright like a thick slate. Empty-hand Use Item/Place Block cycles channels <span style="color: #8d6acc">0..15</span>, or write any custom <span style="color: #8d6acc">Iota</span> for private tuning; using <span style="color: #b0b">Waymark Pylons</span> on it imprints its channel onto the stack.<br />Placed pylons start unassigned: empty-hand Use Item/Place Block switches channels while sneaking empty-hand Use Item/Place Block manually assigns chain rank (<span style="color: #8d6acc">#1, #2, #3...</span>). When active in a circle, both pylon orbs and the closed boundary line glow with the caster&#39;s pigment or stack-top color until another ambit is applied or the cast ends.</p>
+<br />
+    <p>When a media wave traverses the directrix, it connects matching pylons in ascending manual rank into an even-odd polygon (including perimeter blocks and concave C-shapes) extruded from lowest to highest pylon, <strong>replacing</strong> the branch&#39;s default box.<br />An empty channel (<span style="color: #8d6acc">0</span> pylons) restores default bounds; <span style="color: #8d6acc">1–2</span> pylons, unassigned or duplicate ranks, or a volume <span style="color: #8d6acc">S × H</span> exceeding the original circle box triggers a <a href="https://hexcasting.hexxy.media/v/0.11.4/1.0/en_us#casting/mishaps"><span style="color: #8d6acc">Mishap</span></a>.</p>
+<br />
+    </div>
+</div>
+</section>
+<section id="lore/abandoned_greatwork">
+    <h2 class="category-title page-header">
+    <img
+      title="Block of Slate"
+      alt="Block of Slate"
+      src="https://hexcasting.hexxy.media/v/0.11.4/1.0/assets/hexcasting/textures/block/slate_block.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >Abadoned Greatwork<a
+    href="#table-of-contents"
+    class="permalink small"
+    title="Jump to top"
+  ><i class="bi bi-box-arrow-up"></i></a><a
+    href="#lore/abandoned_greatwork"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h2>
+    <p>The glory of ages past now lies in ruin — today&#39;s works shall share this fate.</p>
+<div id="lore/abandoned_greatwork/abandoend_greatwork" class="entry">
+    <h3 class="entry-title page-header">
+    <img
+      title="Blank Slate"
+      alt="Blank Slate"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/slate_blank.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >Abandoned Greatwork<a
+    href="#table-of-contents"
+    class="permalink small"
+    title="Jump to top"
+  ><i class="bi bi-box-arrow-up"></i></a><a
+    href="#lore/abandoned_greatwork/abandoend_greatwork"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h3>
+    <p>The ancients left behind, and those who come after follow. I am neither the first Hex Caster, nor will I be the last.</p><p>Across the world, ruins left by ancient Hex Casters are scattered about. Though abandoned and cast into the mundane world, these structures still reflect the glory and brilliance they once held as Greatworks.</p>
+<br />
+    <p>It seems the Hex Casters of old also created a special material to test the skill of their apprentices. Those who passed the trial would receive a reward.</p><p>Unfortunately, my records on this are not yet detailed enough. I should conduct more in-depth research when the opportunity arises.</p>
+<br />
+</div>
+</section>
+<section id="abadoned_greatwork/player_notes">
+    <h2 class="category-title page-header">
+    <img
+      title="Amethyst Pen"
+      alt="Amethyst Pen"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/amethyst_pen.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >Player Notes<a
+    href="#table-of-contents"
+    class="permalink small"
+    title="Jump to top"
+  ><i class="bi bi-box-arrow-up"></i></a><a
+    href="#abadoned_greatwork/player_notes"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h2>
+    <p>Custom multi-page entries written and shared with the Amethyst Pen.</p>
+<div id="abadoned_greatwork/player_notes/amethyst_pen_guide" class="entry">
+    <h3 class="entry-title page-header">
+    <img
+      title="Amethyst Pen"
+      alt="Amethyst Pen"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/amethyst_pen.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >Amethyst Pen &amp; Notes<a
+    href="#table-of-contents"
+    class="permalink small"
+    title="Jump to top"
+  ><i class="bi bi-box-arrow-up"></i></a><a
+    href="#abadoned_greatwork/player_notes/amethyst_pen_guide"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h3>
+  <h4 class="spotlight-title page-header">Amethyst Pen</h4>
+  <div class="spotlight">
+    <img
+      alt="Spotlight inventory slot"
+      src="https://raw.githubusercontent.com/hexdoc-dev/hexdoc/e37c5d449995dd1f84b43079b91dfcca78a6fdde/src/hexdoc/_export/resources/assets/hexdoc/textures/gui/spotlight.png"
+    >
+    <img
+      title="Amethyst Pen"
+      alt="Amethyst Pen"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/amethyst_pen.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+  </div>
+      <p>Hold an <span style="color: #b0b">Amethyst Pen</span> and right-click to open your personal note library. Every note you save is injected straight into <span style="color: #8d6acc">The HexBook</span> under this category, searchable and bookmarkable.</p>
+<br />
+  <details class="details-collapsible recipe-details">
+      <summary class="collapse-details">
+    <span class="collapse-recipe-show">Click to show recipes</span>
+    <span class="collapse-recipe-hide">Click to hide recipes</span>
+  </summary>
+    <div class="crafting-tables">
+<div>
+    <h5>Amethyst Pen</h5>
+    <div class="crafting-table">
+        <img
+      title="Crafting Table"
+      alt="Crafting Table"
+      src="https://raw.githubusercontent.com/hexdoc-dev/hexdoc/e37c5d449995dd1f84b43079b91dfcca78a6fdde/src/hexdoc/_export/resources/assets/minecraft/textures/gui/hexdoc/crafting_table.png"
+      class="texture pixelated"
+    >
+  <div class="crafting-table-grid">
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Feather"
+      alt="Feather"
+      src="https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/a14c64362abe4a12c2dfd87f8d1673af9d1b09f4/data/1.20.2/items/feather.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Tag: Hex Staves"
+      alt="Tag: Hex Staves"
+      src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAC4jAAAuIwF4pT92AAAANUlEQVQ4y2NgGJRAXV39v7q6+n9cfGTARKllFBvAiOxMUjTevHmTkSouGPhAHA0DWnmBrgAANLIZgSXEQxIAAAAASUVORK5CYII="
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+      <img
+      title="Amethyst Pen"
+      alt="Amethyst Pen"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/amethyst_pen.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+        </div>
+        <div class="texture item-texture multi-textures cycle-textures">
+                <img
+      title="Amethyst Dust"
+      alt="Amethyst Dust"
+      src="https://raw.githubusercontent.com/FallingColors/HexMod/48eb60029b3d3399e0a7d78b7fe209ef58bb6ccb/Common/src/main/resources/assets/hexcasting/textures/item/amethyst_dust.png"
+      loading="lazy"
+      class="item-texture multi-texture-active texture pixelated"
+    >
+        </div>
+  </div>
+  <div class="crafting-table-result recipe-item-slot">
+    <img
+      title="Amethyst Pen"
+      alt="Amethyst Pen"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/amethyst_pen.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+  </div>
+    </div>
+</div>    </div>
+  </details>
+      <p>Craft an <span style="color: #b0b">Amethyst Pen</span> from a feather, any staff, and <span style="color: #b0b">Amethyst Dust</span>. Your entries are stored safely on the server.</p>
+<br />
+  <h4 class="spotlight-title page-header">Note Scrap</h4>
+  <div class="spotlight">
+    <img
+      alt="Spotlight inventory slot"
+      src="https://raw.githubusercontent.com/hexdoc-dev/hexdoc/e37c5d449995dd1f84b43079b91dfcca78a6fdde/src/hexdoc/_export/resources/assets/hexdoc/textures/gui/spotlight.png"
+    >
+    <img
+      title="Note Scrap"
+      alt="Note Scrap"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/note_scrap.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+  </div>
+      <p>Use <span style="color: #8d6acc">Write Scrap</span> in the library to transcribe an entry onto a <span style="color: #b0b">Note Scrap</span> (consuming paper per page). Other players can right-click the scrap to preview and import it into their own book without consuming the item.</p>
+<br />
+    <p>You can also share entries via local JSON files using <span style="color: #8d6acc">Export</span> / <span style="color: #8d6acc">Import</span> in the library or <span style="color: #8d6acc">/abwnotes export &lt;index&gt;</span> and <span style="color: #8d6acc">/abwnotes import &lt;file&gt;</span>.</p>
+<br />
+  <div id="abadoned_greatwork/player_notes/amethyst_pen_guide@abadoned_greatwork:note/list" class="">
+<h4 class="pattern-title">Venus&#39; Reflection (→ [note])<a
+    href="#abadoned_greatwork/player_notes/amethyst_pen_guide@abadoned_greatwork:note/list"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h4>
+  <details class="details-collapsible">
+    <summary class="collapse-details collapse-spell"></summary>
+    <div class="dropdown spell-settings-dropdown">
+      <span
+        href=""
+        class="dropdown-toggle spell-settings-toggle"
+        data-toggle="dropdown"
+        role="button"
+        aria-haspopup="true"
+        aria-expanded="false"
+      >
+        <i class="bi bi-gear-fill"></i>
+      </span>
+      <ul class="dropdown-menu">
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Renders</a>
+          <ul class="dropdown-menu dropdown-menu-left render-dropdowns"></ul>
+        </li>
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Palettes</a>
+          <ul class="dropdown-menu dropdown-menu-left palette-dropdowns"></ul>
+        </li>
+      </ul>
+    </div>
+      <canvas
+        class="spell-viz"
+        width="216"
+        height="216"
+        data-string="wwdewaq"
+        data-start="north_east"
+        data-per-world="False"
+      >Your browser does not support visualizing patterns. Pattern code: wwdewaq</canvas>
+  </details>
+      <p>Returns a list containing all of your saved <span style="color: #8d6acc">Note</span> iotas.</p>
+  </div>
+<br />
+  <div id="abadoned_greatwork/player_notes/amethyst_pen_guide@abadoned_greatwork:note/get" class="">
+<h4 class="pattern-title">Mercury&#39;s Purification (number → note)<a
+    href="#abadoned_greatwork/player_notes/amethyst_pen_guide@abadoned_greatwork:note/get"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h4>
+  <details class="details-collapsible">
+    <summary class="collapse-details collapse-spell"></summary>
+    <div class="dropdown spell-settings-dropdown">
+      <span
+        href=""
+        class="dropdown-toggle spell-settings-toggle"
+        data-toggle="dropdown"
+        role="button"
+        aria-haspopup="true"
+        aria-expanded="false"
+      >
+        <i class="bi bi-gear-fill"></i>
+      </span>
+      <ul class="dropdown-menu">
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Renders</a>
+          <ul class="dropdown-menu dropdown-menu-left render-dropdowns"></ul>
+        </li>
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Palettes</a>
+          <ul class="dropdown-menu dropdown-menu-left palette-dropdowns"></ul>
+        </li>
+      </ul>
+    </div>
+      <canvas
+        class="spell-viz"
+        width="216"
+        height="216"
+        data-string="wdea"
+        data-start="north_east"
+        data-per-world="False"
+      >Your browser does not support visualizing patterns. Pattern code: wdea</canvas>
+  </details>
+      <p>Takes a zero-based index and returns the corresponding <span style="color: #8d6acc">Note</span> iota.</p>
+  </div>
+<br />
+  <div id="abadoned_greatwork/player_notes/amethyst_pen_guide@abadoned_greatwork:note/import" class="">
+<h4 class="pattern-title">Import Note (note | [note] →)<a
+    href="#abadoned_greatwork/player_notes/amethyst_pen_guide@abadoned_greatwork:note/import"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h4>
+  <details class="details-collapsible">
+    <summary class="collapse-details collapse-spell"></summary>
+    <div class="dropdown spell-settings-dropdown">
+      <span
+        href=""
+        class="dropdown-toggle spell-settings-toggle"
+        data-toggle="dropdown"
+        role="button"
+        aria-haspopup="true"
+        aria-expanded="false"
+      >
+        <i class="bi bi-gear-fill"></i>
+      </span>
+      <ul class="dropdown-menu">
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Renders</a>
+          <ul class="dropdown-menu dropdown-menu-left render-dropdowns"></ul>
+        </li>
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Palettes</a>
+          <ul class="dropdown-menu dropdown-menu-left palette-dropdowns"></ul>
+        </li>
+      </ul>
+    </div>
+      <canvas
+        class="spell-viz"
+        width="216"
+        height="216"
+        data-string="aqwqqa"
+        data-start="north_east"
+        data-per-world="False"
+      >Your browser does not support visualizing patterns. Pattern code: aqwqqa</canvas>
+  </details>
+      <p>Imports a <span style="color: #8d6acc">Note</span> iota or list of <span style="color: #8d6acc">Note</span> iotas into your personal library.</p>
+  </div>
+<br />
+  <div id="abadoned_greatwork/player_notes/amethyst_pen_guide@abadoned_greatwork:note/delete" class="">
+<h4 class="pattern-title">Delete Note (number →)<a
+    href="#abadoned_greatwork/player_notes/amethyst_pen_guide@abadoned_greatwork:note/delete"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h4>
+  <details class="details-collapsible">
+    <summary class="collapse-details collapse-spell"></summary>
+    <div class="dropdown spell-settings-dropdown">
+      <span
+        href=""
+        class="dropdown-toggle spell-settings-toggle"
+        data-toggle="dropdown"
+        role="button"
+        aria-haspopup="true"
+        aria-expanded="false"
+      >
+        <i class="bi bi-gear-fill"></i>
+      </span>
+      <ul class="dropdown-menu">
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Renders</a>
+          <ul class="dropdown-menu dropdown-menu-left render-dropdowns"></ul>
+        </li>
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Palettes</a>
+          <ul class="dropdown-menu dropdown-menu-left palette-dropdowns"></ul>
+        </li>
+      </ul>
+    </div>
+      <canvas
+        class="spell-viz"
+        width="216"
+        height="216"
+        data-string="dawdwa"
+        data-start="north_east"
+        data-per-world="False"
+      >Your browser does not support visualizing patterns. Pattern code: dawdwa</canvas>
+  </details>
+      <p>Deletes the saved entry at the given zero-based index.</p>
+  </div>
+<br />
+</div>
+</section>
+<section id="patterns">
+    <h2 class="category-title page-header">
+    <img
+      title="Bookshelf"
+      alt="Bookshelf"
+      src="https://hexdoc-dev.github.io/hexdoc-minecraft/v/1.20.1/1.0.dev1/assets/minecraft/textures/block/bookshelf.png"
+      loading="lazy"
+      class="item-texture  texture "
+    >Patterns<a
+    href="#table-of-contents"
+    class="permalink small"
+    title="Jump to top"
+  ><i class="bi bi-box-arrow-up"></i></a><a
+    href="#patterns"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h2>
+    <p>A list of all the patterns I&#39;ve discovered, as well as what they do.</p>
+<div id="patterns/hex_eyes" class="entry">
+    <h3 class="entry-title page-header">
+    <img
+      title="Eye of Tracking"
+      alt="Eye of Tracking"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/eye_of_tracking.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >Hex Eyes<a
+    href="#table-of-contents"
+    class="permalink small"
+    title="Jump to top"
+  ><i class="bi bi-box-arrow-up"></i></a><a
+    href="#patterns/hex_eyes"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h3>
+  <div id="patterns/hex_eyes@eye_of_tracking" class="">
+<h4 class="spotlight-title page-header">Eye of Tracking<a
+    href="#patterns/hex_eyes@eye_of_tracking"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h4>
+  <div class="spotlight">
+    <img
+      alt="Spotlight inventory slot"
+      src="https://raw.githubusercontent.com/hexdoc-dev/hexdoc/e37c5d449995dd1f84b43079b91dfcca78a6fdde/src/hexdoc/_export/resources/assets/hexdoc/textures/gui/spotlight.png"
+    >
+    <img
+      title="Eye of Tracking"
+      alt="Eye of Tracking"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/eye_of_tracking.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+  </div>
+      <p>An <strong>Eye of Tracking</strong> chases the target creature relentlessly. Once it reaches a spot above it, it hovers for a while and then shatters.</p>
+  </div>
+<br />
+  <div id="patterns/hex_eyes@eye_of_waypoint" class="">
+<h4 class="spotlight-title page-header">Eye of Waypoint<a
+    href="#patterns/hex_eyes@eye_of_waypoint"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h4>
+  <div class="spotlight">
+    <img
+      alt="Spotlight inventory slot"
+      src="https://raw.githubusercontent.com/hexdoc-dev/hexdoc/e37c5d449995dd1f84b43079b91dfcca78a6fdde/src/hexdoc/_export/resources/assets/hexdoc/textures/gui/spotlight.png"
+    >
+    <img
+      title="Eye of Waypoint"
+      alt="Eye of Waypoint"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/eye_of_waypoint.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+  </div>
+      <p>An <strong>Eye of Waypoint</strong> flies to a chosen place and hovers there, marking the spot. Once it arrives it lingers a while, then breaks with a burst of light.</p>
+  </div>
+<br />
+  <div id="patterns/hex_eyes@abadoned_greatwork:tracking_eye" class="">
+<h4 class="pattern-title">Summon Tracking Eye (vector, entity →)<a
+    href="#patterns/hex_eyes@abadoned_greatwork:tracking_eye"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h4>
+  <details class="details-collapsible">
+    <summary class="collapse-details collapse-spell"></summary>
+    <div class="dropdown spell-settings-dropdown">
+      <span
+        href=""
+        class="dropdown-toggle spell-settings-toggle"
+        data-toggle="dropdown"
+        role="button"
+        aria-haspopup="true"
+        aria-expanded="false"
+      >
+        <i class="bi bi-gear-fill"></i>
+      </span>
+      <ul class="dropdown-menu">
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Renders</a>
+          <ul class="dropdown-menu dropdown-menu-left render-dropdowns"></ul>
+        </li>
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Palettes</a>
+          <ul class="dropdown-menu dropdown-menu-left palette-dropdowns"></ul>
+        </li>
+      </ul>
+    </div>
+      <canvas
+        class="spell-viz"
+        width="216"
+        height="216"
+        data-string="qqqqaqwawawwwqded"
+        data-start="west"
+        data-per-world="False"
+      >Your browser does not support visualizing patterns. Pattern code: qqqqaqwawawwwqded</canvas>
+  </details>
+      <p>Takes a <strong>vector</strong> (summon position) and an <strong>entity</strong> (target); summons an <strong>Eye of Tracking</strong> at that position, which takes that entity as its target. Costs a charged amethyst.</p>
+  </div>
+<br />
+  <div id="patterns/hex_eyes@abadoned_greatwork:waypoint_eye" class="">
+<h4 class="pattern-title">Summon Waypoint Eye (vector, vector →)<a
+    href="#patterns/hex_eyes@abadoned_greatwork:waypoint_eye"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h4>
+  <details class="details-collapsible">
+    <summary class="collapse-details collapse-spell"></summary>
+    <div class="dropdown spell-settings-dropdown">
+      <span
+        href=""
+        class="dropdown-toggle spell-settings-toggle"
+        data-toggle="dropdown"
+        role="button"
+        aria-haspopup="true"
+        aria-expanded="false"
+      >
+        <i class="bi bi-gear-fill"></i>
+      </span>
+      <ul class="dropdown-menu">
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Renders</a>
+          <ul class="dropdown-menu dropdown-menu-left render-dropdowns"></ul>
+        </li>
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Palettes</a>
+          <ul class="dropdown-menu dropdown-menu-left palette-dropdowns"></ul>
+        </li>
+      </ul>
+    </div>
+      <canvas
+        class="spell-viz"
+        width="216"
+        height="216"
+        data-string="qqqqaqwawawwweddwaa"
+        data-start="west"
+        data-per-world="False"
+      >Your browser does not support visualizing patterns. Pattern code: qqqqaqwawawwweddwaa</canvas>
+  </details>
+      <p>Takes two <strong>vectors</strong> (summon position and destination); summons an <strong>Eye of Waypoint</strong> at that position, which flies to the destination coordinates. Costs amethyst dust.</p>
+  </div>
+<br />
+</div>
+<div id="patterns/truth_crystal_patterns" class="entry">
+    <h3 class="entry-title page-header">
+    <img
+      title="Truth Crystal"
+      alt="Truth Crystal"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/truth_crystal_0.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >Truth Crystal Patterns<a
+    href="#table-of-contents"
+    class="permalink small"
+    title="Jump to top"
+  ><i class="bi bi-box-arrow-up"></i></a><a
+    href="#patterns/truth_crystal_patterns"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h3>
+  <div id="patterns/truth_crystal_patterns@abadoned_greatwork:check" class="">
+<h4 class="pattern-title">Crystal Analysis<a
+    href="#patterns/truth_crystal_patterns@abadoned_greatwork:check"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h4>
+  <details class="details-collapsible">
+    <summary class="collapse-details collapse-spell"></summary>
+    <div class="dropdown spell-settings-dropdown">
+      <span
+        href=""
+        class="dropdown-toggle spell-settings-toggle"
+        data-toggle="dropdown"
+        role="button"
+        aria-haspopup="true"
+        aria-expanded="false"
+      >
+        <i class="bi bi-gear-fill"></i>
+      </span>
+      <ul class="dropdown-menu">
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Renders</a>
+          <ul class="dropdown-menu dropdown-menu-left render-dropdowns"></ul>
+        </li>
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Palettes</a>
+          <ul class="dropdown-menu dropdown-menu-left palette-dropdowns"></ul>
+        </li>
+      </ul>
+    </div>
+      <canvas
+        class="spell-viz"
+        width="216"
+        height="216"
+        data-string="qqqaqw"
+        data-start="south_east"
+        data-per-world="False"
+      >Your browser does not support visualizing patterns. Pattern code: qqqaqw</canvas>
+  </details>
+      <p>Crystal Gazing requires a <strong>Truth Crystal</strong> held in the offhand. It consumes no media and displays the detailed information stored within the crystal in chat. Takes no input and produces no output.</p>
+  </div>
+<br />
+  <div id="patterns/truth_crystal_patterns@abadoned_greatwork:sort" class="">
+<h4 class="pattern-title">Themistian Purification (list → list)<a
+    href="#patterns/truth_crystal_patterns@abadoned_greatwork:sort"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h4>
+  <details class="details-collapsible">
+    <summary class="collapse-details collapse-spell"></summary>
+    <div class="dropdown spell-settings-dropdown">
+      <span
+        href=""
+        class="dropdown-toggle spell-settings-toggle"
+        data-toggle="dropdown"
+        role="button"
+        aria-haspopup="true"
+        aria-expanded="false"
+      >
+        <i class="bi bi-gear-fill"></i>
+      </span>
+      <ul class="dropdown-menu">
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Renders</a>
+          <ul class="dropdown-menu dropdown-menu-left render-dropdowns"></ul>
+        </li>
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Palettes</a>
+          <ul class="dropdown-menu dropdown-menu-left palette-dropdowns"></ul>
+        </li>
+      </ul>
+    </div>
+      <canvas
+        class="spell-viz"
+        width="216"
+        height="216"
+        data-string="awaq"
+        data-start="north_east"
+        data-per-world="False"
+      >Your browser does not support visualizing patterns. Pattern code: awaq</canvas>
+  </details>
+      <p>Truth Crystals demand strict output ordering. This pattern takes a list, rearranges its elements according to an intrinsic ordering, and returns the sorted list.</p>
+  </div>
+<br />
+</div>
+<div id="patterns/locator_patterns" class="entry">
+    <h3 class="entry-title page-header">
+    <img
+      title="Compass"
+      alt="Compass"
+      src="https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/a14c64362abe4a12c2dfd87f8d1673af9d1b09f4/data/1.20.2/items/compass_16.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >Exploration Patterns<a
+    href="#table-of-contents"
+    class="permalink small"
+    title="Jump to top"
+  ><i class="bi bi-box-arrow-up"></i></a><a
+    href="#patterns/locator_patterns"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h3>
+  <div id="patterns/locator_patterns@abadoned_greatwork:locate" class="">
+<h4 class="pattern-title">Locate (vector, biome|structure →)<a
+    href="#patterns/locator_patterns@abadoned_greatwork:locate"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h4>
+  <details class="details-collapsible">
+    <summary class="collapse-details collapse-spell"></summary>
+    <div class="dropdown spell-settings-dropdown">
+      <span
+        href=""
+        class="dropdown-toggle spell-settings-toggle"
+        data-toggle="dropdown"
+        role="button"
+        aria-haspopup="true"
+        aria-expanded="false"
+      >
+        <i class="bi bi-gear-fill"></i>
+      </span>
+      <ul class="dropdown-menu">
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Renders</a>
+          <ul class="dropdown-menu dropdown-menu-left render-dropdowns"></ul>
+        </li>
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Palettes</a>
+          <ul class="dropdown-menu dropdown-menu-left palette-dropdowns"></ul>
+        </li>
+      </ul>
+    </div>
+      <canvas
+        class="spell-viz"
+        width="216"
+        height="216"
+        data-string="qqqqaqwawawww"
+        data-start="west"
+        data-per-world="False"
+      >Your browser does not support visualizing patterns. Pattern code: qqqqaqwawawww</canvas>
+  </details>
+      <p>Takes a <strong>Biome Token</strong> and summons an Eye of Locating that flies toward the target biome or structure. Costs a charged amethyst.</p>
+  </div>
+<br />
+  <div id="patterns/locator_patterns@eye_of_locating" class="">
+<h4 class="spotlight-title page-header">Eye of Locating<a
+    href="#patterns/locator_patterns@eye_of_locating"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h4>
+  <div class="spotlight">
+    <img
+      alt="Spotlight inventory slot"
+      src="https://raw.githubusercontent.com/hexdoc-dev/hexdoc/e37c5d449995dd1f84b43079b91dfcca78a6fdde/src/hexdoc/_export/resources/assets/hexdoc/textures/gui/spotlight.png"
+    >
+    <img
+      title="Eye of Locating"
+      alt="Eye of Locating"
+      src="https://raw.githubusercontent.com/xm1221/AbadonedGreatwork/6dc3850c3e9f461b3c99ac92fa3f97b692c09ffe/common/src/main/resources/assets/abadoned_greatwork/textures/item/eye_of_locating.png"
+      loading="lazy"
+      class="item-texture  texture pixelated"
+    >
+  </div>
+      <p>An Eye of Locating, thrown like an Eye of Ender, flies a short distance, then hovers and searches the surroundings. If it senses the target biome or structure nearby, it turns to face it. After a while it shatters — or, more often, drops back as an item still bearing its target, ready to be thrown again.</p>
+  </div>
+<br />
+  <div id="patterns/locator_patterns@abadoned_greatwork:random_biome" class="">
+<h4 class="pattern-title">Random Target (→ biome|structure)<a
+    href="#patterns/locator_patterns@abadoned_greatwork:random_biome"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h4>
+  <details class="details-collapsible">
+    <summary class="collapse-details collapse-spell"></summary>
+    <div class="dropdown spell-settings-dropdown">
+      <span
+        href=""
+        class="dropdown-toggle spell-settings-toggle"
+        data-toggle="dropdown"
+        role="button"
+        aria-haspopup="true"
+        aria-expanded="false"
+      >
+        <i class="bi bi-gear-fill"></i>
+      </span>
+      <ul class="dropdown-menu">
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Renders</a>
+          <ul class="dropdown-menu dropdown-menu-left render-dropdowns"></ul>
+        </li>
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Palettes</a>
+          <ul class="dropdown-menu dropdown-menu-left palette-dropdowns"></ul>
+        </li>
+      </ul>
+    </div>
+      <canvas
+        class="spell-viz"
+        width="216"
+        height="216"
+        data-string="wwwawaeqqqq"
+        data-start="south_west"
+        data-per-world="False"
+      >Your browser does not support visualizing patterns. Pattern code: wwwawaeqqqq</canvas>
+  </details>
+      <p>With equal odds it picks a random biome or a random structure, returning it wrapped as a <strong>Biome Token</strong>. Paired with Locate, it begins a journey of serendipity.</p>
+  </div>
+<br />
+  <div id="patterns/locator_patterns@abadoned_greatwork:current_biome" class="">
+<h4 class="pattern-title">Current Whereabouts (→ biome)<a
+    href="#patterns/locator_patterns@abadoned_greatwork:current_biome"
+    class="permalink small"
+    title="Permalink"
+  ><i class="bi bi-link-45deg"></i></a></h4>
+  <details class="details-collapsible">
+    <summary class="collapse-details collapse-spell"></summary>
+    <div class="dropdown spell-settings-dropdown">
+      <span
+        href=""
+        class="dropdown-toggle spell-settings-toggle"
+        data-toggle="dropdown"
+        role="button"
+        aria-haspopup="true"
+        aria-expanded="false"
+      >
+        <i class="bi bi-gear-fill"></i>
+      </span>
+      <ul class="dropdown-menu">
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Renders</a>
+          <ul class="dropdown-menu dropdown-menu-left render-dropdowns"></ul>
+        </li>
+        <li class="dropdown-submenu">
+          <a
+            href=""
+            class="dropdown-toggle"
+            data-toggle="dropdown"
+            role="button"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >Palettes</a>
+          <ul class="dropdown-menu dropdown-menu-left palette-dropdowns"></ul>
+        </li>
+      </ul>
+    </div>
+      <canvas
+        class="spell-viz"
+        width="216"
+        height="216"
+        data-string="qqqqeawa"
+        data-start="north_east"
+        data-per-world="False"
+      >Your browser does not support visualizing patterns. Pattern code: qqqqeawa</canvas>
+  </details>
+      <p>Returns a <strong>Biome Token</strong> of the biome the caster currently stands in. Sometimes mishaps happen.</p>
+  </div>
+<br />
+</div>
+</section>
+  </main>
+</div>
+      <footer class="footer">
+        <div class="container text-muted">
+          <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p><p>Minecraft content and materials are the intellectual property of their respective owners.</p><p>Made with ❤️ using <a href="https://pypi.org/project/hexdoc/" target="_blank">hexdoc</a>.</p>
+        </div>
+      </footer>
+  </body>
+</html>
