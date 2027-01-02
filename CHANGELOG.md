@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.0.5
+
+### Added
+
+- Hand-held pattern and iota import (`NoteHandIotaHelper`) for Player Notes: import pattern(s) from held items (offhand first; supports single PatternIota, ListIota of patterns, Focus, Spellbook, Scroll, Slate, and PackagedHex) via an icon button in both the manual pattern page and the hand-drawn pattern modal, plus tag-only held iota import on Iota Display pages.
+
+### Fixed
+
+- Reworked `PatternDrawModal` referencing Almightly Staff's `HexGridPanel` / `StaffDrawScreen`: added per-frame `driveDrag` fallback (fixing unreliable stroke dragging on Forge, embedded hosts, and click-toggle mode), adjustable grid size (`10..40` via `-`/`+` buttons and scroll wheel), right/middle-click pan with center reset, proper `graphics.flush()` and GL state restoration around `GuiSpellcasting.render`, 4-corner hex lattice coverage, automatic clearing of previous completed strokes on redraw, and ESC stroke-cancel before closing.
+- Cleaned up note editor UI copy (changed "起笔序点" to "显示笔顺" / "Stroke Order", replaced "SNBT" button label with "粘贴" / "Paste", and switched toolbar controls to compact icon buttons).
+
 ## 0.0.3
 
 ### Added

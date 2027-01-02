@@ -1,7 +1,12 @@
 package cn.xm1221.abadoned_greatwork.notes
 
+import at.petrak.hexcasting.api.casting.math.HexDir
+import at.petrak.hexcasting.api.casting.math.HexPattern
+import at.petrak.hexcasting.common.lib.hex.HexIotaTypes
 import cn.xm1221.abadoned_greatwork.client.notes.screen.NoteBookTextPreview
+import cn.xm1221.abadoned_greatwork.client.notes.screen.NoteHandIotaHelper
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.ListTag
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -138,5 +143,40 @@ class NoteSystemTest {
         assertEquals(0x8D6ACC, hexPart.style.color?.value)
         assertTrue(boldPart.style.isBold)
         assertEquals(0x2B1F16, tailPart.style.color?.value)
+    }
+
+    @Test
+    fun `NoteHandIotaHelper extracts single and list pattern iotas without deserializing non-patterns`() {
+        val p1 = HexPattern.fromAngles("qaq", HexDir.EAST)
+        val p2 = HexPattern.fromAngles("wed", HexDir.NORTH_EAST)
+        val singleTag = CompoundTag().apply {
+            putString(HexIotaTypes.KEY_TYPE, "hexcasting:pattern")
+            put(HexIotaTypes.KEY_DATA, p1.serializeToNBT())
+        }
+        val singleExtracted = NoteHandIotaHelper.extractPatternsFromIotaTag(singleTag)
+        assertEquals(1, singleExtracted.size)
+        assertEquals(HexDir.EAST, singleExtracted[0].startDir)
+        assertEquals("qaq", singleExtracted[0].anglesSignature())
+
+        val entityLikeTag = CompoundTag().apply {
+            putString(HexIotaTypes.KEY_TYPE, "hexcasting:entity")
+            put(HexIotaTypes.KEY_DATA, CompoundTag().apply { putString("name", "unsafe_on_client") })
+        }
+        val p2Tag = CompoundTag().apply {
+            putString(HexIotaTypes.KEY_TYPE, "hexcasting:pattern")
+            put(HexIotaTypes.KEY_DATA, p2.serializeToNBT())
+        }
+        val listTag = CompoundTag().apply {
+            putString(HexIotaTypes.KEY_TYPE, "hexcasting:list")
+            put(HexIotaTypes.KEY_DATA, ListTag().apply {
+                add(singleTag)
+                add(entityLikeTag)
+                add(p2Tag)
+            })
+        }
+        val listExtracted = NoteHandIotaHelper.extractPatternsFromIotaTag(listTag)
+        assertEquals(2, listExtracted.size)
+        assertEquals("qaq", listExtracted[0].anglesSignature())
+        assertEquals("wed", listExtracted[1].anglesSignature())
     }
 }

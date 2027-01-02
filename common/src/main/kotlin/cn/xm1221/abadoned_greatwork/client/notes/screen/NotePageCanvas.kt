@@ -345,11 +345,12 @@ class NotePageCanvas(
 
         previewHoverRect = RectBox(innerX, bodyY + 2, 72, 72)
 
+        val drawW = rw - 18
         widgets += SkinButton(
             skinSupplier,
             rx,
             bodyY + 2,
-            rw,
+            drawW,
             16,
             Component.translatable("abadoned_greatwork.notes.canvas.draw_pattern"),
             "paper_button",
@@ -357,6 +358,21 @@ class NotePageCanvas(
         ) {
             openDrawPatternForCurrent(addNew = pageSupplier().patterns.isEmpty())
         }
+        val importHandBtn = SkinButton(
+            skinSupplier,
+            rx + rw - 16,
+            bodyY + 2,
+            16,
+            16,
+            Component.empty(),
+            "paper_button",
+            "icon.import",
+        ) {
+            importHeldPatternsToManualPage()
+        }
+        importHandBtn.active = page.patterns.size < NoteValidator.MAX_PATTERNS_PER_PAGE &&
+            NoteHandIotaHelper.readHeldPatterns(1).isNotEmpty()
+        widgets += importHandBtn
 
         val count = page.patterns.size
         val stepY = bodyY + 21
@@ -458,6 +474,21 @@ class NotePageCanvas(
                 updatePage(latest.copy(patterns = mutable), rebuild = true)
             }
         )
+    }
+
+    private fun importHeldPatternsToManualPage() {
+        val cur = pageSupplier()
+        val room = (NoteValidator.MAX_PATTERNS_PER_PAGE - cur.patterns.size).coerceAtLeast(0)
+        if (room <= 0) return
+        val held = NoteHandIotaHelper.readHeldPatterns(maxCount = room)
+        if (held.isEmpty()) return
+        val mutable = cur.patterns.toMutableList()
+        val firstAddedIdx = mutable.size
+        for (pat in held.take(room)) {
+            mutable.add(ManualPatternDef(pat.startDir.name, pat.anglesSignature()))
+        }
+        activePatternIndex = firstAddedIdx.coerceIn(0, mutable.lastIndex)
+        updatePage(cur.copy(patterns = mutable), rebuild = true)
     }
 
     private fun buildImageControls(page: NotePage) {
@@ -666,11 +697,14 @@ class NotePageCanvas(
     }
 
     private fun buildIotaControls(page: NotePage) {
+        val totalBtnW = innerW - 36
+        val canAdd = page.iotas.size < NoteValidator.MAX_IOTAS_PER_PAGE
+
         val addBtn = SkinButton(
             skinSupplier,
             innerX,
             bodyY + 78,
-            innerW - 36,
+            totalBtnW - 18,
             16,
             Component.translatable("abadoned_greatwork.notes.canvas.paste_iota"),
             "paper_button",
@@ -688,8 +722,29 @@ class NotePageCanvas(
                 }
             )
         }
-        addBtn.active = page.iotas.size < NoteValidator.MAX_IOTAS_PER_PAGE
+        addBtn.active = canAdd
         widgets += addBtn
+
+        val handBtn = SkinButton(
+            skinSupplier,
+            innerX + totalBtnW - 16,
+            bodyY + 78,
+            16,
+            16,
+            Component.empty(),
+            "paper_button",
+            "icon.import",
+        ) {
+            val latest = pageSupplier()
+            if (latest.iotas.size >= NoteValidator.MAX_IOTAS_PER_PAGE) return@SkinButton
+            val heldTag = NoteHandIotaHelper.readHeldIotaTag() ?: return@SkinButton
+            val mutable = latest.iotas.toMutableList()
+            mutable.add(heldTag.copy())
+            iotaScroll = (mutable.size - IOTA_VISIBLE_ROWS).coerceAtLeast(0)
+            updatePage(latest.copy(iotas = mutable), rebuild = true)
+        }
+        handBtn.active = canAdd && NoteHandIotaHelper.readHeldIotaTag() != null
+        widgets += handBtn
     }
 
     fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTicks: Float) {
@@ -880,6 +935,11 @@ class NotePageCanvas(
         }
 
         val rx = innerX + 76
+        val rw = innerW - 76
+        slotTooltips += SlotTooltip(
+            RectBox(rx + rw - 16, bodyY + 2, 16, 16),
+            listOf(Component.translatable("abadoned_greatwork.notes.draw.import_hand")),
+        )
         val count = page.patterns.size
         val badge = if (count == 0) "0/0" else "${activePatternIndex + 1}/$count"
         SkinRenderer.drawCenteredNoShadow(graphics, font, badge, rx + 27, bodyY + 24, s.color("paper_text", 0xFF_2B1F16.toInt()))
@@ -1008,6 +1068,12 @@ class NotePageCanvas(
                 SkinRenderer.drawSprite(graphics, s, "icon.delete", delX, delY, 12, 12)
             }
         }
+
+        val totalBtnW = innerW - 36
+        slotTooltips += SlotTooltip(
+            RectBox(innerX + totalBtnW - 16, bodyY + 78, 16, 16),
+            listOf(Component.translatable("abadoned_greatwork.notes.draw.import_hand")),
+        )
 
         val countLabel = "${page.iotas.size}/${NoteValidator.MAX_IOTAS_PER_PAGE}"
         graphics.drawString(font, countLabel, innerX + innerW - font.width(countLabel), bodyY + 82, s.color("paper_text_dim", 0xFF_6B5844.toInt()), false)
