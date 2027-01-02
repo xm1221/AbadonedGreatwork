@@ -92,6 +92,7 @@ object Abadoned_greatwork {
         CastingVMHook.register(id("sandbox_spell_guard"), SandboxCastingVMWorker)
         AmbitNetwork.init()
         AmbitReshapeHook.init()
+        cn.xm1221.abadoned_greatwork.locating.LocatingService.init()
     }
 
     fun initServer() {

@@ -1,8 +1,9 @@
 package cn.xm1221.abadoned_greatwork.item;
 
+import cn.xm1221.abadoned_greatwork.config.Abadoned_greatworkServerConfig;
 import cn.xm1221.abadoned_greatwork.entity.EyeOfLocating;
+import cn.xm1221.abadoned_greatwork.locating.LocatingService;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -23,10 +24,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * 探古之眼物品 —— 仿末影之眼：右键抛出。使用点（use）同步搜索目标，
- * 找到则召唤一只飞向目标的探古之眼；找不到则不消耗并提示。
+ * 探古之眼物品 —— 仿末影之眼：右键抛出。
+ * 抛出后立即在原地生成「探寻态」探古之眼盘旋搜寻目标：
+ * 找到则飞向目标（80% 掉回物品 / 20% 碎裂），找不到则原地碎裂并提示。
  * <p>
- * 若物品 NBT 带有 "TargetId" 与 "IsStructure"，则狩猎该目标；否则随机挑选群系或结构。
+ * 若物品 NBT 带有 "TargetId" 与 "IsStructure"，则狩猎该目标；否则从全注册表随机挑选群系或结构。
  */
 public class ItemEyeOfLocating extends Item {
 
@@ -40,8 +42,6 @@ public class ItemEyeOfLocating extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> components,
                                 TooltipFlag flag) {
-        //components.add(Component.translatable("text.abadoned_greatwork.eye.tooltip")
-          //  .withStyle(ChatFormatting.GRAY));
         CompoundTag tag = stack.getTag();
         if (tag != null && tag.contains(KEY_TARGET_ID)) {
             String id = tag.getString(KEY_TARGET_ID);
@@ -65,7 +65,7 @@ public class ItemEyeOfLocating extends Item {
         }
         ServerLevel serverLevel = (ServerLevel) level;
 
-        // 目标：物品 NBT 指定，否则随机挑选群系或结构
+        // 目标：物品 NBT 指定，否则从全注册表随机挑选群系或结构（允许跨维度目标直接碎裂）
         ResourceLocation id;
         boolean isStructure;
         CompoundTag tag = stack.getTag();
@@ -82,23 +82,25 @@ public class ItemEyeOfLocating extends Item {
             isStructure = pair.getSecond();
         }
 
-        // 使用点同步搜索（与原版末影之眼投掷一致）：找到才生成眼睛，找不到不消耗
-        BlockPos found = EyeOfLocating.searchTarget(serverLevel, player.blockPosition(), id, isStructure);
-        if (found == null) {
+        String ownerKey = LocatingService.ownerKeyForPlayer(player.getUUID());
+        var guard = LocatingService.checkCanSubmit(serverLevel.getServer(), ownerKey, isStructure);
+        if (!guard.getAllowed() && guard.getReason() != null) {
             if (player instanceof ServerPlayer sp) {
-                sp.sendSystemMessage(
-                    Component.translatable("hexcasting.mishap.not_found", id.toString()));
+                sp.sendSystemMessage(formatBlockedMessage(guard));
             }
-            return InteractionResultHolder.pass(stack);
+            player.getCooldowns().addCooldown(this, Math.max(20, guard.getRemainingTicks()));
+            return InteractionResultHolder.fail(stack);
         }
 
-        // 生成眼睛，瞄准已找到的目标（完全原版：signalTo 一次，飞 12 格后悬停）
+        int cooldownTicks = Math.max(20, Math.min(Abadoned_greatworkServerConfig.getConfig().getLocateCooldownTicks(), 1200));
+        player.getCooldowns().addCooldown(this, cooldownTicks);
+
+        // 立即生成探寻态探古之眼（原地盘旋 -> 找到飞出 / 找不到碎裂）
         var eye = new EyeOfLocating(level, player.getX(), player.getY(0.5), player.getZ());
         eye.setItem(stack.copyWithCount(1));
-        eye.setTarget(id, isStructure);
         eye.setOwner(player.getUUID());
-        eye.aimAt(found);
         level.addFreshEntity(eye);
+        eye.beginAsyncSearch(serverLevel, player.blockPosition(), id, isStructure, ownerKey);
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
             SoundEvents.ENDER_EYE_LAUNCH, SoundSource.NEUTRAL,
@@ -110,7 +112,22 @@ public class ItemEyeOfLocating extends Item {
         return InteractionResultHolder.success(stack);
     }
 
-    /** 等概率随机挑选一个群系或结构 */
+    private static Component formatBlockedMessage(LocatingService.GuardResult guard) {
+        var reason = guard.getReason();
+        if (reason == LocatingService.BlockReason.DISABLED) {
+            return Component.translatable("hexcasting.mishap.abadoned_greatwork.locate_disabled");
+        }
+        if (reason == LocatingService.BlockReason.COOLDOWN) {
+            String secs = String.format("%.1f", Math.max(1, guard.getRemainingTicks()) / 20.0);
+            return Component.translatable("hexcasting.mishap.abadoned_greatwork.locate_cooldown", secs);
+        }
+        if (reason == LocatingService.BlockReason.OWNER_BUSY) {
+            return Component.translatable("hexcasting.mishap.abadoned_greatwork.locate_owner_busy");
+        }
+        return Component.translatable("hexcasting.mishap.abadoned_greatwork.locate_server_busy");
+    }
+
+    /** 等概率随机挑选一个群系或结构（全注册表范围，抽到异维度目标将在探寻后碎裂） */
     private static com.mojang.datafixers.util.Pair<ResourceLocation, Boolean> randomTarget(Level level) {
         var access = ((ServerLevel) level).registryAccess();
         var rng = level.getRandom();

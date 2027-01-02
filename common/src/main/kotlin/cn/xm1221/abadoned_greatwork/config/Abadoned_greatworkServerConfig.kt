@@ -62,6 +62,46 @@ object Abadoned_greatworkServerConfig {
         @Tooltip
         var debugEyeLocating: Boolean = false
 
+        /** 是否允许探古之眼/探古寻迹搜索生物群系 */
+        @Tooltip
+        var allowBiomeLocate: Boolean = true
+
+        /** 是否允许探古之眼/探古寻迹搜索结构 */
+        @Tooltip
+        var allowStructureLocate: Boolean = true
+
+        /** 群系搜索半径（格，64..6400） */
+        @Tooltip
+        var biomeSearchRadius: Int = 1200
+
+        /** 群系水平采样步长（格，8..128，默认 32 与原版 /locate 一致） */
+        @Tooltip
+        var biomeHorizontalStep: Int = 32
+
+        /** 群系垂直采样步长（格，16..128，默认 64 与原版 /locate 一致） */
+        @Tooltip
+        var biomeVerticalStep: Int = 64
+
+        /** 结构搜索半径（区块，4..100，默认 48） */
+        @Tooltip
+        var structureSearchRadius: Int = 48
+
+        /** 每 tick 最多检查的结构候选区块数（1..16，防止主线程卡顿） */
+        @Tooltip
+        var structureChecksPerTick: Int = 4
+
+        /** 同一玩家/施法源两次探古定位的冷却（tick，0..1200） */
+        @Tooltip
+        var locateCooldownTicks: Int = 60
+
+        /** 全服同时进行的定位搜索任务上限（1..32） */
+        @Tooltip
+        var maxConcurrentLocateTasks: Int = 4
+
+        /** 定位结果空间区域缓存过期时间（秒，0 表示禁用缓存） */
+        @Tooltip
+        var locateCacheTtlSeconds: Int = 300
+
         /** 玩家笔记上限 */
         @Tooltip
         var maxEntriesPerPlayer: Int = 128
@@ -84,6 +124,16 @@ object Abadoned_greatworkServerConfig {
 
         fun encode(buf: FriendlyByteBuf) {
             buf.writeBoolean(debugEyeLocating)
+            buf.writeBoolean(allowBiomeLocate)
+            buf.writeBoolean(allowStructureLocate)
+            buf.writeVarInt(biomeSearchRadius)
+            buf.writeVarInt(biomeHorizontalStep)
+            buf.writeVarInt(biomeVerticalStep)
+            buf.writeVarInt(structureSearchRadius)
+            buf.writeVarInt(structureChecksPerTick)
+            buf.writeVarInt(locateCooldownTicks)
+            buf.writeVarInt(maxConcurrentLocateTasks)
+            buf.writeVarInt(locateCacheTtlSeconds)
             buf.writeVarInt(maxEntriesPerPlayer)
             buf.writeVarInt(maxPagesPerEntry)
             buf.writeVarInt(maxTextPerPage)
@@ -93,6 +143,16 @@ object Abadoned_greatworkServerConfig {
 
         fun decode(buf: FriendlyByteBuf): ServerConfig {
             debugEyeLocating = buf.readBoolean()
+            allowBiomeLocate = buf.readBoolean()
+            allowStructureLocate = buf.readBoolean()
+            biomeSearchRadius = buf.readVarInt()
+            biomeHorizontalStep = buf.readVarInt()
+            biomeVerticalStep = buf.readVarInt()
+            structureSearchRadius = buf.readVarInt()
+            structureChecksPerTick = buf.readVarInt()
+            locateCooldownTicks = buf.readVarInt()
+            maxConcurrentLocateTasks = buf.readVarInt()
+            locateCacheTtlSeconds = buf.readVarInt()
             maxEntriesPerPlayer = buf.readVarInt()
             maxPagesPerEntry = buf.readVarInt()
             maxTextPerPage = buf.readVarInt()
